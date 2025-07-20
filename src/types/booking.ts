@@ -1,0 +1,23 @@
+export interface BookingFormData {
+  rideType: 'airport-pickup' | 'airport-dropoff' | 'city-to-city';
+  pickupLocation: string;
+  dropoffLocation: string;
+  date: string;
+  time: string;
+  flightNumber?: string;
+  passengerCount: number;
+  paymentMethod: 'cash' | 'bank-transfer';
+  clientName: string;
+  whatsappNumber: string;
+}
+
+export interface PriceData {
+  route: string;
+  price: number;
+  currency: string;
+}
+
+export interface WhatsAppMessage {
+  phoneNumber: string;
+  message: string;
+}
