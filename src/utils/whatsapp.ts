@@ -1,4 +1,5 @@
 import { BookingFormData } from '@/types/booking';
+import { Currency } from '@/utils/currency';
 
 export const formatWhatsAppMessage = (booking: BookingFormData, price: number): string => {
   const rideTypeLabels = {
@@ -28,8 +29,10 @@ export const formatWhatsAppMessage = (booking: BookingFormData, price: number): 
   message += `💰 *Payment:* ${paymentLabels[booking.paymentMethod]}\n`;
   
   if (price > 0) {
+    const currencySymbols = { EUR: '€', USD: '$', GBP: '£', TRY: '₺' };
+    const currencySymbol = currencySymbols[booking.currency || 'EUR'];
     const totalPrice = requiresTwoCars ? price * 2 : price;
-    message += `💵 *Price:* €${totalPrice}${requiresTwoCars ? ' (€' + price + ' x 2 cars)' : ''}\n`;
+    message += `💵 *Price:* ${currencySymbol}${totalPrice}${requiresTwoCars ? ` (${currencySymbol}${price} x 2 cars)` : ''}\n`;
   }
   
   message += `📞 *Client WhatsApp:* ${booking.whatsappNumber}\n`;

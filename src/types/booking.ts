@@ -1,3 +1,5 @@
+import { Currency } from '@/utils/currency';
+
 export interface BookingFormData {
   rideType: 'airport-pickup' | 'airport-dropoff' | 'city-to-city';
   pickupLocation: string;
@@ -9,6 +11,7 @@ export interface BookingFormData {
   paymentMethod: 'cash' | 'bank-transfer';
   clientName: string;
   whatsappNumber: string;
+  currency?: Currency;
 }
 
 export interface PriceData {

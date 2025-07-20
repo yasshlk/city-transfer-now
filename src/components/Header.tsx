@@ -1,4 +1,5 @@
 import { Car, Phone, MapPin } from 'lucide-react';
+import LanguageSelector from '@/components/LanguageSelector';
 
 export default function Header() {
   return (
@@ -15,15 +16,18 @@ export default function Header() {
             </div>
           </div>
           
-          <div className="flex flex-col sm:flex-row gap-4 text-sm">
-            <div className="flex items-center gap-2">
-              <Phone className="h-4 w-4" />
-              <span>+357 99 123456</span>
+          <div className="flex flex-col lg:flex-row gap-4 items-center">
+            <div className="flex flex-col sm:flex-row gap-4 text-sm">
+              <div className="flex items-center gap-2">
+                <Phone className="h-4 w-4" />
+                <span>+357 99 123456</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <MapPin className="h-4 w-4" />
+                <span>All Cyprus</span>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4" />
-              <span>All Cyprus</span>
-            </div>
+            <LanguageSelector />
           </div>
         </div>
       </div>
