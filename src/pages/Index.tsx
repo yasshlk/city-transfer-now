@@ -1,7 +1,10 @@
 import Header from '@/components/Header';
 import MultilingualBookingForm from '@/components/MultilingualBookingForm';
 import Features from '@/components/Features';
+import Testimonials from '@/components/Testimonials';
+import FAQ from '@/components/FAQ';
 import Footer from '@/components/Footer';
+import StickyBottomCTA from '@/components/StickyBottomCTA';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const Index = () => {
@@ -29,7 +32,10 @@ const Index = () => {
       </section>
 
       <Features />
+      <Testimonials />
+      <FAQ />
       <Footer />
+      <StickyBottomCTA />
     </div>
   );
 };

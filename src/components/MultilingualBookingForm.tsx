@@ -221,8 +221,13 @@ export default function MultilingualBookingForm() {
               <p className="text-2xl font-bold text-accent">
                 {formatPrice(convertPrice(currentPrice, currency), currency)}
               </p>
+              {currency !== 'EUR' && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  €{currentPrice} ≈ {formatPrice(convertPrice(currentPrice, currency), currency)} (based on current rates)
+                </p>
+              )}
               {requiresTwoCars && (
-                <p className="text-xs text-warning mt-1">{t('price_per_car')}</p>
+                <p className="text-xs text-warning mt-1">Price shown is per car (2 cars required)</p>
               )}
             </div>
           )}
@@ -275,19 +280,33 @@ export default function MultilingualBookingForm() {
             </div>
           </div>
 
-          {/* Flight Number (if airport ride) */}
+          {/* Flight Number and Arrival Time (if airport ride) */}
           {isAirportRide && (
-            <div className="space-y-2">
-              <Label htmlFor="flight" className="flex items-center gap-2">
-                <Plane className="h-4 w-4" />
-                {t('flight_number')}
-              </Label>
-              <Input
-                id="flight"
-                placeholder="e.g., FR-245"
-                value={formData.flightNumber}
-                onChange={(e) => setFormData(prev => ({ ...prev, flightNumber: e.target.value }))}
-              />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="flight" className="flex items-center gap-2">
+                  <Plane className="h-4 w-4" />
+                  {t('flight_number')}
+                </Label>
+                <Input
+                  id="flight"
+                  placeholder="e.g., FR-245"
+                  value={formData.flightNumber}
+                  onChange={(e) => setFormData(prev => ({ ...prev, flightNumber: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="arrival-time" className="flex items-center gap-2">
+                  <Clock className="h-4 w-4" />
+                  {t('arrival_time')}
+                </Label>
+                <Input
+                  id="arrival-time"
+                  type="time"
+                  value={formData.arrivalTime || ''}
+                  onChange={(e) => setFormData(prev => ({ ...prev, arrivalTime: e.target.value }))}
+                />
+              </div>
             </div>
           )}
 
@@ -319,7 +338,7 @@ export default function MultilingualBookingForm() {
             <Alert className="border-warning bg-warning/10">
               <Car className="h-4 w-4" />
               <AlertDescription>
-                {t('regulation_alert')}
+                ⚠️ Due to regulation, 2 cars are required for more than 4 passengers.
               </AlertDescription>
             </Alert>
           )}
@@ -388,6 +407,11 @@ export default function MultilingualBookingForm() {
           >
             {isSubmitting ? t('submitting') : t('book_via_whatsapp')}
           </Button>
+          
+          {/* WhatsApp Confirmation Notice */}
+          <p className="text-sm text-muted-foreground text-center">
+            Your request will be sent via WhatsApp. The driver will confirm manually.
+          </p>
         </form>
       </CardContent>
     </Card>

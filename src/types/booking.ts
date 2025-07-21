@@ -7,6 +7,7 @@ export interface BookingFormData {
   date: string;
   time: string;
   flightNumber?: string;
+  arrivalTime?: string;
   passengerCount: number;
   paymentMethod: 'cash' | 'bank-transfer';
   clientName: string;
