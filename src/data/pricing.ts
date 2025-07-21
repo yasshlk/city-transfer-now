@@ -44,17 +44,32 @@ export const pricingData = [
   { from: 'Kyrenia', to: 'Paphos', type: 'City to City', price: 175 }
 ];
 
-export const cities = [
-  'Famagusta',
-  'Kyrenia', 
-  'Nicosia',
-  'Limassol',
-  'Paphos',
-  'Ayia Napa',
+export const airports = [
   'Larnaca Airport',
-  'Ercan Airport',
+  'Ercan Airport', 
   'Paphos Airport'
 ];
+
+export const cityLocations = [
+  'Famagusta',
+  'Kyrenia',
+  'Nicosia', 
+  'Limassol',
+  'Paphos',
+  'Ayia Napa'
+];
+
+export const cities = [...cityLocations, ...airports];
+
+export const getAvailableLocations = (rideType: string, isPickup: boolean) => {
+  if (rideType === 'airport-pickup') {
+    return isPickup ? airports : cityLocations;
+  } else if (rideType === 'airport-dropoff') {
+    return isPickup ? cityLocations : airports;
+  } else {
+    return cityLocations;
+  }
+};
 
 export const getPrice = (from: string, to: string): number | null => {
   const route = pricingData.find(

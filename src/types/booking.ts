@@ -12,6 +12,7 @@ export interface BookingFormData {
   paymentMethod: 'cash' | 'bank-transfer';
   clientName: string;
   whatsappNumber: string;
+  nationality: 'EU' | 'US' | 'ISRL' | 'OTHER';
   currency?: Currency;
 }
 

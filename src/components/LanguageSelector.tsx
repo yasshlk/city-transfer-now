@@ -26,7 +26,7 @@ export default function LanguageSelector() {
       <div className="flex items-center gap-2">
         <Globe className="h-4 w-4 text-muted-foreground" />
         <Select value={language} onValueChange={setLanguage}>
-          <SelectTrigger className="w-[140px]">
+          <SelectTrigger className="w-[140px] bg-background border-input text-foreground">
             <SelectValue>
               {languages.find(l => l.code === language)?.flag} {languages.find(l => l.code === language)?.name}
             </SelectValue>
@@ -45,7 +45,7 @@ export default function LanguageSelector() {
       <div className="flex items-center gap-2">
         <DollarSign className="h-4 w-4 text-muted-foreground" />
         <Select value={currency} onValueChange={setCurrency}>
-          <SelectTrigger className="w-[120px]">
+          <SelectTrigger className="w-[120px] bg-background border-input text-foreground">
             <SelectValue>
               {currencies.find(c => c.code === currency)?.symbol} {currency}
             </SelectValue>

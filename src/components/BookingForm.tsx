@@ -27,7 +27,8 @@ export default function BookingForm() {
     passengerCount: 1,
     paymentMethod: 'cash',
     clientName: '',
-    whatsappNumber: ''
+    whatsappNumber: '',
+    nationality: 'EU'
   });
 
   const [selectedDate, setSelectedDate] = useState<Date>();
@@ -92,7 +93,8 @@ export default function BookingForm() {
         passengerCount: 1,
         paymentMethod: 'cash',
         clientName: '',
-        whatsappNumber: ''
+        whatsappNumber: '',
+        nationality: 'EU'
       });
       setSelectedDate(undefined);
       setCurrentPrice(null);

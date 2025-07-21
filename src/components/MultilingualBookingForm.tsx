@@ -9,10 +9,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format } from 'date-fns';
-import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, Phone, User } from 'lucide-react';
+import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, Phone, User, Flag, Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BookingFormData } from '@/types/booking';
-import { pricingData, cities } from '@/data/pricing';
+import { pricingData, getAvailableLocations } from '@/data/pricing';
 import { formatWhatsAppMessage } from '@/utils/whatsapp';
 import { toast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -31,12 +31,14 @@ export default function MultilingualBookingForm() {
     passengerCount: 1,
     paymentMethod: 'cash',
     clientName: '',
-    whatsappNumber: ''
+    whatsappNumber: '',
+    nationality: 'EU'
   });
 
   const [selectedDate, setSelectedDate] = useState<Date>();
   const [currentPrice, setCurrentPrice] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showBankDetails, setShowBankDetails] = useState(false);
 
   // Update price when locations change
   const updatePrice = (pickup: string, dropoff: string, rideType: string) => {
@@ -65,8 +67,13 @@ export default function MultilingualBookingForm() {
   };
 
   const handleRideTypeChange = (rideType: 'airport-pickup' | 'airport-dropoff' | 'city-to-city') => {
-    setFormData(prev => ({ ...prev, rideType }));
-    updatePrice(formData.pickupLocation, formData.dropoffLocation, rideType);
+    setFormData(prev => ({ 
+      ...prev, 
+      rideType,
+      pickupLocation: '', // Reset locations when ride type changes
+      dropoffLocation: ''
+    }));
+    setCurrentPrice(null); // Reset price
   };
 
   const handleDateSelect = (date: Date | undefined) => {
@@ -78,6 +85,10 @@ export default function MultilingualBookingForm() {
 
   const isAirportRide = formData.rideType === 'airport-pickup' || formData.rideType === 'airport-dropoff';
   const requiresTwoCars = formData.passengerCount > 4;
+  
+  // Get available locations based on ride type
+  const pickupLocations = getAvailableLocations(formData.rideType, true);
+  const dropoffLocations = getAvailableLocations(formData.rideType, false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -117,7 +128,8 @@ export default function MultilingualBookingForm() {
         passengerCount: 1,
         paymentMethod: 'cash',
         clientName: '',
-        whatsappNumber: ''
+        whatsappNumber: '',
+        nationality: 'EU'
       });
       setSelectedDate(undefined);
       setCurrentPrice(null);
@@ -153,27 +165,27 @@ export default function MultilingualBookingForm() {
               onValueChange={handleRideTypeChange}
               className="grid grid-cols-1 md:grid-cols-3 gap-4"
             >
-              <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer">
+              <Label htmlFor="pickup" className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer w-full">
                 <RadioGroupItem value="airport-pickup" id="pickup" />
-                <Label htmlFor="pickup" className="flex items-center gap-2 cursor-pointer">
+                <div className="flex items-center gap-2">
                   <Plane className="h-4 w-4" />
                   {t('airport_pickup')}
-                </Label>
-              </div>
-              <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer">
+                </div>
+              </Label>
+              <Label htmlFor="dropoff" className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer w-full">
                 <RadioGroupItem value="airport-dropoff" id="dropoff" />
-                <Label htmlFor="dropoff" className="flex items-center gap-2 cursor-pointer">
+                <div className="flex items-center gap-2">
                   <Plane className="h-4 w-4" />
                   {t('airport_dropoff')}
-                </Label>
-              </div>
-              <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer">
+                </div>
+              </Label>
+              <Label htmlFor="city" className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer w-full">
                 <RadioGroupItem value="city-to-city" id="city" />
-                <Label htmlFor="city" className="flex items-center gap-2 cursor-pointer">
+                <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4" />
                   {t('city_to_city')}
-                </Label>
-              </div>
+                </div>
+              </Label>
             </RadioGroup>
           </div>
 
@@ -189,8 +201,8 @@ export default function MultilingualBookingForm() {
                   <SelectValue placeholder={t('select_pickup')} />
                 </SelectTrigger>
                 <SelectContent>
-                  {cities.map((city) => (
-                    <SelectItem key={city} value={city}>{city}</SelectItem>
+                  {pickupLocations.map((location) => (
+                    <SelectItem key={location} value={location}>{location}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -206,8 +218,8 @@ export default function MultilingualBookingForm() {
                   <SelectValue placeholder={t('select_dropoff')} />
                 </SelectTrigger>
                 <SelectContent>
-                  {cities.map((city) => (
-                    <SelectItem key={city} value={city}>{city}</SelectItem>
+                  {dropoffLocations.map((location) => (
+                    <SelectItem key={location} value={location}>{location}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -310,27 +322,51 @@ export default function MultilingualBookingForm() {
             </div>
           )}
 
-          {/* Passenger Count */}
-          <div className="space-y-2">
-            <Label htmlFor="passengers" className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              {t('passengers')}
-            </Label>
-            <Select 
-              value={formData.passengerCount.toString()} 
-              onValueChange={(value) => setFormData(prev => ({ ...prev, passengerCount: parseInt(value) }))}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {[1,2,3,4,5,6,7,8].map((num) => (
-                  <SelectItem key={num} value={num.toString()}>
-                    {num} {num > 1 ? t('passengers_plural') : t('passenger')}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          {/* Passenger Count and Nationality */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="passengers" className="flex items-center gap-2">
+                <Users className="h-4 w-4" />
+                {t('passengers')}
+              </Label>
+              <Select 
+                value={formData.passengerCount.toString()} 
+                onValueChange={(value) => setFormData(prev => ({ ...prev, passengerCount: parseInt(value) }))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {[1,2,3,4,5,6,7,8].map((num) => (
+                    <SelectItem key={num} value={num.toString()}>
+                      {num} {num > 1 ? t('passengers_plural') : t('passenger')}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="nationality" className="flex items-center gap-2">
+                <Flag className="h-4 w-4" />
+                Nationality
+              </Label>
+              <Select 
+                value={formData.nationality} 
+                onValueChange={(value: 'EU' | 'US' | 'ISRL' | 'OTHER') => 
+                  setFormData(prev => ({ ...prev, nationality: value }))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="EU">🇪🇺 European Union</SelectItem>
+                  <SelectItem value="US">🇺🇸 United States</SelectItem>
+                  <SelectItem value="ISRL">🇮🇱 Israel</SelectItem>
+                  <SelectItem value="OTHER">🌍 Other</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           {/* Two Cars Alert */}
@@ -355,15 +391,44 @@ export default function MultilingualBookingForm() {
                 setFormData(prev => ({ ...prev, paymentMethod: value }))}
               className="grid grid-cols-2 gap-4"
             >
-              <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer">
+              <Label htmlFor="cash" className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer w-full">
                 <RadioGroupItem value="cash" id="cash" />
-                <Label htmlFor="cash" className="cursor-pointer">{t('cash')}</Label>
-              </div>
-              <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer">
+                <span>{t('cash')}</span>
+              </Label>
+              <Label htmlFor="transfer" className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer w-full">
                 <RadioGroupItem value="bank-transfer" id="transfer" />
-                <Label htmlFor="transfer" className="cursor-pointer">{t('bank_transfer')}</Label>
-              </div>
+                <span>{t('bank_transfer')}</span>
+              </Label>
             </RadioGroup>
+            
+            {/* Bank Details Button */}
+            {formData.paymentMethod === 'bank-transfer' && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowBankDetails(!showBankDetails)}
+                className="w-full mt-2"
+              >
+                <Eye className="h-4 w-4 mr-2" />
+                {showBankDetails ? 'Hide Bank Details' : 'View Bank Details'}
+              </Button>
+            )}
+            
+            {/* Bank Details */}
+            {formData.paymentMethod === 'bank-transfer' && showBankDetails && (
+              <div className="mt-4 p-4 bg-secondary/20 rounded-lg border">
+                <h4 className="font-semibold mb-2">Bank Transfer Details</h4>
+                <div className="space-y-1 text-sm">
+                  <p><strong>Bank:</strong> Bank of Cyprus</p>
+                  <p><strong>Account Name:</strong> Cyprus Transfer Service</p>
+                  <p><strong>IBAN:</strong> CY17 0020 0128 0000 0012 0052 7600</p>
+                  <p><strong>Swift Code:</strong> BCYPCY2N</p>
+                  <p className="text-muted-foreground text-xs mt-2">
+                    Please include your booking reference in the payment description.
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Client Information */}

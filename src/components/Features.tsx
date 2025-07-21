@@ -49,25 +49,6 @@ export default function Features() {
           ))}
         </div>
         
-        {/* Trust Badges */}
-        <div className="flex flex-wrap justify-center gap-6 mt-12 pt-8 border-t border-border/50">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="text-green-500">✅</span>
-            <span>Licensed</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="text-blue-500">💬</span>
-            <span>WhatsApp Support</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="text-purple-500">🛡️</span>
-            <span>Insurance Included</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="text-yellow-500">🚗</span>
-            <span>5-Star Drivers</span>
-          </div>
-        </div>
       </div>
     </section>
   );
