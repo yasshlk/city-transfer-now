@@ -9,8 +9,10 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Upload, User, Car, MapPin, Clock, FileText, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const DriverRegistrationForm = () => {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState({
     fullName: '',
     whatsapp: '',
@@ -74,12 +76,12 @@ const DriverRegistrationForm = () => {
     
     // Basic validation
     if (!formData.fullName || !formData.whatsapp || !formData.licenseNumber || !files.license || !files.id || !formData.acceptTerms) {
-      toast.error('Veuillez remplir tous les champs obligatoires');
+      toast.error(t('error_desc'));
       return;
     }
 
     // Here you would normally send the data to your backend
-    toast.success('Candidature envoyée avec succès ! Nous vous contacterons bientôt.');
+    toast.success(t('booking_success_desc'));
     console.log('Driver registration data:', { formData, files });
   };
 
@@ -94,10 +96,10 @@ const DriverRegistrationForm = () => {
               </div>
             </div>
             <CardTitle className="text-3xl font-bold text-primary">
-              Inscription Chauffeur
+              {t('driver_registration')}
             </CardTitle>
             <p className="text-muted-foreground mt-2">
-              Rejoignez notre équipe de chauffeurs professionnels agréés
+              {t('join_team')}
             </p>
           </CardHeader>
           
@@ -108,23 +110,23 @@ const DriverRegistrationForm = () => {
               <div className="space-y-4">
                 <div className="flex items-center gap-2 mb-4">
                   <User className="h-5 w-5 text-primary" />
-                  <h3 className="text-xl font-semibold">Informations personnelles</h3>
+                  <h3 className="text-xl font-semibold">{t('personal_info')}</h3>
                 </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="fullName">Nom complet *</Label>
+                    <Label htmlFor="fullName">{t('full_name_required')}</Label>
                     <Input
                       id="fullName"
                       value={formData.fullName}
                       onChange={(e) => handleInputChange('fullName', e.target.value)}
-                      placeholder="Votre nom complet"
+                      placeholder={t('your_full_name')}
                       required
                     />
                   </div>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="whatsapp">Numéro WhatsApp *</Label>
+                    <Label htmlFor="whatsapp">{t('whatsapp_number_required')}</Label>
                     <Input
                       id="whatsapp"
                       type="tel"
@@ -136,13 +138,13 @@ const DriverRegistrationForm = () => {
                   </div>
                   
                   <div className="space-y-2 md:col-span-2">
-                    <Label htmlFor="email">Email (optionnel)</Label>
+                    <Label htmlFor="email">{t('email_optional')}</Label>
                     <Input
                       id="email"
                       type="email"
                       value={formData.email}
                       onChange={(e) => handleInputChange('email', e.target.value)}
-                      placeholder="votre.email@exemple.com"
+                      placeholder={t('your_email')}
                     />
                   </div>
                 </div>
@@ -152,39 +154,39 @@ const DriverRegistrationForm = () => {
               <div className="space-y-4">
                 <div className="flex items-center gap-2 mb-4">
                   <FileText className="h-5 w-5 text-primary" />
-                  <h3 className="text-xl font-semibold">Informations chauffeur</h3>
+                  <h3 className="text-xl font-semibold">{t('driver_info')}</h3>
                 </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="licenseNumber">Numéro de licence de taxi *</Label>
+                    <Label htmlFor="licenseNumber">{t('license_number')}</Label>
                     <Input
                       id="licenseNumber"
                       value={formData.licenseNumber}
                       onChange={(e) => handleInputChange('licenseNumber', e.target.value)}
-                      placeholder="TC-TAXI-2024-001"
+                      placeholder={t('license_placeholder')}
                       required
                     />
                   </div>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="experience">Années d'expérience</Label>
+                    <Label htmlFor="experience">{t('years_experience')}</Label>
                     <Select onValueChange={(value) => handleInputChange('experience', value)}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Sélectionner" />
+                        <SelectValue placeholder={t('select_experience')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="0-1">0-1 an</SelectItem>
-                        <SelectItem value="1-3">1-3 ans</SelectItem>
-                        <SelectItem value="3-5">3-5 ans</SelectItem>
-                        <SelectItem value="5-10">5-10 ans</SelectItem>
-                        <SelectItem value="10+">Plus de 10 ans</SelectItem>
+                        <SelectItem value="0-1">{t('0_1_years')}</SelectItem>
+                        <SelectItem value="1-3">{t('1_3_years')}</SelectItem>
+                        <SelectItem value="3-5">{t('3_5_years')}</SelectItem>
+                        <SelectItem value="5-10">{t('5_10_years')}</SelectItem>
+                        <SelectItem value="10+">{t('10_plus_years')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   
                   <div className="space-y-2 md:col-span-2">
-                    <Label htmlFor="licenseUpload">Upload de la licence *</Label>
+                    <Label htmlFor="licenseUpload">{t('license_upload')}</Label>
                     <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center">
                       <Upload className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
                       <Input
@@ -196,9 +198,9 @@ const DriverRegistrationForm = () => {
                         required
                       />
                       <Label htmlFor="licenseUpload" className="cursor-pointer text-primary hover:underline">
-                        {files.license ? files.license.name : 'Cliquer pour télécharger la licence'}
+                        {files.license ? files.license.name : t('click_upload_license')}
                       </Label>
-                      <p className="text-sm text-muted-foreground mt-1">PNG, JPG ou PDF (max 5MB)</p>
+                      <p className="text-sm text-muted-foreground mt-1">{t('file_format')}</p>
                     </div>
                   </div>
                 </div>
@@ -208,32 +210,32 @@ const DriverRegistrationForm = () => {
               <div className="space-y-4">
                 <div className="flex items-center gap-2 mb-4">
                   <Car className="h-5 w-5 text-primary" />
-                  <h3 className="text-xl font-semibold">Informations véhicule</h3>
+                  <h3 className="text-xl font-semibold">{t('vehicle_info')}</h3>
                 </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="vehicleBrand">Marque & modèle du véhicule</Label>
+                    <Label htmlFor="vehicleBrand">{t('vehicle_brand')}</Label>
                     <Input
                       id="vehicleBrand"
                       value={formData.vehicleBrand}
                       onChange={(e) => handleInputChange('vehicleBrand', e.target.value)}
-                      placeholder="ex: Mercedes E-Class"
+                      placeholder={t('vehicle_placeholder')}
                     />
                   </div>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="licensePlate">Plaque d'immatriculation</Label>
+                    <Label htmlFor="licensePlate">{t('license_plate')}</Label>
                     <Input
                       id="licensePlate"
                       value={formData.licensePlate}
                       onChange={(e) => handleInputChange('licensePlate', e.target.value)}
-                      placeholder="ex: TC-1234"
+                      placeholder={t('plate_placeholder')}
                     />
                   </div>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="seats">Nombre de places</Label>
+                    <Label htmlFor="seats">{t('number_seats')}</Label>
                     <Input
                       id="seats"
                       type="number"
@@ -251,7 +253,7 @@ const DriverRegistrationForm = () => {
                       checked={formData.hasAC}
                       onCheckedChange={(checked) => handleInputChange('hasAC', checked)}
                     />
-                    <Label htmlFor="ac">Climatisation</Label>
+                    <Label htmlFor="ac">{t('air_conditioning')}</Label>
                   </div>
                 </div>
               </div>
@@ -260,15 +262,15 @@ const DriverRegistrationForm = () => {
               <div className="space-y-4">
                 <div className="flex items-center gap-2 mb-4">
                   <MapPin className="h-5 w-5 text-primary" />
-                  <h3 className="text-xl font-semibold">Zones desservies</h3>
+                  <h3 className="text-xl font-semibold">{t('service_areas')}</h3>
                 </div>
                 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {[
-                    { key: 'nicosia', label: 'Nicosie' },
-                    { key: 'kyrenia', label: 'Kyrenia' },
-                    { key: 'famagusta', label: 'Famagusta' },
-                    { key: 'ercanAirport', label: 'Ercan Airport' }
+                    { key: 'nicosia', label: t('nicosia') },
+                    { key: 'kyrenia', label: t('kyrenia') },
+                    { key: 'famagusta', label: t('famagusta') },
+                    { key: 'ercanAirport', label: t('ercan_airport') }
                   ].map(({ key, label }) => (
                     <div key={key} className="flex items-center space-x-2">
                       <Checkbox
@@ -287,12 +289,12 @@ const DriverRegistrationForm = () => {
                     checked={formData.zones.other}
                     onCheckedChange={(checked) => handleZoneChange('other', checked as boolean)}
                   />
-                  <Label htmlFor="other">Autres</Label>
+                  <Label htmlFor="other">{t('others')}</Label>
                 </div>
                 
                 {formData.zones.other && (
                     <Input
-                      placeholder="Précisez les autres zones"
+                      placeholder={t('specify_other_areas')}
                       value={formData.zones.otherText}
                       onChange={(e) => setFormData(prev => ({
                         ...prev,
@@ -306,31 +308,31 @@ const DriverRegistrationForm = () => {
               <div className="space-y-4">
                 <div className="flex items-center gap-2 mb-4">
                   <Clock className="h-5 w-5 text-primary" />
-                  <h3 className="text-xl font-semibold">Disponibilité</h3>
+                  <h3 className="text-xl font-semibold">{t('availability')}</h3>
                 </div>
                 
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="schedule">Plage horaire</Label>
+                    <Label htmlFor="schedule">{t('time_range')}</Label>
                     <Input
                       id="schedule"
                       value={formData.schedule}
                       onChange={(e) => handleInputChange('schedule', e.target.value)}
-                      placeholder="ex: 06:00 - 22:00"
+                      placeholder={t('time_placeholder')}
                     />
                   </div>
                   
                   <div>
-                    <Label className="text-base mb-3 block">Jours disponibles</Label>
+                    <Label className="text-base mb-3 block">{t('available_days')}</Label>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                       {[
-                        { key: 'monday', label: 'Lundi' },
-                        { key: 'tuesday', label: 'Mardi' },
-                        { key: 'wednesday', label: 'Mercredi' },
-                        { key: 'thursday', label: 'Jeudi' },
-                        { key: 'friday', label: 'Vendredi' },
-                        { key: 'saturday', label: 'Samedi' },
-                        { key: 'sunday', label: 'Dimanche' }
+                        { key: 'monday', label: t('monday') },
+                        { key: 'tuesday', label: t('tuesday') },
+                        { key: 'wednesday', label: t('wednesday') },
+                        { key: 'thursday', label: t('thursday') },
+                        { key: 'friday', label: t('friday') },
+                        { key: 'saturday', label: t('saturday') },
+                        { key: 'sunday', label: t('sunday') }
                       ].map(({ key, label }) => (
                         <div key={key} className="flex items-center space-x-2">
                           <Checkbox
@@ -349,7 +351,7 @@ const DriverRegistrationForm = () => {
               {/* ID Upload and Terms */}
               <div className="space-y-6">
                 <div className="space-y-2">
-                  <Label htmlFor="idUpload">Upload pièce d'identité *</Label>
+                  <Label htmlFor="idUpload">{t('id_upload')}</Label>
                   <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center">
                     <Upload className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
                     <Input
@@ -361,9 +363,9 @@ const DriverRegistrationForm = () => {
                       required
                     />
                     <Label htmlFor="idUpload" className="cursor-pointer text-primary hover:underline">
-                      {files.id ? files.id.name : 'Cliquer pour télécharger votre pièce d\'identité'}
+                      {files.id ? files.id.name : t('click_upload_id')}
                     </Label>
-                    <p className="text-sm text-muted-foreground mt-1">PNG, JPG ou PDF (max 5MB)</p>
+                    <p className="text-sm text-muted-foreground mt-1">{t('file_format')}</p>
                   </div>
                 </div>
 
@@ -371,8 +373,8 @@ const DriverRegistrationForm = () => {
                   <div className="flex items-start gap-3">
                     <AlertTriangle className="h-5 w-5 text-amber-500 mt-0.5" />
                     <div className="text-sm text-muted-foreground">
-                      <p className="font-medium text-foreground mb-2">Certification importante :</p>
-                      <p>Je certifie être un chauffeur de taxi agréé, habilité à effectuer des courses rémunérées à Chypre Nord. Je comprends que toutes les informations fournies seront vérifiées et que toute fausse déclaration peut entraîner le rejet de ma candidature.</p>
+                      <p className="font-medium text-foreground mb-2">{t('important_certification')}</p>
+                      <p>{t('certification_text')}</p>
                     </div>
                   </div>
                 </div>
@@ -385,7 +387,7 @@ const DriverRegistrationForm = () => {
                     required
                   />
                   <Label htmlFor="terms" className="text-sm">
-                    J'accepte les conditions générales et certifie l'exactitude des informations fournies *
+                    {t('accept_terms')}
                   </Label>
                 </div>
               </div>
@@ -396,7 +398,7 @@ const DriverRegistrationForm = () => {
                 className="w-full"
                 disabled={!formData.acceptTerms}
               >
-                Envoyer ma candidature
+                {t('submit_application')}
               </Button>
             </form>
           </CardContent>
