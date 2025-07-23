@@ -147,16 +147,16 @@ export default function MultilingualBookingForm() {
 
   return (
     <Card className="w-full max-w-2xl mx-auto shadow-form bg-gradient-card">
-      <CardHeader className="text-center">
-        <CardTitle className="text-2xl font-bold text-primary flex items-center justify-center gap-2">
-          <Car className="h-6 w-6" />
+      <CardHeader className="text-center py-6">
+        <CardTitle className="text-2xl md:text-3xl font-bold text-primary flex items-center justify-center gap-3">
+          <Car className="h-7 w-7" />
           {t('book_transfer')}
         </CardTitle>
-        <p className="text-muted-foreground">{t('professional_transfers')}</p>
+        <p className="text-muted-foreground text-lg">{t('professional_transfers')}</p>
       </CardHeader>
       
-      <CardContent className="space-y-6">
-        <form onSubmit={handleSubmit} className="space-y-6">
+      <CardContent className="space-y-8 px-6 pb-8">
+        <form onSubmit={handleSubmit} className="space-y-8">
           {/* Ride Type Selection */}
           <div className="space-y-3">
             <Label className="text-base font-semibold">{t('select_transfer_type')}</Label>
@@ -228,95 +228,191 @@ export default function MultilingualBookingForm() {
 
           {/* Price Display */}
           {currentPrice && (
-            <div className="bg-accent/10 border border-accent/20 rounded-lg p-4 text-center">
-              <p className="text-sm text-muted-foreground">{t('estimated_price')}</p>
-              <p className="text-2xl font-bold text-accent">
+            <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl p-6 text-center shadow-sm">
+              <p className="text-sm text-green-700 font-medium mb-2">{t('estimated_price')}</p>
+              <p className="text-3xl font-bold text-green-800 mb-2">
                 {formatPrice(convertPrice(currentPrice, currency), currency)}
               </p>
               {currency !== 'EUR' && (
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-sm text-green-600 mb-2">
                   €{currentPrice} ≈ {formatPrice(convertPrice(currentPrice, currency), currency)} (based on current rates)
                 </p>
               )}
               {requiresTwoCars && (
-                <p className="text-xs text-warning mt-1">Price shown is per car (2 cars required)</p>
+                <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2">
+                  Price shown is per car (2 cars required)
+                </p>
               )}
             </div>
           )}
 
-          {/* Date and Time */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label className="flex items-center gap-2">
-                <CalendarIcon className="h-4 w-4" />
-                {t('travel_date')}
-              </Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full justify-start text-left font-normal",
-                      !selectedDate && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {selectedDate ? format(selectedDate, "PPP") : t('pick_date')}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={selectedDate}
-                    onSelect={handleDateSelect}
-                    disabled={(date) => date < new Date()}
-                    initialFocus
-                    className="pointer-events-auto"
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="time" className="flex items-center gap-2">
-                <Clock className="h-4 w-4" />
-                {t('time')}
-              </Label>
-              <Input
-                id="time"
-                type="time"
-                value={formData.time}
-                onChange={(e) => setFormData(prev => ({ ...prev, time: e.target.value }))}
-                required
-              />
-            </div>
-          </div>
-
-          {/* Flight Number and Arrival Time (if airport ride) */}
-          {isAirportRide && (
+          {/* Date and Time based on ride type */}
+          {formData.rideType === 'city-to-city' ? (
+            // City to City: Only pickup date and time
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="flight" className="flex items-center gap-2">
-                  <Plane className="h-4 w-4" />
-                  {t('flight_number')}
+                <Label className="flex items-center gap-2">
+                  <CalendarIcon className="h-4 w-4" />
+                  Pickup Date
+                </Label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !selectedDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {selectedDate ? format(selectedDate, "PPP") : "Select pickup date"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={selectedDate}
+                      onSelect={handleDateSelect}
+                      disabled={(date) => date < new Date()}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="pickup-time" className="flex items-center gap-2">
+                  <Clock className="h-4 w-4" />
+                  Pickup Time
                 </Label>
                 <Input
-                  id="flight"
-                  placeholder="e.g., FR-245"
-                  value={formData.flightNumber}
-                  onChange={(e) => setFormData(prev => ({ ...prev, flightNumber: e.target.value }))}
+                  id="pickup-time"
+                  type="time"
+                  value={formData.time}
+                  onChange={(e) => setFormData(prev => ({ ...prev, time: e.target.value }))}
+                  required
                 />
+              </div>
+            </div>
+          ) : formData.rideType === 'airport-pickup' ? (
+            // Airport Pickup: Flight details and arrival time
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="flight" className="flex items-center gap-2">
+                    <Plane className="h-4 w-4" />
+                    Flight Number
+                  </Label>
+                  <Input
+                    id="flight"
+                    placeholder="e.g., FR-245"
+                    value={formData.flightNumber}
+                    onChange={(e) => setFormData(prev => ({ ...prev, flightNumber: e.target.value }))}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2">
+                    <CalendarIcon className="h-4 w-4" />
+                    Arrival Date
+                  </Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "w-full justify-start text-left font-normal",
+                          !selectedDate && "text-muted-foreground"
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {selectedDate ? format(selectedDate, "PPP") : "Select arrival date"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={selectedDate}
+                        onSelect={handleDateSelect}
+                        disabled={(date) => date < new Date()}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="arrival-time" className="flex items-center gap-2">
                   <Clock className="h-4 w-4" />
-                  {t('arrival_time')}
+                  Estimated Arrival Time
                 </Label>
                 <Input
                   id="arrival-time"
                   type="time"
-                  value={formData.arrivalTime || ''}
-                  onChange={(e) => setFormData(prev => ({ ...prev, arrivalTime: e.target.value }))}
+                  value={formData.time}
+                  onChange={(e) => setFormData(prev => ({ ...prev, time: e.target.value }))}
+                  required
+                />
+              </div>
+            </div>
+          ) : (
+            // Airport Drop-off: Flight departure details
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="flight" className="flex items-center gap-2">
+                    <Plane className="h-4 w-4" />
+                    Flight Number
+                  </Label>
+                  <Input
+                    id="flight"
+                    placeholder="e.g., FR-245"
+                    value={formData.flightNumber}
+                    onChange={(e) => setFormData(prev => ({ ...prev, flightNumber: e.target.value }))}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2">
+                    <CalendarIcon className="h-4 w-4" />
+                    Departure Date
+                  </Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "w-full justify-start text-left font-normal",
+                          !selectedDate && "text-muted-foreground"
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {selectedDate ? format(selectedDate, "PPP") : "Select departure date"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={selectedDate}
+                        onSelect={handleDateSelect}
+                        disabled={(date) => date < new Date()}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="departure-time" className="flex items-center gap-2">
+                  <Clock className="h-4 w-4" />
+                  Flight Departure Time
+                </Label>
+                <Input
+                  id="departure-time"
+                  type="time"
+                  value={formData.time}
+                  onChange={(e) => setFormData(prev => ({ ...prev, time: e.target.value }))}
+                  required
                 />
               </div>
             </div>
@@ -331,7 +427,11 @@ export default function MultilingualBookingForm() {
               </Label>
               <Select 
                 value={formData.passengerCount.toString()} 
-                onValueChange={(value) => setFormData(prev => ({ ...prev, passengerCount: parseInt(value) }))}
+                onValueChange={(value) => {
+                  const newFormData = { ...formData, passengerCount: parseInt(value) };
+                  setFormData(newFormData);
+                  updatePrice(newFormData.pickupLocation, newFormData.dropoffLocation, newFormData.rideType);
+                }}
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -371,10 +471,11 @@ export default function MultilingualBookingForm() {
 
           {/* Two Cars Alert */}
           {requiresTwoCars && (
-            <Alert className="border-warning bg-warning/10">
-              <Car className="h-4 w-4" />
-              <AlertDescription>
-                ⚠️ Due to regulation, 2 cars are required for more than 4 passengers.
+            <Alert className="border-amber-300 bg-amber-50 text-amber-800">
+              <Car className="h-5 w-5 text-amber-600" />
+              <AlertDescription className="flex items-center gap-2">
+                <span className="text-lg">⚠️</span>
+                <span className="font-medium">Due to regulation, 2 cars are required for more than 4 passengers.</span>
               </AlertDescription>
             </Alert>
           )}
@@ -462,21 +563,23 @@ export default function MultilingualBookingForm() {
             </div>
           </div>
 
-          {/* Submit Button */}
-          <Button 
-            type="submit" 
-            variant="book" 
-            size="lg" 
-            className="w-full"
-            disabled={isSubmitting || !formData.pickupLocation || !formData.dropoffLocation || !formData.date || !formData.time || !formData.clientName || !formData.whatsappNumber}
-          >
-            {isSubmitting ? t('submitting') : t('book_via_whatsapp')}
-          </Button>
-          
-          {/* WhatsApp Confirmation Notice */}
-          <p className="text-sm text-muted-foreground text-center">
-            Your request will be sent via WhatsApp. The driver will confirm manually.
-          </p>
+          {/* Continue Button */}
+          <div className="space-y-4">
+            <Button 
+              type="submit" 
+              variant="book" 
+              size="lg" 
+              className="w-full py-4 text-lg font-semibold"
+              disabled={isSubmitting || !formData.pickupLocation || !formData.dropoffLocation || !formData.date || !formData.time || !formData.clientName || !formData.whatsappNumber}
+            >
+              {isSubmitting ? t('submitting') : 'Continue with WhatsApp →'}
+            </Button>
+            
+            {/* WhatsApp Confirmation Notice */}
+            <p className="text-sm text-muted-foreground text-center bg-blue-50 border border-blue-200 rounded-lg p-3">
+              💬 Your request will be sent via WhatsApp. The driver will confirm manually.
+            </p>
+          </div>
         </form>
       </CardContent>
     </Card>
