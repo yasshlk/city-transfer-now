@@ -1,4 +1,6 @@
-import { Car, Phone, MapPin } from 'lucide-react';
+import { Car, Phone, MapPin, UserCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 import LanguageSelector from '@/components/LanguageSelector';
 
 export default function Header() {
@@ -27,7 +29,15 @@ export default function Header() {
                 <span>All Cyprus</span>
               </div>
             </div>
-            <LanguageSelector />
+            <div className="flex items-center gap-3">
+              <Link to="/driver-registration">
+                <Button variant="outline" size="sm" className="bg-white/10 text-primary-foreground border-white/20 hover:bg-white/20">
+                  <UserCheck className="h-4 w-4 mr-2" />
+                  Chauffeur
+                </Button>
+              </Link>
+              <LanguageSelector />
+            </div>
           </div>
         </div>
       </div>
