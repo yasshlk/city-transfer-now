@@ -228,18 +228,29 @@ export default function MultilingualBookingForm() {
 
           {/* Price Display */}
           {currentPrice && (
-            <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl p-6 text-center shadow-sm">
-              <p className="text-sm text-green-700 font-medium mb-2">{t('estimated_price')}</p>
-              <p className="text-3xl font-bold text-green-800 mb-2">
-                {formatPrice(convertPrice(currentPrice, currency), currency)}
-              </p>
-              {currency !== 'EUR' && (
-                <p className="text-sm text-green-600 mb-2">
-                  €{currentPrice} ≈ {formatPrice(convertPrice(currentPrice, currency), currency)} (based on current rates)
+            <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl p-4 sm:p-6 text-center shadow-sm">
+              <p className="text-sm text-green-700 font-medium mb-3">{t('total_price')}</p>
+              <div className="space-y-2 mb-4">
+                <p className="text-2xl sm:text-3xl font-bold text-green-800">
+                  {formatPrice(convertPrice(currentPrice, currency), currency)}
                 </p>
-              )}
+                <div className="text-sm space-y-1">
+                  <div className="flex justify-between items-center bg-green-100 rounded-lg px-3 py-2">
+                    <span className="font-medium">{t('pay_now')} (10%):</span>
+                    <span className="font-bold text-green-800">
+                      {formatPrice(convertPrice(Math.round(currentPrice * 0.1), currency), currency)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center bg-gray-100 rounded-lg px-3 py-2">
+                    <span>{t('pay_cash_driver')} (90%):</span>
+                    <span className="font-medium">
+                      {formatPrice(convertPrice(Math.round(currentPrice * 0.9), currency), currency)}
+                    </span>
+                  </div>
+                </div>
+              </div>
               {requiresTwoCars && (
-                <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2">
+                <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">
                   Price shown is per car (2 cars required)
                 </p>
               )}
@@ -480,57 +491,6 @@ export default function MultilingualBookingForm() {
             </Alert>
           )}
 
-          {/* Payment Method */}
-          <div className="space-y-3">
-            <Label className="flex items-center gap-2">
-              <CreditCard className="h-4 w-4" />
-              {t('payment_method')}
-            </Label>
-            <RadioGroup 
-              value={formData.paymentMethod} 
-              onValueChange={(value: 'cash' | 'bank-transfer') => 
-                setFormData(prev => ({ ...prev, paymentMethod: value }))}
-              className="grid grid-cols-2 gap-4"
-            >
-              <Label htmlFor="cash" className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer w-full">
-                <RadioGroupItem value="cash" id="cash" />
-                <span>{t('cash')}</span>
-              </Label>
-              <Label htmlFor="transfer" className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer w-full">
-                <RadioGroupItem value="bank-transfer" id="transfer" />
-                <span>{t('bank_transfer')}</span>
-              </Label>
-            </RadioGroup>
-            
-            {/* Bank Details Button */}
-            {formData.paymentMethod === 'bank-transfer' && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setShowBankDetails(!showBankDetails)}
-                className="w-full mt-2"
-              >
-                <Eye className="h-4 w-4 mr-2" />
-                {showBankDetails ? 'Hide Bank Details' : 'View Bank Details'}
-              </Button>
-            )}
-            
-            {/* Bank Details */}
-            {formData.paymentMethod === 'bank-transfer' && showBankDetails && (
-              <div className="mt-4 p-4 bg-secondary/20 rounded-lg border">
-                <h4 className="font-semibold mb-2">Bank Transfer Details</h4>
-                <div className="space-y-1 text-sm">
-                  <p><strong>Bank:</strong> Bank of Cyprus</p>
-                  <p><strong>Account Name:</strong> Cyprus Transfer Service</p>
-                  <p><strong>IBAN:</strong> CY17 0020 0128 0000 0012 0052 7600</p>
-                  <p><strong>Swift Code:</strong> BCYPCY2N</p>
-                  <p className="text-muted-foreground text-xs mt-2">
-                    Please include your booking reference in the payment description.
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
 
           {/* Client Information */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -563,6 +523,16 @@ export default function MultilingualBookingForm() {
             </div>
           </div>
 
+          {/* Non-refundable warning */}
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-center">
+            <p className="text-sm text-amber-800 font-medium">⚠️ {t('non_refundable')}</p>
+          </div>
+
+          {/* Payment info */}
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+            <p className="text-sm text-blue-800">{t('payment_note')}</p>
+          </div>
+
           {/* Continue Button */}
           <div className="space-y-4">
             <Button 
@@ -572,13 +542,8 @@ export default function MultilingualBookingForm() {
               className="w-full py-4 text-lg font-semibold"
               disabled={isSubmitting || !formData.pickupLocation || !formData.dropoffLocation || !formData.date || !formData.time || !formData.clientName || !formData.whatsappNumber}
             >
-              {isSubmitting ? t('submitting') : 'Continue with WhatsApp →'}
+              {isSubmitting ? t('loading') : t('pay_reserve_ride')}
             </Button>
-            
-            {/* WhatsApp Confirmation Notice */}
-            <p className="text-sm text-muted-foreground text-center bg-blue-50 border border-blue-200 rounded-lg p-3">
-              💬 Your request will be sent via WhatsApp. The driver will confirm manually.
-            </p>
           </div>
         </form>
       </CardContent>
