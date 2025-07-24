@@ -9,7 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format } from 'date-fns';
-import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, Phone, User, Flag, Eye } from 'lucide-react';
+import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, Phone, User, Flag, Eye, Info, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BookingFormData } from '@/types/booking';
 import { pricingData, getAvailableLocations } from '@/data/pricing';
@@ -17,6 +17,14 @@ import { formatWhatsAppMessage } from '@/utils/whatsapp';
 import { toast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { convertPrice, formatPrice } from '@/utils/currency';
+import { loadStripe } from '@stripe/stripe-js';
+import { createClient } from '@supabase/supabase-js';
+
+// Initialize Supabase client
+const supabase = createClient(
+  import.meta.env.VITE_SUPABASE_URL || '',
+  import.meta.env.VITE_SUPABASE_ANON_KEY || ''
+);
 
 export default function MultilingualBookingForm() {
   const { t, language, currency } = useLanguage();
@@ -39,6 +47,7 @@ export default function MultilingualBookingForm() {
   const [currentPrice, setCurrentPrice] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showBankDetails, setShowBankDetails] = useState(false);
+  const [showHowItWorks, setShowHowItWorks] = useState(false);
 
   // Update price when locations change
   const updatePrice = (pickup: string, dropoff: string, rideType: string) => {
@@ -95,52 +104,64 @@ export default function MultilingualBookingForm() {
     setIsSubmitting(true);
 
     try {
+      if (!currentPrice) {
+        throw new Error('Price not calculated');
+      }
+
       // Convert price to selected currency
-      const finalPrice = currentPrice ? convertPrice(currentPrice, currency) : 0;
-      
-      // Format WhatsApp message
-      const whatsappMessage = formatWhatsAppMessage({
-        ...formData,
-        currency
-      }, finalPrice);
-      
-      // Create WhatsApp Web link
-      const phoneNumber = '+357991234567'; // Replace with actual business number
-      const encodedMessage = encodeURIComponent(whatsappMessage);
-      const whatsappUrl = `https://wa.me/${phoneNumber.replace('+', '')}?text=${encodedMessage}`;
-      
-      // Open WhatsApp
-      window.open(whatsappUrl, '_blank');
-      
-      toast({
-        title: t('booking_success'),
-        description: t('booking_success_desc'),
+      const convertedPrice = convertPrice(currentPrice, currency);
+      const reservationFee = Math.round((convertedPrice * 0.1) * 100) / 100;
+
+      // Create booking details
+      const bookingDetails = {
+        bookingId: `BK${Date.now()}`,
+        rideType: formData.rideType,
+        pickupLocation: formData.pickupLocation,
+        dropoffLocation: formData.dropoffLocation,
+        date: formData.date,
+        time: formData.time,
+        flightNumber: formData.flightNumber || '',
+        arrivalTime: formData.arrivalTime || '',
+        passengerCount: formData.passengerCount,
+        clientName: formData.clientName,
+        whatsappNumber: formData.whatsappNumber,
+        nationality: formData.nationality,
+        totalPrice: convertedPrice,
+        reservationFee: reservationFee,
+      };
+
+      // Call Supabase edge function to create Stripe checkout session
+      const { data, error } = await supabase.functions.invoke('create-checkout', {
+        body: { 
+          amount: reservationFee,
+          bookingDetails: bookingDetails
+        }
       });
 
-      // Reset form
-      setFormData({
-        rideType: 'airport-pickup',
-        pickupLocation: '',
-        dropoffLocation: '',
-        date: '',
-        time: '',
-        flightNumber: '',
-        passengerCount: 1,
-        paymentMethod: 'cash',
-        clientName: '',
-        whatsappNumber: '',
-        nationality: 'EU'
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      // Load Stripe and redirect to checkout
+      const stripe = await loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '');
+      if (!stripe) {
+        throw new Error('Failed to load Stripe');
+      }
+
+      const { error: stripeError } = await stripe.redirectToCheckout({
+        sessionId: data.sessionId
       });
-      setSelectedDate(undefined);
-      setCurrentPrice(null);
+
+      if (stripeError) {
+        throw new Error(stripeError.message);
+      }
 
     } catch (error) {
       toast({
-        title: t('error'),
-        description: t('error_desc'),
-        variant: "destructive",
+        title: 'Error',
+        description: error instanceof Error ? error.message : 'There was an error processing your payment. Please try again.',
+        variant: 'destructive',
       });
-    } finally {
       setIsSubmitting(false);
     }
   };
@@ -226,34 +247,52 @@ export default function MultilingualBookingForm() {
             </div>
           </div>
 
-          {/* Price Display */}
+          {/* How It Works Info */}
+          <div className="bg-muted p-4 rounded-lg">
+            <div className="flex items-center justify-between">
+              <h3 className="font-semibold text-foreground">{t('howItWorksTitle')}</h3>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowHowItWorks(!showHowItWorks)}
+              >
+                <Info className="h-4 w-4" />
+              </Button>
+            </div>
+            {showHowItWorks && (
+              <div className="mt-3 space-y-2 text-sm text-muted-foreground">
+                <p>• {t('howItWorksStep1')}</p>
+                <p>• {t('howItWorksStep2')}</p>
+                <p>• {t('howItWorksStep3')}</p>
+              </div>
+            )}
+          </div>
+
+          {/* Estimated Price */}
           {currentPrice && (
-            <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl p-4 sm:p-6 text-center shadow-sm">
-              <p className="text-sm text-green-700 font-medium mb-3">{t('total_price')}</p>
-              <div className="space-y-2 mb-4">
-                <p className="text-2xl sm:text-3xl font-bold text-green-800">
-                  {formatPrice(convertPrice(currentPrice, currency), currency)}
-                </p>
-                <div className="text-sm space-y-1">
-                  <div className="flex justify-between items-center bg-green-100 rounded-lg px-3 py-2">
-                    <span className="font-medium">{t('pay_now')} (10%):</span>
-                    <span className="font-bold text-green-800">
-                      {formatPrice(convertPrice(Math.round(currentPrice * 0.1), currency), currency)}
-                    </span>
+            <div className="bg-primary/5 border border-primary/20 p-4 rounded-lg">
+              <div className="space-y-3">
+                <div className="flex justify-between items-center text-lg font-semibold">
+                  <span>Estimated ride:</span>
+                  <span className="text-primary">{formatPrice(convertPrice(currentPrice, currency), currency)}</span>
+                </div>
+                <div className="border-t pt-3 space-y-2 text-sm">
+                  <div className="flex justify-between text-accent-foreground">
+                    <span>Reservation (10%):</span>
+                    <span className="font-medium">{formatPrice(convertPrice(currentPrice * 0.1, currency), currency)}</span>
                   </div>
-                  <div className="flex justify-between items-center bg-gray-100 rounded-lg px-3 py-2">
-                    <span>{t('pay_cash_driver')} (90%):</span>
-                    <span className="font-medium">
-                      {formatPrice(convertPrice(Math.round(currentPrice * 0.9), currency), currency)}
-                    </span>
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>To be paid in cash:</span>
+                    <span>{formatPrice(convertPrice(currentPrice * 0.9, currency), currency)}</span>
                   </div>
                 </div>
+                {requiresTwoCars && (
+                  <div className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 text-center">
+                    Price shown is per car (2 cars required)
+                  </div>
+                )}
               </div>
-              {requiresTwoCars && (
-                <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">
-                  Price shown is per car (2 cars required)
-                </p>
-              )}
             </div>
           )}
 
@@ -523,28 +562,31 @@ export default function MultilingualBookingForm() {
             </div>
           </div>
 
-          {/* Non-refundable warning */}
-          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-center">
-            <p className="text-sm text-amber-800 font-medium">⚠️ {t('non_refundable')}</p>
+          {/* Non-refundable Policy */}
+          <div className="text-center text-sm text-destructive bg-destructive/10 p-3 rounded-lg border border-destructive/20">
+            {t('nonRefundablePolicy')}
           </div>
 
-          {/* Payment info */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <p className="text-sm text-blue-800">{t('payment_note')}</p>
-          </div>
-
-          {/* Continue Button */}
-          <div className="space-y-4">
-            <Button 
-              type="submit" 
-              variant="book" 
-              size="lg" 
-              className="w-full py-4 text-lg font-semibold"
-              disabled={isSubmitting || !formData.pickupLocation || !formData.dropoffLocation || !formData.date || !formData.time || !formData.clientName || !formData.whatsappNumber}
-            >
-              {isSubmitting ? t('loading') : t('pay_reserve_ride')}
-            </Button>
-          </div>
+          {/* Submit Button */}
+          <Button 
+            type="submit" 
+            className="w-full" 
+            disabled={!formData.pickupLocation || !formData.dropoffLocation || !formData.date || !formData.time || !formData.clientName || !formData.whatsappNumber || isSubmitting || !currentPrice}
+            variant="book"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Processing...
+              </>
+            ) : (
+              <>
+                <CreditCard className="mr-2 h-4 w-4" />
+                {t('payAndReserve')}
+                {currentPrice && ` (${formatPrice(convertPrice(currentPrice * 0.1, currency), currency)})`}
+              </>
+            )}
+          </Button>
         </form>
       </CardContent>
     </Card>

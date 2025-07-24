@@ -62,6 +62,23 @@ const translations = {
     'booking_received': 'Booking received! Driver will contact you soon.',
     'loading': 'Processing...',
     'payment_note': 'Only 10% is paid now to confirm the booking. The rest is paid in cash to the driver upon pickup.',
+    
+    // New translations for Stripe integration
+    'howItWorksTitle': 'How It Works',
+    'howItWorksStep1': 'Book now and pay 10% online',
+    'howItWorksStep2': 'Remaining fare is paid directly to the driver in cash',
+    'howItWorksStep3': 'You\'ll be contacted shortly to confirm pickup',
+    'nonRefundablePolicy': '⚠️ Reservation fees are non-refundable.',
+    'payAndReserve': 'Pay & Reserve Ride',
+    'paymentSuccessTitle': 'Booking Confirmed!',
+    'paymentSuccessMessage': 'Thank you for your booking! You\'ll receive a confirmation shortly.',
+    'driverContactNote': 'Our driver will contact you soon to confirm pickup details.',
+    'backToHome': 'Back to Home',
+    'autoRedirectNote': 'You will be redirected automatically in 10 seconds.',
+    'paymentCancelTitle': 'Payment Cancelled',
+    'paymentCancelMessage': 'Your payment was cancelled and no charges were made.',
+    'noChargeNote': 'You can try booking again when you\'re ready.',
+    'tryAgain': 'Try Again',
     // Driver Registration
     'driver_registration': 'Driver Registration',
     'join_team': 'Join our team of professional licensed drivers',
