@@ -15,20 +15,40 @@ export interface Driver {
 }
 
 export interface Booking {
-  id: string;
-  customer_name: string;
-  customer_email: string;
-  customer_phone: string;
-  pickup_location: string;
-  dropoff_location: string;
-  pickup_date: string;
-  pickup_time: string;
-  passengers: number;
-  total_amount: number;
-  status: 'pending' | 'confirmed' | 'active' | 'completed' | 'cancelled';
-  driver_id?: string;
+  id: number;
+  booking_id: string;
+  client_name: string;
+  whatsapp_number: string;
+  email?: string;
+  nationality: string;
+  ride_type: string;
+  from_location_id: number;
+  to_location_id: number;
+  trip_date: string;
+  trip_time: string;
+  flight_number?: string;
+  flight_time?: string;
+  passenger_count: number;
+  vehicle_count: number;
+  base_price_eur: number;
+  total_price_eur: number;
+  reservation_fee_eur: number;
+  cash_amount_eur: number;
+  currency_used: string;
+  exchange_rate: number;
+  stripe_session_id?: string;
+  stripe_payment_intent_id?: string;
+  payment_status: 'pending' | 'paid' | 'failed' | 'refunded';
+  paid_at?: string;
+  assigned_driver_id?: number;
+  assigned_vehicle_id?: number;
+  status: 'pending' | 'confirmed' | 'assigned' | 'in_progress' | 'completed' | 'cancelled';
+  special_requests?: string;
+  notes?: string;
   created_at: string;
   updated_at: string;
+  confirmed_at?: string;
+  completed_at?: string;
 }
 
 export interface DashboardStats {
@@ -69,23 +89,23 @@ class AdminService {
       // Get booking statistics
       const { data: bookings, error: bookingsError } = await supabase
         .from('bookings')
-        .select('id, status, total_amount, created_at');
+        .select('id, status, total_price_eur, created_at');
 
       if (bookingsError) throw bookingsError;
 
       const totalBookings = bookings?.length || 0;
-      const activeBookings = bookings?.filter(b => b.status === 'active' || b.status === 'confirmed').length || 0;
+      const activeBookings = bookings?.filter(b => b.status === 'in_progress' || b.status === 'confirmed' || b.status === 'assigned').length || 0;
       const completedBookings = bookings?.filter(b => b.status === 'completed').length || 0;
 
       // Calculate revenue
-      const totalRevenue = bookings?.reduce((sum, booking) => sum + (booking.total_amount || 0), 0) || 0;
+      const totalRevenue = bookings?.reduce((sum, booking) => sum + (booking.total_price_eur || 0), 0) || 0;
       
       // Monthly revenue (last 30 days)
       const thirtyDaysAgo = new Date();
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
       const monthlyRevenue = bookings
         ?.filter(b => new Date(b.created_at) >= thirtyDaysAgo)
-        .reduce((sum, booking) => sum + (booking.total_amount || 0), 0) || 0;
+        .reduce((sum, booking) => sum + (booking.total_price_eur || 0), 0) || 0;
 
       return {
         totalDrivers,
@@ -192,19 +212,39 @@ class AdminService {
         .from('bookings')
         .select(`
           id,
-          customer_name,
-          customer_email,
-          customer_phone,
-          pickup_location,
-          dropoff_location,
-          pickup_date,
-          pickup_time,
-          passengers,
-          total_amount,
+          booking_id,
+          client_name,
+          whatsapp_number,
+          email,
+          nationality,
+          ride_type,
+          from_location_id,
+          to_location_id,
+          trip_date,
+          trip_time,
+          flight_number,
+          flight_time,
+          passenger_count,
+          vehicle_count,
+          base_price_eur,
+          total_price_eur,
+          reservation_fee_eur,
+          cash_amount_eur,
+          currency_used,
+          exchange_rate,
+          stripe_session_id,
+          stripe_payment_intent_id,
+          payment_status,
+          paid_at,
+          assigned_driver_id,
+          assigned_vehicle_id,
           status,
-          driver_id,
+          special_requests,
+          notes,
           created_at,
-          updated_at
+          updated_at,
+          confirmed_at,
+          completed_at
         `)
         .order('created_at', { ascending: false });
 
@@ -223,19 +263,39 @@ class AdminService {
         .from('bookings')
         .select(`
           id,
-          customer_name,
-          customer_email,
-          customer_phone,
-          pickup_location,
-          dropoff_location,
-          pickup_date,
-          pickup_time,
-          passengers,
-          total_amount,
+          booking_id,
+          client_name,
+          whatsapp_number,
+          email,
+          nationality,
+          ride_type,
+          from_location_id,
+          to_location_id,
+          trip_date,
+          trip_time,
+          flight_number,
+          flight_time,
+          passenger_count,
+          vehicle_count,
+          base_price_eur,
+          total_price_eur,
+          reservation_fee_eur,
+          cash_amount_eur,
+          currency_used,
+          exchange_rate,
+          stripe_session_id,
+          stripe_payment_intent_id,
+          payment_status,
+          paid_at,
+          assigned_driver_id,
+          assigned_vehicle_id,
           status,
-          driver_id,
+          special_requests,
+          notes,
           created_at,
-          updated_at
+          updated_at,
+          confirmed_at,
+          completed_at
         `)
         .eq('id', id)
         .single();
@@ -322,7 +382,7 @@ class AdminService {
     try {
       const { data: bookings, error } = await supabase
         .from('bookings')
-        .select('total_amount, created_at, status')
+        .select('total_price_eur, created_at, status')
         .eq('status', 'completed')
         .gte('created_at', new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString());
 
@@ -333,7 +393,7 @@ class AdminService {
       
       bookings?.forEach(booking => {
         const date = new Date(booking.created_at).toISOString().split('T')[0];
-        dailyRevenue.set(date, (dailyRevenue.get(date) || 0) + (booking.total_amount || 0));
+        dailyRevenue.set(date, (dailyRevenue.get(date) || 0) + (booking.total_price_eur || 0));
       });
 
       // Convert to array and sort by date

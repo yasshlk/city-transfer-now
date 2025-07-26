@@ -310,30 +310,31 @@ const Admin = () => {
                         <Calendar className="h-6 w-6 text-blue-600" />
                       </div>
                       <div>
-                        <h3 className="font-semibold">{booking.id}</h3>
-                        <p className="text-sm text-gray-500">{booking.customer_name}</p>
-                        <p className="text-sm text-gray-600">{booking.pickup_location} → {booking.dropoff_location}</p>
-                        <p className="text-xs text-gray-400">{booking.pickup_date} at {booking.pickup_time}</p>
+                        <h3 className="font-semibold">{booking.booking_id}</h3>
+                        <p className="text-sm text-gray-500">{booking.client_name}</p>
+                        <p className="text-sm text-gray-600">{booking.ride_type} • {booking.passenger_count} passengers</p>
+                        <p className="text-xs text-gray-400">{booking.trip_date} at {booking.trip_time}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-4">
-                      <div className="text-center">
-                        <div className="text-sm font-medium">€{booking.total_amount}</div>
-                        <div className="text-xs text-gray-500">Amount</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-sm font-medium">{booking.passengers}</div>
-                        <div className="text-xs text-gray-500">Passengers</div>
-                      </div>
-                      <div className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        booking.status === 'completed' ? 'bg-green-100 text-green-700' :
-                        booking.status === 'active' ? 'bg-blue-100 text-blue-700' :
-                        booking.status === 'confirmed' ? 'bg-purple-100 text-purple-700' :
-                        booking.status === 'pending' ? 'bg-orange-100 text-orange-700' :
-                        'bg-red-100 text-red-700'
-                      }`}>
-                        {booking.status}
-                      </div>
+                                      <div className="flex items-center gap-4">
+                    <div className="text-center">
+                      <div className="text-sm font-medium">€{booking.total_price_eur}</div>
+                      <div className="text-xs text-gray-500">Amount</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-sm font-medium">{booking.passenger_count}</div>
+                      <div className="text-xs text-gray-500">Passengers</div>
+                    </div>
+                    <div className={`px-3 py-1 rounded-full text-xs font-medium ${
+                      booking.status === 'completed' ? 'bg-green-100 text-green-700' :
+                      booking.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
+                      booking.status === 'confirmed' ? 'bg-purple-100 text-purple-700' :
+                      booking.status === 'assigned' ? 'bg-indigo-100 text-indigo-700' :
+                      booking.status === 'pending' ? 'bg-orange-100 text-orange-700' :
+                      'bg-red-100 text-red-700'
+                    }`}>
+                      {booking.status}
+                    </div>
                       <div className="flex gap-2">
                         <Button variant="outline" size="sm">
                           <Eye className="h-4 w-4" />
