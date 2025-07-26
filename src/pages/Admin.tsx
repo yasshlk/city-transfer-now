@@ -54,23 +54,38 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { adminService, Driver, Booking, DashboardStats } from '@/services/adminService';
 import { useToast } from '@/hooks/use-toast';
 
-const Admin = () => {
-  const { t } = useLanguage();
-  const { toast } = useToast();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('dashboard');
-  const [loading, setLoading] = useState(false);
-  const [dashboardStats, setDashboardStats] = useState<DashboardStats | null>(null);
-  const [drivers, setDrivers] = useState<Driver[]>([]);
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [filteredBookings, setFilteredBookings] = useState<Booking[]>([]);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
-  const [availableDrivers, setAvailableDrivers] = useState<Driver[]>([]);
-  const [actionLoading, setActionLoading] = useState<string | null>(null);
-  const [showDriverAssignment, setShowDriverAssignment] = useState(false);
-  const [selectedDriverId, setSelectedDriverId] = useState<string>('');
+  const Admin = () => {
+    const { t } = useLanguage();
+    const { toast } = useToast();
+    const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [activeTab, setActiveTab] = useState('dashboard');
+    const [loading, setLoading] = useState(false);
+    const [dashboardStats, setDashboardStats] = useState<DashboardStats | null>(null);
+    const [drivers, setDrivers] = useState<Driver[]>([]);
+    const [bookings, setBookings] = useState<Booking[]>([]);
+    const [filteredBookings, setFilteredBookings] = useState<Booking[]>([]);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [statusFilter, setStatusFilter] = useState('all');
+    const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+    const [availableDrivers, setAvailableDrivers] = useState<Driver[]>([]);
+    const [actionLoading, setActionLoading] = useState<string | null>(null);
+    const [showDriverAssignment, setShowDriverAssignment] = useState(false);
+    const [selectedDriverId, setSelectedDriverId] = useState<string>('');
+
+    // Test Supabase connection on component mount
+    useEffect(() => {
+      const testConnection = async () => {
+        console.log('🔧 Testing Supabase connection...');
+        try {
+          const { testSupabaseConnection } = await import('@/lib/supabase');
+          const result = await testSupabaseConnection();
+          console.log('🔧 Supabase connection test result:', result);
+        } catch (error) {
+          console.error('❌ Failed to test Supabase connection:', error);
+        }
+      };
+      testConnection();
+    }, []);
 
   const navigationItems = [
     { id: 'dashboard', label: t('dashboard'), icon: Home },
@@ -84,24 +99,32 @@ const Admin = () => {
   // Load data based on active tab
   useEffect(() => {
     const loadData = async () => {
+      console.log('🔄 Loading data for tab:', activeTab);
       setLoading(true);
       try {
         switch (activeTab) {
           case 'dashboard': {
+            console.log('📊 Loading dashboard stats...');
             const stats = await adminService.getDashboardStats();
+            console.log('✅ Dashboard stats loaded:', stats);
             setDashboardStats(stats);
             break;
           }
           case 'drivers': {
+            console.log('👥 Loading drivers...');
             const driversData = await adminService.getDrivers();
+            console.log('✅ Drivers loaded:', driversData.length, 'drivers');
             setDrivers(driversData);
             break;
           }
           case 'bookings': {
+            console.log('📋 Loading bookings and drivers...');
             const [bookingsData, driversData] = await Promise.all([
               adminService.getBookings(),
               adminService.getDrivers()
             ]);
+            console.log('✅ Bookings loaded:', bookingsData.length, 'bookings');
+            console.log('✅ Drivers loaded for assignment:', driversData.length, 'drivers');
             setBookings(bookingsData);
             setFilteredBookings(bookingsData);
             setAvailableDrivers(driversData.filter(driver => driver.status === 'active'));
@@ -109,7 +132,7 @@ const Admin = () => {
           }
         }
       } catch (error) {
-        console.error('Error loading data:', error);
+        console.error('❌ Error loading data:', error);
         toast({
           title: "Error",
           description: "Failed to load data. Please try again.",
@@ -952,12 +975,24 @@ const Admin = () => {
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="lg:ml-64 min-h-screen">
-        <div className="p-6">
-          {renderContent()}
-        </div>
-      </div>
+                            {/* Main Content */}
+                      <div className="lg:ml-64 min-h-screen">
+                        <div className="p-6">
+                          {/* Debug Info */}
+                          <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                            <h3 className="font-semibold text-yellow-800 mb-2">Debug Info</h3>
+                            <div className="text-sm text-yellow-700 space-y-1">
+                              <p>Active Tab: {activeTab}</p>
+                              <p>Loading: {loading ? 'Yes' : 'No'}</p>
+                              <p>Drivers Count: {drivers.length}</p>
+                              <p>Bookings Count: {bookings.length}</p>
+                              <p>Filtered Bookings: {filteredBookings.length}</p>
+                              <p>Available Drivers: {availableDrivers.length}</p>
+                            </div>
+                          </div>
+                          {renderContent()}
+                        </div>
+                      </div>
 
       {/* Mobile Overlay */}
       {sidebarOpen && (

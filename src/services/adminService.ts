@@ -126,6 +126,13 @@ class AdminService {
   // Driver Management
   async getDrivers(): Promise<Driver[]> {
     try {
+      console.log('🔍 Fetching drivers from Supabase...');
+      
+      if (!supabase) {
+        console.error('❌ Supabase client is null');
+        throw new Error('Supabase client not initialized');
+      }
+
       const { data, error } = await supabase
         .from('drivers')
         .select(`
@@ -141,11 +148,15 @@ class AdminService {
         `)
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        console.error('❌ Supabase error fetching drivers:', error);
+        throw error;
+      }
 
+      console.log('✅ Drivers fetched successfully:', data?.length || 0, 'drivers');
       return data || [];
     } catch (error) {
-      console.error('Error fetching drivers:', error);
+      console.error('❌ Error fetching drivers:', error);
       throw error;
     }
   }
@@ -208,6 +219,13 @@ class AdminService {
   // Booking Management
   async getBookings(): Promise<Booking[]> {
     try {
+      console.log('🔍 Fetching bookings from Supabase...');
+      
+      if (!supabase) {
+        console.error('❌ Supabase client is null');
+        throw new Error('Supabase client not initialized');
+      }
+
       const { data, error } = await supabase
         .from('bookings')
         .select(`
@@ -248,11 +266,15 @@ class AdminService {
         `)
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        console.error('❌ Supabase error fetching bookings:', error);
+        throw error;
+      }
 
+      console.log('✅ Bookings fetched successfully:', data?.length || 0, 'bookings');
       return data || [];
     } catch (error) {
-      console.error('Error fetching bookings:', error);
+      console.error('❌ Error fetching bookings:', error);
       throw error;
     }
   }
