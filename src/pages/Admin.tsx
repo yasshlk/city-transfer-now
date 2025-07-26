@@ -1,6 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { 
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { 
   Users, 
   Car, 
@@ -19,7 +36,19 @@ import {
   Clock,
   Eye,
   Edit,
-  Trash2
+  Trash2,
+  Search,
+  Filter,
+  MoreHorizontal,
+  Phone,
+  Mail,
+  MapPin,
+  Plane,
+  User,
+  CreditCard,
+  CheckCircle2,
+  XCircle,
+  Clock as ClockIcon
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { adminService, Driver, Booking, DashboardStats } from '@/services/adminService';
@@ -34,6 +63,10 @@ const Admin = () => {
   const [dashboardStats, setDashboardStats] = useState<DashboardStats | null>(null);
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [filteredBookings, setFilteredBookings] = useState<Booking[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
 
   const navigationItems = [
     { id: 'dashboard', label: t('dashboard'), icon: Home },
@@ -63,6 +96,7 @@ const Admin = () => {
           case 'bookings': {
             const bookingsData = await adminService.getBookings();
             setBookings(bookingsData);
+            setFilteredBookings(bookingsData);
             break;
           }
         }
@@ -80,6 +114,28 @@ const Admin = () => {
 
     loadData();
   }, [activeTab, toast]);
+
+  // Filter bookings based on search and status
+  useEffect(() => {
+    let filtered = bookings;
+    
+    // Filter by search term
+    if (searchTerm) {
+      filtered = filtered.filter(booking => 
+        booking.client_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        booking.booking_id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        booking.whatsapp_number.includes(searchTerm) ||
+        (booking.email && booking.email.toLowerCase().includes(searchTerm.toLowerCase()))
+      );
+    }
+    
+    // Filter by status
+    if (statusFilter !== 'all') {
+      filtered = filtered.filter(booking => booking.status === statusFilter);
+    }
+    
+    setFilteredBookings(filtered);
+  }, [bookings, searchTerm, statusFilter]);
 
   const renderDashboard = () => (
     <div className="space-y-6">
@@ -280,11 +336,64 @@ const Admin = () => {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Booking Management</h2>
-        <Button className="bg-blue-600 hover:bg-blue-700">
-          <Calendar className="h-4 w-4 mr-2" />
-          View All
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" className="bg-white">
+            <Calendar className="h-4 w-4 mr-2" />
+            Export
+          </Button>
+          <Button className="bg-blue-600 hover:bg-blue-700">
+            <Calendar className="h-4 w-4 mr-2" />
+            New Booking
+          </Button>
+        </div>
       </div>
+
+      {/* Filters and Search */}
+      <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
+        <CardContent className="pt-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Input
+                placeholder="Search bookings..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 bg-white border-gray-300"
+              />
+            </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="bg-white border-gray-300">
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Statuses</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="confirmed">Confirmed</SelectItem>
+                <SelectItem value="assigned">Assigned</SelectItem>
+                <SelectItem value="in_progress">In Progress</SelectItem>
+                <SelectItem value="completed">Completed</SelectItem>
+                <SelectItem value="cancelled">Cancelled</SelectItem>
+              </SelectContent>
+            </Select>
+            <div className="flex gap-2">
+              <Button variant="outline" className="bg-white border-gray-300">
+                <Filter className="h-4 w-4 mr-2" />
+                More Filters
+              </Button>
+              <Button 
+                variant="outline" 
+                className="bg-white border-gray-300"
+                onClick={() => {
+                  setSearchTerm('');
+                  setStatusFilter('all');
+                }}
+              >
+                Clear
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
       
       {loading ? (
         <div className="flex items-center justify-center py-12">
@@ -293,54 +402,210 @@ const Admin = () => {
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle>Recent Bookings ({bookings.length})</CardTitle>
+            <div className="flex justify-between items-center">
+              <CardTitle>All Bookings ({filteredBookings.length})</CardTitle>
+              <Badge variant="secondary" className="bg-blue-100 text-blue-700">
+                {bookings.length} total
+              </Badge>
+            </div>
           </CardHeader>
           <CardContent>
-            {bookings.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
-                <Calendar className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                <p>No bookings found</p>
+            {filteredBookings.length === 0 ? (
+              <div className="text-center py-12 text-gray-500">
+                <Calendar className="h-16 w-16 mx-auto mb-4 text-gray-300" />
+                <p className="text-lg font-medium">No bookings found</p>
+                <p className="text-sm">Try adjusting your search or filters</p>
               </div>
             ) : (
               <div className="space-y-4">
-                {bookings.map((booking) => (
-                  <div key={booking.id} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                        <Calendar className="h-6 w-6 text-blue-600" />
+                {filteredBookings.map((booking) => (
+                  <div key={booking.id} className="group relative bg-white border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-all duration-200 hover:border-blue-300">
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-start gap-4 flex-1">
+                        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+                          <Calendar className="h-6 w-6 text-white" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-3 mb-2">
+                            <h3 className="font-bold text-lg text-gray-900">{booking.booking_id}</h3>
+                            <Badge className={`${
+                              booking.status === 'completed' ? 'bg-green-100 text-green-700 border-green-200' :
+                              booking.status === 'in_progress' ? 'bg-blue-100 text-blue-700 border-blue-200' :
+                              booking.status === 'confirmed' ? 'bg-purple-100 text-purple-700 border-purple-200' :
+                              booking.status === 'assigned' ? 'bg-indigo-100 text-indigo-700 border-indigo-200' :
+                              booking.status === 'pending' ? 'bg-orange-100 text-orange-700 border-orange-200' :
+                              'bg-red-100 text-red-700 border-red-200'
+                            }`}>
+                              {booking.status.replace('_', ' ').toUpperCase()}
+                            </Badge>
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
+                            <div className="flex items-center gap-2">
+                              <User className="h-4 w-4 text-gray-500" />
+                              <span className="font-medium">{booking.client_name}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Phone className="h-4 w-4 text-gray-500" />
+                              <span className="text-sm">{booking.whatsapp_number}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <MapPin className="h-4 w-4 text-gray-500" />
+                              <span className="text-sm capitalize">{booking.ride_type.replace('-', ' ')}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Plane className="h-4 w-4 text-gray-500" />
+                              <span className="text-sm">{booking.passenger_count} passengers</span>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-4 text-sm text-gray-600">
+                              <span>{booking.trip_date} at {booking.trip_time}</span>
+                              {booking.flight_number && (
+                                <span>Flight: {booking.flight_number}</span>
+                              )}
+                            </div>
+                            <div className="text-right">
+                              <div className="text-xl font-bold text-green-600">€{booking.total_price_eur}</div>
+                              <div className="text-xs text-gray-500">Total Amount</div>
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="font-semibold">{booking.booking_id}</h3>
-                        <p className="text-sm text-gray-500">{booking.client_name}</p>
-                        <p className="text-sm text-gray-600">{booking.ride_type} • {booking.passenger_count} passengers</p>
-                        <p className="text-xs text-gray-400">{booking.trip_date} at {booking.trip_time}</p>
-                      </div>
-                    </div>
-                                      <div className="flex items-center gap-4">
-                    <div className="text-center">
-                      <div className="text-sm font-medium">€{booking.total_price_eur}</div>
-                      <div className="text-xs text-gray-500">Amount</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-sm font-medium">{booking.passenger_count}</div>
-                      <div className="text-xs text-gray-500">Passengers</div>
-                    </div>
-                    <div className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      booking.status === 'completed' ? 'bg-green-100 text-green-700' :
-                      booking.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
-                      booking.status === 'confirmed' ? 'bg-purple-100 text-purple-700' :
-                      booking.status === 'assigned' ? 'bg-indigo-100 text-indigo-700' :
-                      booking.status === 'pending' ? 'bg-orange-100 text-orange-700' :
-                      'bg-red-100 text-red-700'
-                    }`}>
-                      {booking.status}
-                    </div>
-                      <div className="flex gap-2">
-                        <Button variant="outline" size="sm">
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button variant="outline" size="sm">
+                      
+                      {/* Action Buttons */}
+                      <div className="flex items-center gap-2 ml-4">
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => setSelectedBooking(booking)}
+                              className="bg-white hover:bg-gray-50"
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="max-w-2xl">
+                            <DialogHeader>
+                              <DialogTitle>Booking Details - {booking.booking_id}</DialogTitle>
+                              <DialogDescription>
+                                Complete booking information and management options
+                              </DialogDescription>
+                            </DialogHeader>
+                            {selectedBooking && (
+                              <div className="space-y-6">
+                                {/* Customer Information */}
+                                <div className="bg-gray-50 p-4 rounded-lg">
+                                  <h3 className="font-semibold mb-3 flex items-center gap-2">
+                                    <User className="h-4 w-4" />
+                                    Customer Information
+                                  </h3>
+                                  <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                      <label className="text-sm font-medium text-gray-600">Name</label>
+                                      <p className="text-sm">{selectedBooking.client_name}</p>
+                                    </div>
+                                    <div>
+                                      <label className="text-sm font-medium text-gray-600">Phone</label>
+                                      <p className="text-sm">{selectedBooking.whatsapp_number}</p>
+                                    </div>
+                                    <div>
+                                      <label className="text-sm font-medium text-gray-600">Email</label>
+                                      <p className="text-sm">{selectedBooking.email || 'Not provided'}</p>
+                                    </div>
+                                    <div>
+                                      <label className="text-sm font-medium text-gray-600">Nationality</label>
+                                      <p className="text-sm">{selectedBooking.nationality}</p>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Trip Details */}
+                                <div className="bg-blue-50 p-4 rounded-lg">
+                                  <h3 className="font-semibold mb-3 flex items-center gap-2">
+                                    <MapPin className="h-4 w-4" />
+                                    Trip Details
+                                  </h3>
+                                  <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                      <label className="text-sm font-medium text-gray-600">Type</label>
+                                      <p className="text-sm capitalize">{selectedBooking.ride_type.replace('-', ' ')}</p>
+                                    </div>
+                                    <div>
+                                      <label className="text-sm font-medium text-gray-600">Date & Time</label>
+                                      <p className="text-sm">{selectedBooking.trip_date} at {selectedBooking.trip_time}</p>
+                                    </div>
+                                    <div>
+                                      <label className="text-sm font-medium text-gray-600">Passengers</label>
+                                      <p className="text-sm">{selectedBooking.passenger_count} ({selectedBooking.vehicle_count} vehicles)</p>
+                                    </div>
+                                    {selectedBooking.flight_number && (
+                                      <div>
+                                        <label className="text-sm font-medium text-gray-600">Flight</label>
+                                        <p className="text-sm">{selectedBooking.flight_number} at {selectedBooking.flight_time}</p>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {/* Payment Information */}
+                                <div className="bg-green-50 p-4 rounded-lg">
+                                  <h3 className="font-semibold mb-3 flex items-center gap-2">
+                                    <CreditCard className="h-4 w-4" />
+                                    Payment Information
+                                  </h3>
+                                  <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                      <label className="text-sm font-medium text-gray-600">Total Amount</label>
+                                      <p className="text-lg font-bold text-green-600">€{selectedBooking.total_price_eur}</p>
+                                    </div>
+                                    <div>
+                                      <label className="text-sm font-medium text-gray-600">Reservation Fee</label>
+                                      <p className="text-sm">€{selectedBooking.reservation_fee_eur}</p>
+                                    </div>
+                                    <div>
+                                      <label className="text-sm font-medium text-gray-600">Cash Amount</label>
+                                      <p className="text-sm">€{selectedBooking.cash_amount_eur}</p>
+                                    </div>
+                                    <div>
+                                      <label className="text-sm font-medium text-gray-600">Payment Status</label>
+                                      <Badge className={`${
+                                        selectedBooking.payment_status === 'paid' ? 'bg-green-100 text-green-700' :
+                                        selectedBooking.payment_status === 'pending' ? 'bg-orange-100 text-orange-700' :
+                                        'bg-red-100 text-red-700'
+                                      }`}>
+                                        {selectedBooking.payment_status.toUpperCase()}
+                                      </Badge>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Management Actions */}
+                                <div className="flex gap-2 pt-4 border-t">
+                                  <Button className="flex-1 bg-blue-600 hover:bg-blue-700">
+                                    <Edit className="h-4 w-4 mr-2" />
+                                    Edit Booking
+                                  </Button>
+                                  <Button variant="outline" className="flex-1">
+                                    <Phone className="h-4 w-4 mr-2" />
+                                    Contact Customer
+                                  </Button>
+                                  <Button variant="outline" className="flex-1">
+                                    <User className="h-4 w-4 mr-2" />
+                                    Assign Driver
+                                  </Button>
+                                </div>
+                              </div>
+                            )}
+                          </DialogContent>
+                        </Dialog>
+                        
+                        <Button variant="outline" size="sm" className="bg-white hover:bg-gray-50">
                           <Edit className="h-4 w-4" />
+                        </Button>
+                        
+                        <Button variant="outline" size="sm" className="bg-white hover:bg-gray-50">
+                          <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
