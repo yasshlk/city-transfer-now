@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CheckCircle, XCircle, Database } from 'lucide-react';
+import { logger } from '@/lib/logger';
 
 export default function DatabaseStatus() {
   const [status, setStatus] = useState<'checking' | 'connected' | 'error'>('checking');
@@ -27,7 +28,7 @@ export default function DatabaseStatus() {
           .select('*', { count: 'exact', head: true });
 
         if (locError || priceError) {
-          console.error('Database error:', { locError, priceError });
+          logger.error('Database connection test failed:', { locError, priceError });
           setStatus('error');
         } else {
           setLocationCount(locCount || 0);
@@ -35,7 +36,7 @@ export default function DatabaseStatus() {
           setStatus('connected');
         }
       } catch (error) {
-        console.error('Connection test failed:', error);
+        logger.error('Database connection test failed:', error);
         setStatus('error');
       }
     };

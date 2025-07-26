@@ -10,13 +10,19 @@ A multilingual taxi booking application built with React, TypeScript, and Tailwi
 
 ### Environment Variables
 
-For local development, you'll need to set up the following environment variables:
+For local development, you'll need to set up the following environment variables. Copy `env.example` to `.env.local` and fill in your actual values:
 
 ```bash
+# Copy the example file
+cp env.example .env.local
+
+# Edit .env.local with your actual values
 VITE_SUPABASE_URL=https://your-project-id.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key-here
 VITE_STRIPE_PUBLISHABLE_KEY=your-stripe-publishable-key
 ```
+
+**⚠️ Security Note:** Never commit your actual environment variables to version control. The `.env.local` file is automatically ignored by Git.
 
 ### Supabase Setup
 
@@ -94,6 +100,30 @@ This project is built with:
 - React
 - shadcn-ui
 - Tailwind CSS
+
+## 🔒 Security Features
+
+This application includes several security measures to protect sensitive information:
+
+### Environment Variable Protection
+- **Secure logging**: All console logs are filtered to prevent exposure of API keys and sensitive URLs
+- **Environment validation**: Automatic validation of required environment variables
+- **Sanitized error messages**: Error logs are sanitized to remove sensitive data
+
+### Data Protection
+- **API key masking**: Supabase URLs and API keys are automatically masked in logs
+- **Stripe key protection**: Payment keys are protected from accidental exposure
+- **JWT token sanitization**: Authentication tokens are automatically redacted
+
+### Production Security
+- **Security headers**: Automatic security headers in production builds
+- **Content Security Policy**: CSP headers to prevent XSS attacks
+- **Development-only logging**: Debug logs are only shown in development mode
+
+### Best Practices
+- **Environment file**: Use `.env.local` for local development (automatically ignored by Git)
+- **No hardcoded secrets**: All sensitive data is stored in environment variables
+- **Secure error handling**: Errors are logged without exposing sensitive information
 
 ## How can I deploy this project?
 

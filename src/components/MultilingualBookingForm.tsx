@@ -9,16 +9,19 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format } from 'date-fns';
-import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, Phone, User, Flag, Eye, Loader2 } from 'lucide-react';
+import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, Phone, User, Flag, Eye, Loader2, Mail } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BookingFormData } from '@/types/booking';
 import { getAvailableLocations, getPrice } from '@/services/pricingService';
+import { createBooking } from '@/services/bookingService';
+import { updatePaymentWithStripeSession } from '@/services/paymentService';
 import { formatWhatsAppMessage } from '@/utils/whatsapp';
 import { toast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { convertPrice, formatPrice } from '@/utils/currency';
-import { loadStripe } from '@stripe/stripe-js';
+import { redirectToSecureCheckout } from '@/lib/secureStripe';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { logger } from '@/lib/logger';
 
 export default function MultilingualBookingForm() {
   const { t, language, currency } = useLanguage();
@@ -33,6 +36,7 @@ export default function MultilingualBookingForm() {
     passengerCount: 1,
     paymentMethod: 'cash',
     clientName: '',
+    email: '',
     whatsappNumber: '',
     nationality: 'EU'
   });
@@ -48,14 +52,14 @@ export default function MultilingualBookingForm() {
   // Update price when locations change
   const updatePrice = async (pickup: string, dropoff: string, rideType: string) => {
     if (pickup && dropoff) {
-      console.log('🔍 Fetching price for:', { pickup, dropoff, rideType });
+      logger.debug('Fetching price for transfer', { pickup, dropoff, rideType });
       try {
         const transferType = rideType as 'airport-pickup' | 'airport-dropoff' | 'city-to-city';
         const price = await getPrice(pickup, dropoff, transferType);
-        console.log('💰 Price result:', price);
+        logger.debug('Price calculated successfully', { price });
         setCurrentPrice(price);
       } catch (error) {
-        console.error('Error fetching price:', error);
+        logger.error('Error fetching price:', error);
         setCurrentPrice(null);
       }
     } else {
@@ -98,7 +102,7 @@ export default function MultilingualBookingForm() {
         setPickupLocations(pickup);
         setDropoffLocations(dropoff);
       } catch (error) {
-        console.error('Error loading locations:', error);
+        logger.error('Error loading locations:', error);
       }
     };
     
@@ -121,13 +125,39 @@ export default function MultilingualBookingForm() {
         throw new Error('Price not calculated');
       }
 
+      // Check if Supabase is configured
+      if (!isSupabaseConfigured()) {
+        throw new Error('Supabase is not configured. Please set up your Supabase environment variables.');
+      }
+
       // Convert price to selected currency
       const convertedPrice = convertPrice(currentPrice, currency);
-      const reservationFee = Math.round((convertedPrice * 0.1) * 100) / 100;
+      const vehicleCount = formData.passengerCount > 4 ? 2 : 1;
+      const totalPrice = convertedPrice * vehicleCount;
+      const reservationFee = Math.round((totalPrice * 0.1) * 100) / 100;
+      const cashAmount = totalPrice - reservationFee;
 
-      // Create booking details
+      // Step 1: Create booking record in database (with payment_status: 'pending')
+      logger.info('Creating booking record...');
+      const bookingResult = await createBooking(formData, {
+        basePrice: convertedPrice,
+        totalPrice: totalPrice,
+        reservationFee: reservationFee,
+        cashAmount: cashAmount,
+        currency: currency,
+        exchangeRate: 1.0 // TODO: Add real exchange rate calculation
+      });
+
+      if (!bookingResult) {
+        throw new Error('Failed to create booking record');
+      }
+
+      logger.info('Booking created successfully', { bookingId: bookingResult.bookingId });
+
+      // Step 2: Create Stripe checkout session
+      logger.info('Creating Stripe checkout session...');
       const bookingDetails = {
-        bookingId: `BK${Date.now()}`,
+        bookingId: bookingResult.bookingId,
         rideType: formData.rideType,
         pickupLocation: formData.pickupLocation,
         dropoffLocation: formData.dropoffLocation,
@@ -139,16 +169,10 @@ export default function MultilingualBookingForm() {
         clientName: formData.clientName,
         whatsappNumber: formData.whatsappNumber,
         nationality: formData.nationality,
-        totalPrice: convertedPrice,
+        totalPrice: totalPrice,
         reservationFee: reservationFee,
       };
 
-      // Check if Supabase is configured
-      if (!isSupabaseConfigured()) {
-        throw new Error('Supabase is not configured. Please set up your Supabase environment variables.');
-      }
-
-      // Call Supabase edge function to create Stripe checkout session
       const { data, error } = await supabase.functions.invoke('create-checkout', {
         body: { 
           amount: reservationFee,
@@ -157,18 +181,28 @@ export default function MultilingualBookingForm() {
       });
 
       if (error) {
-        throw new Error(error.message);
+        logger.error('Edge function error:', error);
+        throw new Error(`Payment setup failed: ${error.message}`);
       }
 
-      // Load Stripe and redirect to checkout
-      const stripe = await loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '');
-      if (!stripe) {
-        throw new Error('Failed to load Stripe');
+      if (!data?.sessionId) {
+        throw new Error('Invalid response from payment service');
       }
 
-      const { error: stripeError } = await stripe.redirectToCheckout({
-        sessionId: data.sessionId
-      });
+      // Step 3: Update payment with Stripe session ID
+      logger.info('Linking Stripe session to payment...');
+      const updateSuccess = await updatePaymentWithStripeSession(
+        data.sessionId,
+        bookingResult.id
+      );
+
+      if (!updateSuccess) {
+        logger.warn('Warning: Could not link Stripe session to payment');
+      }
+
+      // Step 4: Redirect to Stripe checkout
+      logger.info('Redirecting to Stripe checkout...');
+      const { error: stripeError } = await redirectToSecureCheckout(data.sessionId);
 
       if (stripeError) {
         throw new Error(stripeError.message);
@@ -186,12 +220,34 @@ export default function MultilingualBookingForm() {
 
   return (
     <Card className="w-full max-w-2xl mx-auto shadow-form bg-gradient-card">
-      <CardHeader className="text-center py-6">
-        <CardTitle className="text-2xl md:text-3xl font-bold text-primary flex items-center justify-center gap-3">
-          <Car className="h-7 w-7" />
+      <CardHeader className="text-center py-10 bg-gradient-to-br from-blue-50 via-primary/5 to-purple-50 border-b-2 border-primary/20 shadow-sm">
+        <div className="flex justify-center mb-6">
+          <div className="bg-gradient-to-br from-primary/20 to-primary/30 p-5 rounded-full shadow-lg">
+            <Car className="h-10 w-10 text-primary" />
+          </div>
+        </div>
+        <CardTitle className="text-4xl md:text-5xl font-bold text-primary mb-4 bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent">
           {t('book_transfer')}
         </CardTitle>
-        <p className="text-muted-foreground text-lg">{t('professional_transfers')}</p>
+        <p className="text-muted-foreground text-xl font-medium max-w-lg mx-auto leading-relaxed mb-6">
+          {t('professional_transfers')}
+        </p>
+        <div className="flex justify-center">
+          <div className="flex items-center gap-8 text-sm font-medium">
+            <div className="flex items-center gap-3 bg-green-50 px-4 py-2 rounded-full border border-green-200">
+              <div className="w-3 h-3 bg-green-500 rounded-full shadow-sm"></div>
+              <span className="text-green-700">{t('service_24_7')}</span>
+            </div>
+            <div className="flex items-center gap-3 bg-blue-50 px-4 py-2 rounded-full border border-blue-200">
+              <div className="w-3 h-3 bg-blue-500 rounded-full shadow-sm"></div>
+              <span className="text-blue-700">{t('professional_drivers')}</span>
+            </div>
+            <div className="flex items-center gap-3 bg-purple-50 px-4 py-2 rounded-full border border-purple-200">
+              <div className="w-3 h-3 bg-purple-500 rounded-full shadow-sm"></div>
+              <span className="text-purple-700">{t('fixed_prices')}</span>
+            </div>
+          </div>
+        </div>
       </CardHeader>
       
       <CardContent className="space-y-8 px-6 pb-8">
@@ -550,6 +606,23 @@ export default function MultilingualBookingForm() {
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="email" className="flex items-center gap-2">
+                <Mail className="h-4 w-4" />
+                Email
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="john@example.com"
+                value={formData.email || ''}
+                onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4">
+            <div className="space-y-2">
               <Label htmlFor="whatsapp" className="flex items-center gap-2">
                 <Phone className="h-4 w-4" />
                 {t('whatsapp_number')}
@@ -573,7 +646,7 @@ export default function MultilingualBookingForm() {
           <Button 
             type="submit" 
             className="w-full" 
-            disabled={!formData.pickupLocation || !formData.dropoffLocation || !formData.date || !formData.time || !formData.clientName || !formData.whatsappNumber || isSubmitting || !currentPrice}
+            disabled={!formData.pickupLocation || !formData.dropoffLocation || !formData.date || !formData.time || !formData.clientName || !formData.email || !formData.whatsappNumber || isSubmitting || !currentPrice}
             variant="book"
           >
             {isSubmitting ? (

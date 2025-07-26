@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CreditCard, Car, Phone, CheckCircle } from 'lucide-react';
+import { CreditCard, Car, Phone } from 'lucide-react';
 
 export default function HowItWorks() {
   const { t } = useLanguage();
@@ -135,12 +135,7 @@ export default function HowItWorks() {
           ))}
         </div>
 
-        <div className="mt-4 md:mt-10 text-center">
-          <div className="inline-flex items-center bg-green-100 text-green-800 px-3 py-1 md:px-4 md:py-2 rounded-full">
-            <CheckCircle className="h-4 w-4 md:h-5 md:w-5 mr-2" />
-            <span className="font-medium text-xs md:text-sm">Safe, reliable, and professional service</span>
-          </div>
-        </div>
+
       </div>
     </section>
   );

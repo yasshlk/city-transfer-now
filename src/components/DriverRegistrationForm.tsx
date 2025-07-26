@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,13 +7,16 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Upload, User, Car, MapPin, Clock, FileText, AlertTriangle } from 'lucide-react';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Upload, User, Car, MapPin, Clock, FileText, AlertTriangle, Loader2, X, CheckCircle, AlertCircle, ArrowLeft, ArrowRight, Globe } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { registerDriver, DriverRegistrationData } from '@/services/driverService';
+import { logger } from '@/lib/logger';
 
 const DriverRegistrationForm = () => {
   const { t } = useLanguage();
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<DriverRegistrationData>({
     fullName: '',
     whatsapp: '',
     email: '',
@@ -23,15 +26,10 @@ const DriverRegistrationForm = () => {
     licensePlate: '',
     seats: '',
     hasAC: false,
-    zones: {
-      nicosia: false,
-      kyrenia: false,
-      famagusta: false,
-      ercanAirport: false,
-      other: false,
-      otherText: ''
-    },
-    schedule: '',
+    languages: [],
+    airportTransfers: false,
+    operationStartTime: '',
+    operationEndTime: '',
     availableDays: {
       monday: false,
       tuesday: false,
@@ -41,22 +39,39 @@ const DriverRegistrationForm = () => {
       saturday: false,
       sunday: false
     },
+    licenseFile: undefined,
+    idFile: undefined,
     acceptTerms: false
   });
 
-  const [files, setFiles] = useState({
-    license: null as File | null,
-    id: null as File | null
-  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [currentStep, setCurrentStep] = useState(1);
+  const [submissionProgress, setSubmissionProgress] = useState(0);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const totalSteps = 5;
 
-  const handleInputChange = (field: string, value: any) => {
+  const handleInputChange = (field: keyof DriverRegistrationData, value: unknown) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+    // Clear error when user starts typing
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: '' }));
+    }
   };
 
-  const handleZoneChange = (zone: string, checked: boolean | string) => {
+  const handleLanguageChange = (language: string, checked: boolean) => {
     setFormData(prev => ({
       ...prev,
-      zones: { ...prev.zones, [zone]: checked }
+      languages: checked 
+        ? [...prev.languages, language]
+        : prev.languages.filter(lang => lang !== language)
+    }));
+  };
+
+  const handleAirportTransfersChange = (value: string) => {
+    setFormData(prev => ({
+      ...prev,
+      airportTransfers: value === 'yes'
     }));
   };
 
@@ -67,342 +82,763 @@ const DriverRegistrationForm = () => {
     }));
   };
 
-  const handleFileChange = (type: 'license' | 'id', file: File | null) => {
-    setFiles(prev => ({ ...prev, [type]: file }));
+  const handleFileChange = (type: 'licenseFile' | 'idFile', file: File | null) => {
+    if (file) {
+      // Validate file size (5MB limit)
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error('File size must be less than 5MB');
+        return;
+      }
+      
+      // Validate file type
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+      if (!allowedTypes.includes(file.type)) {
+        toast.error('File must be JPEG, PNG, or PDF');
+        return;
+      }
+    }
+    
+    setFormData(prev => ({ 
+      ...prev, 
+      [type]: file || undefined 
+    }));
+    
+    // Clear error for this field
+    setErrors(prev => ({ ...prev, [type]: '' }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    // Basic validation
-    if (!formData.fullName || !formData.whatsapp || !formData.licenseNumber || !files.license || !files.id || !formData.acceptTerms) {
-      toast.error(t('error_desc'));
-      return;
+  // Validation functions
+  const validateStep = (step: number): boolean => {
+    const newErrors: Record<string, string> = {};
+
+    switch (step) {
+      case 1: // Personal Information
+        if (!formData.fullName.trim()) {
+          newErrors.fullName = 'Full name is required';
+        }
+        if (!formData.whatsapp.trim()) {
+          newErrors.whatsapp = 'WhatsApp number is required';
+        } else if (!/^\+?[\d\s\-()]+$/.test(formData.whatsapp)) {
+          newErrors.whatsapp = 'Please enter a valid phone number';
+        }
+        if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+          newErrors.email = 'Please enter a valid email address';
+        }
+        break;
+
+      case 2: // Driver Information
+        if (!formData.licenseNumber.trim()) {
+          newErrors.licenseNumber = 'License number is required';
+        }
+        if (!formData.experience) {
+          newErrors.experience = 'Please select your experience level';
+        }
+        if (!formData.licenseFile) {
+          newErrors.licenseFile = 'License file is required';
+        }
+        break;
+
+      case 3: // Vehicle Information
+        if (!formData.vehicleBrand.trim()) {
+          newErrors.vehicleBrand = 'Vehicle brand is required';
+        }
+        if (!formData.licensePlate.trim()) {
+          newErrors.licensePlate = 'License plate is required';
+        }
+        if (!formData.seats || parseInt(formData.seats) < 1 || parseInt(formData.seats) > 8) {
+          newErrors.seats = 'Please enter a valid number of seats (1-8)';
+        }
+        break;
+
+      case 4: { // Languages, Services & Availability
+        if (formData.languages.length === 0) {
+          newErrors.languages = 'Please select at least one language';
+        }
+        
+        const hasSelectedDay = Object.values(formData.availableDays).some(day => day);
+        if (!hasSelectedDay) {
+          newErrors.availableDays = 'Please select at least one available day';
+        }
+        
+        if (!formData.operationStartTime || !formData.operationEndTime) {
+          newErrors.operationTime = 'Please specify your operation hours';
+        }
+        break;
+      }
+
+      case 5: // Documents & Terms
+        if (!formData.idFile) {
+          newErrors.idFile = 'ID file is required';
+        }
+        if (!formData.acceptTerms) {
+          newErrors.acceptTerms = 'You must accept the terms and conditions';
+        }
+        break;
     }
 
-    // Here you would normally send the data to your backend
-    toast.success(t('booking_success_desc'));
-    console.log('Driver registration data:', { formData, files });
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const nextStep = () => {
+    if (validateStep(currentStep)) {
+      setCurrentStep(prev => Math.min(prev + 1, totalSteps));
+    }
+  };
+
+  const prevStep = () => {
+    setCurrentStep(prev => Math.max(prev - 1, 1));
+  };
+
+  const resetForm = () => {
+    setFormData({
+      fullName: '',
+      whatsapp: '',
+      email: '',
+      licenseNumber: '',
+      experience: '',
+      vehicleBrand: '',
+      licensePlate: '',
+      seats: '',
+      hasAC: false,
+      languages: [],
+      airportTransfers: false,
+      operationStartTime: '',
+      operationEndTime: '',
+      availableDays: {
+        monday: false,
+        tuesday: false,
+        wednesday: false,
+        thursday: false,
+        friday: false,
+        saturday: false,
+        sunday: false
+      },
+      licenseFile: undefined,
+      idFile: undefined,
+      acceptTerms: false
+    });
+    setCurrentStep(1);
+    setErrors({});
+    setIsSuccess(false);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Validate all steps before submission
+    let allValid = true;
+    for (let step = 1; step <= totalSteps; step++) {
+      if (!validateStep(step)) {
+        allValid = false;
+        setCurrentStep(step);
+        break;
+      }
+    }
+    
+    if (!allValid) {
+      toast.error('Please fix the errors before submitting');
+      return;
+    }
+    
+    setIsSubmitting(true);
+    setSubmissionProgress(0);
+    setErrors({});
+    
+    try {
+      logger.info('Starting driver registration process', { 
+        fullName: formData.fullName,
+        licenseNumber: formData.licenseNumber,
+        licensePlate: formData.licensePlate
+      });
+      
+      // Simulate progress updates
+      const progressInterval = setInterval(() => {
+        setSubmissionProgress(prev => {
+          if (prev >= 90) {
+            clearInterval(progressInterval);
+            return prev;
+          }
+          return prev + 10;
+        });
+      }, 200);
+      
+      const result = await registerDriver(formData);
+      
+      clearInterval(progressInterval);
+      setSubmissionProgress(100);
+      
+      if (result.success) {
+        toast.success(t('driver_registration_success'));
+        logger.info('Driver registration successful', { 
+          driverId: result.driverId,
+          vehicleId: result.vehicleId 
+        });
+        
+        // Show success view instead of resetting form
+        setIsSuccess(true);
+      } else {
+        // Handle specific error types
+        if (result.error?.includes('license number') || result.error?.includes('license_number')) {
+          setErrors({ licenseNumber: 'This license number is already registered. Please use a different license.' });
+          setCurrentStep(2);
+          toast.error('License number already exists. Please check your information.');
+        } else if (result.error?.includes('license plate') || result.error?.includes('license_plate')) {
+          setErrors({ licensePlate: 'This license plate is already registered. Please use a different vehicle.' });
+          setCurrentStep(3);
+          toast.error('License plate already exists. Please check your vehicle information.');
+        } else if (result.error?.includes('phone') || result.error?.includes('whatsapp')) {
+          setErrors({ whatsapp: 'This phone number is already registered. Please use a different number.' });
+          setCurrentStep(1);
+          toast.error('Phone number already exists. Please check your contact information.');
+        } else {
+          toast.error(result.error || 'Registration failed. Please try again.');
+        }
+        logger.error('Driver registration failed', { error: result.error });
+      }
+    } catch (error) {
+      logger.error('Driver registration error', { error });
+      toast.error('An unexpected error occurred. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+      setTimeout(() => setSubmissionProgress(0), 1000);
+    }
+  };
+
+  const renderStep = () => {
+    switch (currentStep) {
+      case 1:
+        return (
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-4">
+              <User className="h-5 w-5 text-primary" />
+              <h3 className="text-xl font-semibold">{t('personal_info')}</h3>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="fullName">{t('full_name_required')}</Label>
+                <Input
+                  id="fullName"
+                  value={formData.fullName}
+                  onChange={(e) => handleInputChange('fullName', e.target.value)}
+                  placeholder={t('your_full_name')}
+                  className={errors.fullName ? 'border-red-500' : ''}
+                />
+                {errors.fullName && <p className="text-red-500 text-sm">{errors.fullName}</p>}
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="whatsapp">{t('whatsapp_number_required')}</Label>
+                <Input
+                  id="whatsapp"
+                  type="tel"
+                  value={formData.whatsapp}
+                  onChange={(e) => handleInputChange('whatsapp', e.target.value)}
+                  placeholder="+357 99 123456"
+                  className={errors.whatsapp ? 'border-red-500' : ''}
+                />
+                {errors.whatsapp && <p className="text-red-500 text-sm">{errors.whatsapp}</p>}
+              </div>
+              
+              <div className="space-y-2 md:col-span-2">
+                <Label htmlFor="email">{t('email_optional')}</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => handleInputChange('email', e.target.value)}
+                  placeholder={t('your_email')}
+                  className={errors.email ? 'border-red-500' : ''}
+                />
+                {errors.email && <p className="text-red-500 text-sm">{errors.email}</p>}
+              </div>
+            </div>
+          </div>
+        );
+
+      case 2:
+        return (
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-4">
+              <FileText className="h-5 w-5 text-primary" />
+              <h3 className="text-xl font-semibold">{t('driver_info')}</h3>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="licenseNumber">{t('license_number')}</Label>
+                <Input
+                  id="licenseNumber"
+                  value={formData.licenseNumber}
+                  onChange={(e) => handleInputChange('licenseNumber', e.target.value)}
+                  placeholder={t('license_placeholder')}
+                  className={errors.licenseNumber ? 'border-red-500' : ''}
+                />
+                {errors.licenseNumber && <p className="text-red-500 text-sm">{errors.licenseNumber}</p>}
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="experience">{t('years_experience')}</Label>
+                <Select onValueChange={(value) => handleInputChange('experience', value)}>
+                  <SelectTrigger className={errors.experience ? 'border-red-500' : ''}>
+                    <SelectValue placeholder={t('select_experience')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="0-1">{t('0_1_years')}</SelectItem>
+                    <SelectItem value="1-3">{t('1_3_years')}</SelectItem>
+                    <SelectItem value="3-5">{t('3_5_years')}</SelectItem>
+                    <SelectItem value="5-10">{t('5_10_years')}</SelectItem>
+                    <SelectItem value="10+">{t('10_plus_years')}</SelectItem>
+                  </SelectContent>
+                </Select>
+                {errors.experience && <p className="text-red-500 text-sm">{errors.experience}</p>}
+              </div>
+              
+              <div className="space-y-2 md:col-span-2">
+                <Label htmlFor="licenseUpload">{t('license_upload')}</Label>
+                <div className={`border-2 border-dashed rounded-lg p-6 text-center ${errors.licenseFile ? 'border-red-500' : 'border-muted-foreground/25'}`}>
+                  <Upload className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                  <Input
+                    id="licenseUpload"
+                    type="file"
+                    accept="image/*,.pdf"
+                    onChange={(e) => handleFileChange('licenseFile', e.target.files?.[0] || null)}
+                    className="hidden"
+                  />
+                  <Label htmlFor="licenseUpload" className="cursor-pointer text-primary hover:underline">
+                    {formData.licenseFile ? formData.licenseFile.name : t('click_upload_license')}
+                  </Label>
+                  <p className="text-sm text-muted-foreground mt-1">{t('file_format')}</p>
+                </div>
+                {errors.licenseFile && <p className="text-red-500 text-sm">{errors.licenseFile}</p>}
+              </div>
+            </div>
+          </div>
+        );
+
+      case 3:
+        return (
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-4">
+              <Car className="h-5 w-5 text-primary" />
+              <h3 className="text-xl font-semibold">{t('vehicle_info')}</h3>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="vehicleBrand">{t('vehicle_brand')}</Label>
+                <Input
+                  id="vehicleBrand"
+                  value={formData.vehicleBrand}
+                  onChange={(e) => handleInputChange('vehicleBrand', e.target.value)}
+                  placeholder={t('vehicle_placeholder')}
+                  className={errors.vehicleBrand ? 'border-red-500' : ''}
+                />
+                {errors.vehicleBrand && <p className="text-red-500 text-sm">{errors.vehicleBrand}</p>}
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="licensePlate">{t('license_plate')}</Label>
+                <Input
+                  id="licensePlate"
+                  value={formData.licensePlate}
+                  onChange={(e) => handleInputChange('licensePlate', e.target.value)}
+                  placeholder={t('plate_placeholder')}
+                  className={errors.licensePlate ? 'border-red-500' : ''}
+                />
+                {errors.licensePlate && <p className="text-red-500 text-sm">{errors.licensePlate}</p>}
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="seats">{t('number_seats')}</Label>
+                <Input
+                  id="seats"
+                  type="number"
+                  min="1"
+                  max="8"
+                  value={formData.seats}
+                  onChange={(e) => handleInputChange('seats', e.target.value)}
+                  placeholder="4"
+                  className={errors.seats ? 'border-red-500' : ''}
+                />
+                {errors.seats && <p className="text-red-500 text-sm">{errors.seats}</p>}
+              </div>
+              
+              <div className="flex items-center space-x-2 mt-8">
+                <Switch
+                  id="ac"
+                  checked={formData.hasAC}
+                  onCheckedChange={(checked) => handleInputChange('hasAC', checked)}
+                />
+                <Label htmlFor="ac">{t('air_conditioning')}</Label>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 4:
+        return (
+          <div className="space-y-6">
+            {/* Languages Section */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 mb-4">
+                <Globe className="h-5 w-5 text-primary" />
+                <h3 className="text-xl font-semibold">{t('languages_spoken')}</h3>
+              </div>
+              
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                {[
+                  { key: 'en', label: 'English' },
+                  { key: 'tr', label: 'Turkish' },
+                  { key: 'gr', label: 'Greek' },
+                  { key: 'de', label: 'German' },
+                  { key: 'ru', label: 'Russian' }
+                ].map(({ key, label }) => (
+                  <div key={key} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`lang-${key}`}
+                      checked={formData.languages.includes(key)}
+                      onCheckedChange={(checked) => handleLanguageChange(key, checked as boolean)}
+                    />
+                    <Label htmlFor={`lang-${key}`}>{label}</Label>
+                  </div>
+                ))}
+              </div>
+              {errors.languages && <p className="text-red-500 text-sm">{errors.languages}</p>}
+            </div>
+
+            {/* Airport Transfers Section */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 mb-4">
+                <Car className="h-5 w-5 text-primary" />
+                <h3 className="text-xl font-semibold">{t('airport_transfers')}</h3>
+              </div>
+              
+              <RadioGroup 
+                value={formData.airportTransfers ? 'yes' : 'no'} 
+                onValueChange={handleAirportTransfersChange}
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="yes" id="airport-yes" />
+                  <Label htmlFor="airport-yes">{t('airport_transfers_yes')}</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="no" id="airport-no" />
+                  <Label htmlFor="airport-no">{t('airport_transfers_no')}</Label>
+                </div>
+              </RadioGroup>
+            </div>
+
+            {/* Operation Hours Section */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 mb-4">
+                <Clock className="h-5 w-5 text-primary" />
+                <h3 className="text-xl font-semibold">{t('operation_hours')}</h3>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="startTime">{t('start_time')}</Label>
+                  <Input
+                    id="startTime"
+                    type="time"
+                    value={formData.operationStartTime}
+                    onChange={(e) => handleInputChange('operationStartTime', e.target.value)}
+                    className={errors.operationTime ? 'border-red-500' : ''}
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="endTime">{t('end_time')}</Label>
+                  <Input
+                    id="endTime"
+                    type="time"
+                    value={formData.operationEndTime}
+                    onChange={(e) => handleInputChange('operationEndTime', e.target.value)}
+                    className={errors.operationTime ? 'border-red-500' : ''}
+                  />
+                </div>
+              </div>
+              {errors.operationTime && <p className="text-red-500 text-sm">{errors.operationTime}</p>}
+            </div>
+
+            {/* Available Days Section */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 mb-4">
+                <Clock className="h-5 w-5 text-primary" />
+                <h3 className="text-xl font-semibold">{t('available_days')}</h3>
+              </div>
+              
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {[
+                  { key: 'monday', label: t('monday') },
+                  { key: 'tuesday', label: t('tuesday') },
+                  { key: 'wednesday', label: t('wednesday') },
+                  { key: 'thursday', label: t('thursday') },
+                  { key: 'friday', label: t('friday') },
+                  { key: 'saturday', label: t('saturday') },
+                  { key: 'sunday', label: t('sunday') }
+                ].map(({ key, label }) => (
+                  <div key={key} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={key}
+                      checked={formData.availableDays[key as keyof typeof formData.availableDays]}
+                      onCheckedChange={(checked) => handleDayChange(key, checked as boolean)}
+                    />
+                    <Label htmlFor={key}>{label}</Label>
+                  </div>
+                ))}
+              </div>
+              {errors.availableDays && <p className="text-red-500 text-sm mt-2">{errors.availableDays}</p>}
+            </div>
+          </div>
+        );
+
+      case 5:
+        return (
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="idUpload">{t('id_upload')}</Label>
+              <div className={`border-2 border-dashed rounded-lg p-6 text-center ${errors.idFile ? 'border-red-500' : 'border-muted-foreground/25'}`}>
+                <Upload className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                <Input
+                  id="idUpload"
+                  type="file"
+                  accept="image/*,.pdf"
+                  onChange={(e) => handleFileChange('idFile', e.target.files?.[0] || null)}
+                  className="hidden"
+                />
+                <Label htmlFor="idUpload" className="cursor-pointer text-primary hover:underline">
+                  {formData.idFile ? formData.idFile.name : t('click_upload_id')}
+                </Label>
+                <p className="text-sm text-muted-foreground mt-1">{t('file_format')}</p>
+              </div>
+              {errors.idFile && <p className="text-red-500 text-sm">{errors.idFile}</p>}
+            </div>
+
+            <div className="bg-muted/50 p-4 rounded-lg">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="h-5 w-5 text-amber-500 mt-0.5" />
+                <div className="text-sm text-muted-foreground">
+                  <p className="font-medium text-foreground mb-2">{t('important_certification')}</p>
+                  <p>{t('certification_text')}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="terms"
+                checked={formData.acceptTerms}
+                onCheckedChange={(checked) => handleInputChange('acceptTerms', checked)}
+              />
+              <Label htmlFor="terms" className="text-sm">
+                {t('accept_terms')}
+              </Label>
+            </div>
+            {errors.acceptTerms && <p className="text-red-500 text-sm">{errors.acceptTerms}</p>}
+          </div>
+        );
+
+      default:
+        return null;
+    }
   };
 
   return (
-    <div className="min-h-screen bg-background py-8 px-4">
-      <div className="container mx-auto max-w-4xl">
-        <Card>
-          <CardHeader className="text-center">
-            <div className="flex justify-center mb-4">
-              <div className="bg-primary/10 p-3 rounded-full">
-                <Car className="h-8 w-8 text-primary" />
-              </div>
+    <div className="py-8 px-4 relative">
+      {/* Progress Loading Overlay */}
+      {isSubmitting && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center">
+          <div className="bg-white rounded-lg p-8 max-w-md w-full mx-4 text-center">
+            <div className="mb-4">
+              <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
+              <h3 className="text-lg font-semibold mb-2">{t('submitting_application')}</h3>
+              <p className="text-muted-foreground mb-4">{t('please_wait')}</p>
             </div>
-            <CardTitle className="text-3xl font-bold text-primary">
-              {t('driver_registration')}
-            </CardTitle>
-            <p className="text-muted-foreground mt-2">
-              {t('join_team')}
-            </p>
-          </CardHeader>
-          
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-8">
+            
+            {/* Progress Bar */}
+            <div className="w-full bg-gray-200 rounded-full h-3 mb-4">
+              <div 
+                className="bg-gradient-to-r from-blue-500 to-green-500 h-3 rounded-full transition-all duration-300 ease-out"
+                style={{ width: `${submissionProgress}%` }}
+              />
+            </div>
+            
+            <div className="text-sm text-muted-foreground">
+              {submissionProgress < 30 && t('validating_info')}
+              {submissionProgress >= 30 && submissionProgress < 60 && t('uploading_docs')}
+              {submissionProgress >= 60 && submissionProgress < 90 && t('creating_profile')}
+              {submissionProgress >= 90 && t('finalizing')}
+            </div>
+          </div>
+        </div>
+      )}
+      
+      <div className="container mx-auto max-w-4xl">
+        <div className="text-center mb-8">
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+            Complete Your Application
+          </h2>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            Fill out the form below to join our professional driver team. We'll review your application and contact you within 24-48 hours.
+          </p>
+        </div>
+        {isSuccess ? (
+          <Card className="shadow-2xl border-0 bg-white/95 backdrop-blur-sm">
+            <CardHeader className="text-center">
+              <div className="flex justify-center mb-4">
+                <div className="bg-green-100 p-4 rounded-full">
+                  <CheckCircle className="h-12 w-12 text-green-600" />
+                </div>
+              </div>
+              <CardTitle className="text-3xl font-bold text-green-600">
+                {t('application_submitted')}
+              </CardTitle>
+              <p className="text-muted-foreground mt-2">
+                {t('thank_you_interest')}
+              </p>
+            </CardHeader>
+            
+            <CardContent className="text-center space-y-6">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
+                <div className="flex items-center justify-center mb-4">
+                  <div className="bg-blue-100 p-3 rounded-full">
+                    <Clock className="h-6 w-6 text-blue-600" />
+                  </div>
+                </div>
+                <h3 className="text-lg font-semibold text-blue-800 mb-2">
+                  {t('verification_review')}
+                </h3>
+                <p className="text-blue-700">
+                  {t('review_message')}
+                </p>
+              </div>
               
-              {/* Personal Information */}
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 mb-4">
-                  <User className="h-5 w-5 text-primary" />
-                  <h3 className="text-xl font-semibold">{t('personal_info')}</h3>
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="fullName">{t('full_name_required')}</Label>
-                    <Input
-                      id="fullName"
-                      value={formData.fullName}
-                      onChange={(e) => handleInputChange('fullName', e.target.value)}
-                      placeholder={t('your_full_name')}
-                      required
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="whatsapp">{t('whatsapp_number_required')}</Label>
-                    <Input
-                      id="whatsapp"
-                      type="tel"
-                      value={formData.whatsapp}
-                      onChange={(e) => handleInputChange('whatsapp', e.target.value)}
-                      placeholder="+357 99 123456"
-                      required
-                    />
-                  </div>
-                  
-                  <div className="space-y-2 md:col-span-2">
-                    <Label htmlFor="email">{t('email_optional')}</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={(e) => handleInputChange('email', e.target.value)}
-                      placeholder={t('your_email')}
-                    />
-                  </div>
+              <div className="bg-gray-50 border border-gray-200 rounded-lg p-6">
+                <h4 className="font-semibold text-gray-800 mb-3">{t('what_happens_next')}</h4>
+                <ul className="text-left text-gray-600 space-y-2">
+                  <li className="flex items-start gap-2">
+                    <div className="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
+                    <span>{t('review_application')}</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <div className="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
+                    <span>{t('contact_whatsapp')}</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <div className="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
+                    <span>{t('access_portal')}</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <div className="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
+                    <span>{t('start_booking')}</span>
+                  </li>
+                </ul>
+              </div>
+              
+              <div className="flex justify-center pt-4">
+                <Button
+                  onClick={resetForm}
+                  size="default"
+                  className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
+                >
+                  {t('submit_another')}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card className="shadow-2xl border-0 bg-white/95 backdrop-blur-sm">
+            <CardHeader className="text-center">
+              <div className="flex justify-center mb-4">
+                <div className="bg-primary/10 p-3 rounded-full">
+                  <Car className="h-8 w-8 text-primary" />
                 </div>
               </div>
-
-              {/* Driver Information */}
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 mb-4">
-                  <FileText className="h-5 w-5 text-primary" />
-                  <h3 className="text-xl font-semibold">{t('driver_info')}</h3>
+              <CardTitle className="text-3xl font-bold text-primary">
+                {t('driver_registration')}
+              </CardTitle>
+              <p className="text-muted-foreground mt-2">
+                {t('join_team')}
+              </p>
+              
+              {/* Progress Indicator */}
+              <div className="mt-6">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm text-muted-foreground">Step {currentStep} of {totalSteps}</span>
+                  <span className="text-sm font-medium">{Math.round((currentStep / totalSteps) * 100)}% Complete</span>
                 </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="licenseNumber">{t('license_number')}</Label>
-                    <Input
-                      id="licenseNumber"
-                      value={formData.licenseNumber}
-                      onChange={(e) => handleInputChange('licenseNumber', e.target.value)}
-                      placeholder={t('license_placeholder')}
-                      required
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="experience">{t('years_experience')}</Label>
-                    <Select onValueChange={(value) => handleInputChange('experience', value)}>
-                      <SelectTrigger>
-                        <SelectValue placeholder={t('select_experience')} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="0-1">{t('0_1_years')}</SelectItem>
-                        <SelectItem value="1-3">{t('1_3_years')}</SelectItem>
-                        <SelectItem value="3-5">{t('3_5_years')}</SelectItem>
-                        <SelectItem value="5-10">{t('5_10_years')}</SelectItem>
-                        <SelectItem value="10+">{t('10_plus_years')}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  
-                  <div className="space-y-2 md:col-span-2">
-                    <Label htmlFor="licenseUpload">{t('license_upload')}</Label>
-                    <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center">
-                      <Upload className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-                      <Input
-                        id="licenseUpload"
-                        type="file"
-                        accept="image/*,.pdf"
-                        onChange={(e) => handleFileChange('license', e.target.files?.[0] || null)}
-                        className="hidden"
-                        required
-                      />
-                      <Label htmlFor="licenseUpload" className="cursor-pointer text-primary hover:underline">
-                        {files.license ? files.license.name : t('click_upload_license')}
-                      </Label>
-                      <p className="text-sm text-muted-foreground mt-1">{t('file_format')}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Vehicle Information */}
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 mb-4">
-                  <Car className="h-5 w-5 text-primary" />
-                  <h3 className="text-xl font-semibold">{t('vehicle_info')}</h3>
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="vehicleBrand">{t('vehicle_brand')}</Label>
-                    <Input
-                      id="vehicleBrand"
-                      value={formData.vehicleBrand}
-                      onChange={(e) => handleInputChange('vehicleBrand', e.target.value)}
-                      placeholder={t('vehicle_placeholder')}
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="licensePlate">{t('license_plate')}</Label>
-                    <Input
-                      id="licensePlate"
-                      value={formData.licensePlate}
-                      onChange={(e) => handleInputChange('licensePlate', e.target.value)}
-                      placeholder={t('plate_placeholder')}
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="seats">{t('number_seats')}</Label>
-                    <Input
-                      id="seats"
-                      type="number"
-                      min="1"
-                      max="8"
-                      value={formData.seats}
-                      onChange={(e) => handleInputChange('seats', e.target.value)}
-                      placeholder="4"
-                    />
-                  </div>
-                  
-                  <div className="flex items-center space-x-2 mt-8">
-                    <Switch
-                      id="ac"
-                      checked={formData.hasAC}
-                      onCheckedChange={(checked) => handleInputChange('hasAC', checked)}
-                    />
-                    <Label htmlFor="ac">{t('air_conditioning')}</Label>
-                  </div>
-                </div>
-              </div>
-
-              {/* Service Areas */}
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 mb-4">
-                  <MapPin className="h-5 w-5 text-primary" />
-                  <h3 className="text-xl font-semibold">{t('service_areas')}</h3>
-                </div>
-                
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {[
-                    { key: 'nicosia', label: t('nicosia') },
-                    { key: 'kyrenia', label: t('kyrenia') },
-                    { key: 'famagusta', label: t('famagusta') },
-                    { key: 'ercanAirport', label: t('ercan_airport') }
-                  ].map(({ key, label }) => (
-                    <div key={key} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={key}
-                        checked={formData.zones[key as keyof typeof formData.zones] as boolean}
-                        onCheckedChange={(checked) => handleZoneChange(key, checked as boolean)}
-                      />
-                      <Label htmlFor={key}>{label}</Label>
-                    </div>
-                  ))}
-                </div>
-                
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="other"
-                    checked={formData.zones.other}
-                    onCheckedChange={(checked) => handleZoneChange('other', checked as boolean)}
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div 
+                    className="bg-primary h-2 rounded-full transition-all duration-300"
+                    style={{ width: `${(currentStep / totalSteps) * 100}%` }}
                   />
-                  <Label htmlFor="other">{t('others')}</Label>
                 </div>
-                
-                {formData.zones.other && (
-                    <Input
-                      placeholder={t('specify_other_areas')}
-                      value={formData.zones.otherText}
-                      onChange={(e) => setFormData(prev => ({
-                        ...prev,
-                        zones: { ...prev.zones, otherText: e.target.value }
-                      }))}
-                    />
-                )}
-              </div>
-
-              {/* Availability */}
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 mb-4">
-                  <Clock className="h-5 w-5 text-primary" />
-                  <h3 className="text-xl font-semibold">{t('availability')}</h3>
-                </div>
-                
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="schedule">{t('time_range')}</Label>
-                    <Input
-                      id="schedule"
-                      value={formData.schedule}
-                      onChange={(e) => handleInputChange('schedule', e.target.value)}
-                      placeholder={t('time_placeholder')}
-                    />
-                  </div>
-                  
-                  <div>
-                    <Label className="text-base mb-3 block">{t('available_days')}</Label>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                      {[
-                        { key: 'monday', label: t('monday') },
-                        { key: 'tuesday', label: t('tuesday') },
-                        { key: 'wednesday', label: t('wednesday') },
-                        { key: 'thursday', label: t('thursday') },
-                        { key: 'friday', label: t('friday') },
-                        { key: 'saturday', label: t('saturday') },
-                        { key: 'sunday', label: t('sunday') }
-                      ].map(({ key, label }) => (
-                        <div key={key} className="flex items-center space-x-2">
-                          <Checkbox
-                            id={key}
-                            checked={formData.availableDays[key as keyof typeof formData.availableDays]}
-                            onCheckedChange={(checked) => handleDayChange(key, checked as boolean)}
-                          />
-                          <Label htmlFor={key}>{label}</Label>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                <div className="flex justify-between mt-2 text-xs text-muted-foreground">
+                  <span>Personal Info</span>
+                  <span>Driver Info</span>
+                  <span>Vehicle Info</span>
+                  <span>Languages & Hours</span>
+                  <span>Documents</span>
                 </div>
               </div>
+            </CardHeader>
+            
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-8">
+                {renderStep()}
 
-              {/* ID Upload and Terms */}
-              <div className="space-y-6">
-                <div className="space-y-2">
-                  <Label htmlFor="idUpload">{t('id_upload')}</Label>
-                  <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center">
-                    <Upload className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-                    <Input
-                      id="idUpload"
-                      type="file"
-                      accept="image/*,.pdf"
-                      onChange={(e) => handleFileChange('id', e.target.files?.[0] || null)}
-                      className="hidden"
-                      required
-                    />
-                    <Label htmlFor="idUpload" className="cursor-pointer text-primary hover:underline">
-                      {files.id ? files.id.name : t('click_upload_id')}
-                    </Label>
-                    <p className="text-sm text-muted-foreground mt-1">{t('file_format')}</p>
-                  </div>
+                {/* Navigation Buttons */}
+                <div className="flex justify-between pt-6 border-t border-gray-200">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={prevStep}
+                    disabled={currentStep === 1}
+                    size="default"
+                    className="flex items-center gap-2 min-w-[100px] h-10 px-4"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    Previous
+                  </Button>
+
+                  {currentStep < totalSteps ? (
+                    <Button
+                      type="button"
+                      onClick={nextStep}
+                      size="default"
+                      className="flex items-center gap-2 min-w-[100px] h-10 px-6 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
+                    >
+                      Next
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  ) : (
+                    <Button 
+                      type="submit" 
+                      size="default"
+                      disabled={!formData.acceptTerms || isSubmitting}
+                      className="flex items-center gap-2 min-w-[140px] h-10 px-6 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          Submitting...
+                        </>
+                      ) : (
+                        <>
+                          Submit Application
+                          <CheckCircle className="h-4 w-4" />
+                        </>
+                      )}
+                    </Button>
+                  )}
                 </div>
-
-                <div className="bg-muted/50 p-4 rounded-lg">
-                  <div className="flex items-start gap-3">
-                    <AlertTriangle className="h-5 w-5 text-amber-500 mt-0.5" />
-                    <div className="text-sm text-muted-foreground">
-                      <p className="font-medium text-foreground mb-2">{t('important_certification')}</p>
-                      <p>{t('certification_text')}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="terms"
-                    checked={formData.acceptTerms}
-                    onCheckedChange={(checked) => handleInputChange('acceptTerms', checked)}
-                    required
-                  />
-                  <Label htmlFor="terms" className="text-sm">
-                    {t('accept_terms')}
-                  </Label>
-                </div>
-              </div>
-
-              <Button 
-                type="submit" 
-                size="lg" 
-                className="w-full"
-                disabled={!formData.acceptTerms}
-              >
-                {t('submit_application')}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+              </form>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
