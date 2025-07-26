@@ -5,6 +5,8 @@ import Testimonials from '@/components/Testimonials';
 import FAQ from '@/components/FAQ';
 import Footer from '@/components/Footer';
 import StickyBottomCTA from '@/components/StickyBottomCTA';
+import DatabaseStatus from '@/components/DatabaseStatus';
+import HowItWorks from '@/components/HowItWorks';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const Index = () => {
@@ -24,13 +26,17 @@ const Index = () => {
             {t('professional_transfers')}
           </p>
         </div>
-        
-        {/* Booking Form */}
+      </section>
+
+      <HowItWorks />
+      
+      {/* Booking Form Section */}
+      <section className="py-16 bg-gray-50">
         <div className="container mx-auto px-4">
+          <DatabaseStatus />
           <MultilingualBookingForm />
         </div>
       </section>
-
       <Features />
       <Testimonials />
       <FAQ />

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,10 +9,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format } from 'date-fns';
-import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, Phone, User, Flag, Eye, Info, Loader2 } from 'lucide-react';
+import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, Phone, User, Flag, Eye, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BookingFormData } from '@/types/booking';
-import { pricingData, getAvailableLocations } from '@/data/pricing';
+import { getAvailableLocations, getPrice } from '@/services/pricingService';
 import { formatWhatsAppMessage } from '@/utils/whatsapp';
 import { toast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -41,21 +41,21 @@ export default function MultilingualBookingForm() {
   const [currentPrice, setCurrentPrice] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showBankDetails, setShowBankDetails] = useState(false);
-  const [showHowItWorks, setShowHowItWorks] = useState(false);
+
+  const [pickupLocations, setPickupLocations] = useState<string[]>([]);
+  const [dropoffLocations, setDropoffLocations] = useState<string[]>([]);
 
   // Update price when locations change
-  const updatePrice = (pickup: string, dropoff: string, rideType: string) => {
+  const updatePrice = async (pickup: string, dropoff: string, rideType: string) => {
     if (pickup && dropoff) {
-      const route = pricingData.find(
-        (item) => 
-          (item.from === pickup && item.to === dropoff) ||
-          (item.from === dropoff && item.to === pickup)
-      );
-      
-      if (route) {
-        const priceInEUR = route.price;
-        setCurrentPrice(priceInEUR);
-      } else {
+      console.log('🔍 Fetching price for:', { pickup, dropoff, rideType });
+      try {
+        const transferType = rideType as 'airport-pickup' | 'airport-dropoff' | 'city-to-city';
+        const price = await getPrice(pickup, dropoff, transferType);
+        console.log('💰 Price result:', price);
+        setCurrentPrice(price);
+      } catch (error) {
+        console.error('Error fetching price:', error);
         setCurrentPrice(null);
       }
     } else {
@@ -89,9 +89,28 @@ export default function MultilingualBookingForm() {
   const isAirportRide = formData.rideType === 'airport-pickup' || formData.rideType === 'airport-dropoff';
   const requiresTwoCars = formData.passengerCount > 4;
   
-  // Get available locations based on ride type
-  const pickupLocations = getAvailableLocations(formData.rideType, true);
-  const dropoffLocations = getAvailableLocations(formData.rideType, false);
+  // Load locations when ride type changes
+  useEffect(() => {
+    const loadLocations = async () => {
+      try {
+        const pickup = await getAvailableLocations(formData.rideType, true);
+        const dropoff = await getAvailableLocations(formData.rideType, false);
+        setPickupLocations(pickup);
+        setDropoffLocations(dropoff);
+      } catch (error) {
+        console.error('Error loading locations:', error);
+      }
+    };
+    
+    loadLocations();
+    
+    // Clear nationality for city-to-city transfers, set default for airport transfers
+    if (formData.rideType === 'city-to-city') {
+      setFormData(prev => ({ ...prev, nationality: undefined }));
+    } else if (!formData.nationality) {
+      setFormData(prev => ({ ...prev, nationality: 'EU' }));
+    }
+  }, [formData.rideType]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -246,27 +265,7 @@ export default function MultilingualBookingForm() {
             </div>
           </div>
 
-          {/* How It Works Info */}
-          <div className="bg-muted p-4 rounded-lg">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-foreground">{t('howItWorksTitle')}</h3>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowHowItWorks(!showHowItWorks)}
-              >
-                <Info className="h-4 w-4" />
-              </Button>
-            </div>
-            {showHowItWorks && (
-              <div className="mt-3 space-y-2 text-sm text-muted-foreground">
-                <p>• {t('howItWorksStep1')}</p>
-                <p>• {t('howItWorksStep2')}</p>
-                <p>• {t('howItWorksStep3')}</p>
-              </div>
-            )}
-          </div>
+
 
           {/* Estimated Price */}
           {currentPrice && (
@@ -467,8 +466,8 @@ export default function MultilingualBookingForm() {
             </div>
           )}
 
-          {/* Passenger Count and Nationality */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Passenger Count and Nationality (if needed) */}
+          <div className={`grid grid-cols-1 ${formData.rideType !== 'city-to-city' ? 'md:grid-cols-2' : ''} gap-4`}>
             <div className="space-y-2">
               <Label htmlFor="passengers" className="flex items-center gap-2">
                 <Users className="h-4 w-4" />
@@ -495,27 +494,31 @@ export default function MultilingualBookingForm() {
               </Select>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="nationality" className="flex items-center gap-2">
-                <Flag className="h-4 w-4" />
-                Nationality
-              </Label>
-              <Select 
-                value={formData.nationality} 
-                onValueChange={(value: 'EU' | 'US' | 'ISRL' | 'OTHER') => 
-                  setFormData(prev => ({ ...prev, nationality: value }))}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="EU">🇪🇺 European Union</SelectItem>
-                  <SelectItem value="US">🇺🇸 United States</SelectItem>
-                  <SelectItem value="ISRL">🇮🇱 Israel</SelectItem>
-                  <SelectItem value="OTHER">🌍 Other</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            {/* Only show nationality for airport transfers */}
+            {formData.rideType !== 'city-to-city' && (
+              <div className="space-y-2">
+                <Label htmlFor="nationality" className="flex items-center gap-2">
+                  <Flag className="h-4 w-4" />
+                  Nationality
+                  <span className="text-xs text-muted-foreground">(Required for airport transfers)</span>
+                </Label>
+                <Select 
+                  value={formData.nationality || 'EU'} 
+                  onValueChange={(value: 'EU' | 'US' | 'ISRL' | 'OTHER') => 
+                    setFormData(prev => ({ ...prev, nationality: value }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="EU">🇪🇺 European Union</SelectItem>
+                    <SelectItem value="US">🇺🇸 United States</SelectItem>
+                    <SelectItem value="ISRL">🇮🇱 Israel</SelectItem>
+                    <SelectItem value="OTHER">🌍 Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
           </div>
 
           {/* Two Cars Alert */}
