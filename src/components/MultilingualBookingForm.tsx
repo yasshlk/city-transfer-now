@@ -20,11 +20,11 @@ import { convertPrice, formatPrice } from '@/utils/currency';
 import { loadStripe } from '@stripe/stripe-js';
 import { createClient } from '@supabase/supabase-js';
 
-// Initialize Supabase client
-const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL || '',
+// Initialize Supabase client - only if environment variables are available
+const supabase = import.meta.env.VITE_SUPABASE_URL ? createClient(
+  import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_ANON_KEY || ''
-);
+) : null;
 
 export default function MultilingualBookingForm() {
   const { t, language, currency } = useLanguage();
@@ -129,6 +129,11 @@ export default function MultilingualBookingForm() {
         totalPrice: convertedPrice,
         reservationFee: reservationFee,
       };
+
+      // Check if Supabase is configured
+      if (!supabase) {
+        throw new Error('Supabase is not configured. Please set up your Supabase environment variables.');
+      }
 
       // Call Supabase edge function to create Stripe checkout session
       const { data, error } = await supabase.functions.invoke('create-checkout', {
