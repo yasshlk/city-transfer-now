@@ -17,10 +17,8 @@ const validateEnvironment = () => {
   return true;
 };
 
-// Create Supabase client only if environment is properly configured
-export const supabase = validateEnvironment() 
-  ? createClient(supabaseUrl, supabaseAnonKey)
-  : null;
+// Create Supabase client
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 // Check if Supabase is properly configured
 export const isSupabaseConfigured = () => {

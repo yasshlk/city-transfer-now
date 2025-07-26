@@ -2,14 +2,19 @@ import { supabase } from '@/lib/supabase';
 
 export interface Driver {
   id: string;
-  first_name: string;
-  last_name: string;
+  full_name: string;
   phone: string;
   email: string;
   license_number: string;
-  status: 'pending' | 'active' | 'inactive';
+  is_active: boolean;
   rating?: number;
   total_rides?: number;
+  years_experience?: number;
+  languages?: string[];
+  service_areas?: string[];
+  operation_start_time?: string;
+  operation_end_time?: string;
+  available_days?: string[];
   created_at: string;
   updated_at: string;
 }
@@ -78,13 +83,13 @@ class AdminService {
       // Get driver statistics
       const { data: drivers, error: driversError } = await supabase
         .from('drivers')
-        .select('id, status');
+        .select('id, is_active');
 
       if (driversError) throw driversError;
 
       const totalDrivers = drivers?.length || 0;
-      const activeDrivers = drivers?.filter(d => d.status === 'active').length || 0;
-      const pendingDrivers = drivers?.filter(d => d.status === 'pending').length || 0;
+      const activeDrivers = drivers?.filter(d => d.is_active).length || 0;
+      const pendingDrivers = 0; // No pending status in current schema
 
       // Get booking statistics
       const { data: bookings, error: bookingsError } = await supabase
@@ -126,37 +131,36 @@ class AdminService {
   // Driver Management
   async getDrivers(): Promise<Driver[]> {
     try {
-      console.log('🔍 Fetching drivers from Supabase...');
-      
-      if (!supabase) {
-        console.error('❌ Supabase client is null');
-        throw new Error('Supabase client not initialized');
-      }
-
       const { data, error } = await supabase
         .from('drivers')
         .select(`
           id,
-          first_name,
-          last_name,
+          full_name,
           phone,
           email,
           license_number,
-          status,
+          is_active,
+          rating,
+          total_rides,
+          years_experience,
+          languages,
+          service_areas,
+          operation_start_time,
+          operation_end_time,
+          available_days,
           created_at,
           updated_at
         `)
         .order('created_at', { ascending: false });
 
-      if (error) {
-        console.error('❌ Supabase error fetching drivers:', error);
-        throw error;
-      }
+      if (error) throw error;
 
-      console.log('✅ Drivers fetched successfully:', data?.length || 0, 'drivers');
+      console.log('Drivers data from DB:', data);
+      console.log('Active drivers:', data?.filter(d => d.is_active));
+
       return data || [];
     } catch (error) {
-      console.error('❌ Error fetching drivers:', error);
+      console.error('Error fetching drivers:', error);
       throw error;
     }
   }
@@ -167,12 +171,19 @@ class AdminService {
         .from('drivers')
         .select(`
           id,
-          first_name,
-          last_name,
+          full_name,
           phone,
           email,
           license_number,
-          status,
+          is_active,
+          rating,
+          total_rides,
+          years_experience,
+          languages,
+          service_areas,
+          operation_start_time,
+          operation_end_time,
+          available_days,
           created_at,
           updated_at
         `)
@@ -186,6 +197,109 @@ class AdminService {
       console.error('Error fetching driver:', error);
       throw error;
     }
+  }
+
+  // Get available drivers based on booking time and requirements
+  async getAvailableDriversForBooking(
+    bookingDate: string, 
+    bookingTime: string, 
+    rideType: string
+  ): Promise<Driver[]> {
+    try {
+      // Get the day of week from booking date
+      const bookingDateTime = new Date(bookingDate);
+      const dayOfWeek = bookingDateTime.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
+      
+      // Get all active drivers
+      const { data: allDrivers, error } = await supabase
+        .from('drivers')
+        .select(`
+          id,
+          full_name,
+          phone,
+          email,
+          license_number,
+          is_active,
+          rating,
+          total_rides,
+          years_experience,
+          languages,
+          service_areas,
+          operation_start_time,
+          operation_end_time,
+          available_days,
+          created_at,
+          updated_at
+        `)
+        .eq('is_active', true)
+        .order('rating', { ascending: false });
+
+      if (error) throw error;
+
+      if (!allDrivers) return [];
+
+      // Filter drivers based on availability (when smart filtering is enabled)
+      const availableDrivers = allDrivers.filter(driver => {
+        // Check if driver is available on the booking day
+        const isAvailableOnDay = driver.available_days?.includes(dayOfWeek) ?? true;
+        if (!isAvailableOnDay) return false;
+
+        // Check if booking time is within driver's operation hours
+        if (driver.operation_start_time && driver.operation_end_time) {
+          const bookingTimeStr = bookingTime;
+          const startTime = driver.operation_start_time;
+          const endTime = driver.operation_end_time;
+          
+          // Convert times to comparable format
+          const isWithinHours = this.isTimeInRange(bookingTimeStr, startTime, endTime);
+          if (!isWithinHours) return false;
+        }
+
+        // Check if driver provides the required service type
+        if (rideType.includes('airport') && driver.service_areas) {
+          const providesAirportService = driver.service_areas.some(area => 
+            area.toLowerCase().includes('airport') || area.toLowerCase().includes('airport transfer')
+          );
+          if (!providesAirportService) return false;
+        }
+
+        return true;
+      });
+
+      console.log('Available drivers for booking:', {
+        bookingDate,
+        bookingTime,
+        rideType,
+        dayOfWeek,
+        totalDrivers: allDrivers.length,
+        availableDrivers: availableDrivers.length
+      });
+
+      return availableDrivers;
+    } catch (error) {
+      console.error('Error fetching available drivers:', error);
+      throw error;
+    }
+  }
+
+  // Helper function to check if time is within range
+  private isTimeInRange(time: string, startTime: string, endTime: string): boolean {
+    const timeMinutes = this.timeToMinutes(time);
+    const startMinutes = this.timeToMinutes(startTime);
+    const endMinutes = this.timeToMinutes(endTime);
+    
+    // Handle overnight shifts (e.g., 22:00 to 06:00)
+    if (endMinutes < startMinutes) {
+      return timeMinutes >= startMinutes || timeMinutes <= endMinutes;
+    }
+    
+    return timeMinutes >= startMinutes && timeMinutes <= endMinutes;
+  }
+
+  // Helper function to convert time string to minutes
+  private timeToMinutes(time: string): number {
+    const [hours, minutes] = time.split(':').map(Number);
+    return hours * 60 + minutes;
   }
 
   async updateDriverStatus(id: string, status: 'pending' | 'active' | 'inactive'): Promise<void> {
@@ -219,13 +333,6 @@ class AdminService {
   // Booking Management
   async getBookings(): Promise<Booking[]> {
     try {
-      console.log('🔍 Fetching bookings from Supabase...');
-      
-      if (!supabase) {
-        console.error('❌ Supabase client is null');
-        throw new Error('Supabase client not initialized');
-      }
-
       const { data, error } = await supabase
         .from('bookings')
         .select(`
@@ -266,15 +373,11 @@ class AdminService {
         `)
         .order('created_at', { ascending: false });
 
-      if (error) {
-        console.error('❌ Supabase error fetching bookings:', error);
-        throw error;
-      }
+      if (error) throw error;
 
-      console.log('✅ Bookings fetched successfully:', data?.length || 0, 'bookings');
       return data || [];
     } catch (error) {
-      console.error('❌ Error fetching bookings:', error);
+      console.error('Error fetching bookings:', error);
       throw error;
     }
   }

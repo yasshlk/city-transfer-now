@@ -53,6 +53,7 @@ import {
 import { useLanguage } from '@/contexts/LanguageContext';
 import { adminService, Driver, Booking, DashboardStats } from '@/services/adminService';
 import { useToast } from '@/hooks/use-toast';
+import { Switch } from '@/components/ui/switch';
 
   const Admin = () => {
     const { t } = useLanguage();
@@ -66,26 +67,18 @@ import { useToast } from '@/hooks/use-toast';
     const [filteredBookings, setFilteredBookings] = useState<Booking[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
-    const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
-    const [availableDrivers, setAvailableDrivers] = useState<Driver[]>([]);
-    const [actionLoading, setActionLoading] = useState<string | null>(null);
-    const [showDriverAssignment, setShowDriverAssignment] = useState(false);
-    const [selectedDriverId, setSelectedDriverId] = useState<string>('');
+      const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+  const [availableDrivers, setAvailableDrivers] = useState<Driver[]>([]);
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [showDriverAssignment, setShowDriverAssignment] = useState(false);
+  const [selectedDriverId, setSelectedDriverId] = useState<string>('');
+  const [driverSearchTerm, setDriverSearchTerm] = useState<string>('');
+  const [filteredAvailableDrivers, setFilteredAvailableDrivers] = useState<Driver[]>([]);
+  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+  const [loadingDrivers, setLoadingDrivers] = useState(false);
+  const [showAllDrivers, setShowAllDrivers] = useState(true); // Toggle for showing all drivers
 
-    // Test Supabase connection on component mount
-    useEffect(() => {
-      const testConnection = async () => {
-        console.log('🔧 Testing Supabase connection...');
-        try {
-          const { testSupabaseConnection } = await import('@/lib/supabase');
-          const result = await testSupabaseConnection();
-          console.log('🔧 Supabase connection test result:', result);
-        } catch (error) {
-          console.error('❌ Failed to test Supabase connection:', error);
-        }
-      };
-      testConnection();
-    }, []);
+
 
   const navigationItems = [
     { id: 'dashboard', label: t('dashboard'), icon: Home },
@@ -99,40 +92,39 @@ import { useToast } from '@/hooks/use-toast';
   // Load data based on active tab
   useEffect(() => {
     const loadData = async () => {
-      console.log('🔄 Loading data for tab:', activeTab);
       setLoading(true);
       try {
         switch (activeTab) {
           case 'dashboard': {
-            console.log('📊 Loading dashboard stats...');
-            const stats = await adminService.getDashboardStats();
-            console.log('✅ Dashboard stats loaded:', stats);
+            const [stats, driversData] = await Promise.all([
+              adminService.getDashboardStats(),
+              adminService.getDrivers()
+            ]);
             setDashboardStats(stats);
+            setDrivers(driversData);
+            setAvailableDrivers(driversData);
             break;
           }
           case 'drivers': {
-            console.log('👥 Loading drivers...');
             const driversData = await adminService.getDrivers();
-            console.log('✅ Drivers loaded:', driversData.length, 'drivers');
             setDrivers(driversData);
+            setAvailableDrivers(driversData);
             break;
           }
           case 'bookings': {
-            console.log('📋 Loading bookings and drivers...');
             const [bookingsData, driversData] = await Promise.all([
               adminService.getBookings(),
               adminService.getDrivers()
             ]);
-            console.log('✅ Bookings loaded:', bookingsData.length, 'bookings');
-            console.log('✅ Drivers loaded for assignment:', driversData.length, 'drivers');
             setBookings(bookingsData);
             setFilteredBookings(bookingsData);
-            setAvailableDrivers(driversData.filter(driver => driver.status === 'active'));
+            setDrivers(driversData);
+            setAvailableDrivers(driversData);
             break;
           }
         }
       } catch (error) {
-        console.error('❌ Error loading data:', error);
+        console.error('Error loading data:', error);
         toast({
           title: "Error",
           description: "Failed to load data. Please try again.",
@@ -264,6 +256,53 @@ import { useToast } from '@/hooks/use-toast';
     const message = `Hello ${selectedBooking.client_name}, regarding your booking ${selectedBooking.booking_id}...`;
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
+  };
+
+  const handleBookingModalOpenChange = (open: boolean) => {
+    setIsBookingModalOpen(open);
+    if (!open) {
+      // Reset all modal-related state when modal is closed
+      setSelectedBooking(null);
+      setShowDriverAssignment(false);
+      setSelectedDriverId('');
+      setDriverSearchTerm('');
+      setAvailableDrivers([]);
+      setFilteredAvailableDrivers([]);
+      setActionLoading(null);
+      setLoadingDrivers(false);
+    }
+  };
+
+  const ensureDriversLoaded = async () => {
+    setLoadingDrivers(true);
+    try {
+      if (!selectedBooking || showAllDrivers) {
+        // If no booking is selected OR toggle is set to show all drivers, load ALL drivers (not just active)
+        const driversData = await adminService.getDrivers();
+        setDrivers(driversData);
+        // For debugging: show ALL drivers, not just active ones
+        setAvailableDrivers(driversData);
+        setFilteredAvailableDrivers(driversData);
+      } else {
+        // Get available drivers based on booking details (smart filtering)
+        const availableDrivers = await adminService.getAvailableDriversForBooking(
+          selectedBooking.trip_date,
+          selectedBooking.trip_time,
+          selectedBooking.ride_type
+        );
+        setAvailableDrivers(availableDrivers);
+        setFilteredAvailableDrivers(availableDrivers);
+      }
+    } catch (error) {
+      console.error('Error loading drivers:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load drivers. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoadingDrivers(false);
+    }
   };
 
   const renderDashboard = () => (
@@ -421,24 +460,22 @@ import { useToast } from '@/hooks/use-toast';
                       <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center">
                         <Users className="h-6 w-6 text-gray-600" />
                       </div>
-                      <div>
-                        <h3 className="font-semibold">{driver.first_name} {driver.last_name}</h3>
-                        <p className="text-sm text-gray-500">{driver.phone}</p>
-                        <p className="text-xs text-gray-400">{driver.email}</p>
-                      </div>
+                                                            <div>
+                                        <h3 className="font-semibold">{driver.full_name}</h3>
+                                        <p className="text-sm text-gray-500">{driver.phone}</p>
+                                        <p className="text-xs text-gray-400">{driver.email}</p>
+                                      </div>
                     </div>
                     <div className="flex items-center gap-4">
                       <div className="text-center">
                         <div className="text-sm font-medium">{driver.license_number}</div>
                         <div className="text-xs text-gray-500">License</div>
                       </div>
-                      <div className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        driver.status === 'active' ? 'bg-green-100 text-green-700' :
-                        driver.status === 'pending' ? 'bg-orange-100 text-orange-700' :
-                        'bg-gray-100 text-gray-700'
-                      }`}>
-                        {driver.status}
-                      </div>
+                                                            <div className={`px-3 py-1 rounded-full text-xs font-medium ${
+                                        driver.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
+                                      }`}>
+                                        {driver.is_active ? 'Active' : 'Inactive'}
+                                      </div>
                       <div className="flex gap-2">
                         <Button variant="outline" size="sm">
                           <Eye className="h-4 w-4" />
@@ -603,18 +640,21 @@ import { useToast } from '@/hooks/use-toast';
                       
                       {/* Action Buttons */}
                       <div className="flex items-center gap-2 ml-4">
-                        <Dialog>
+                        <Dialog open={isBookingModalOpen} onOpenChange={handleBookingModalOpenChange}>
                           <DialogTrigger asChild>
                             <Button 
                               variant="outline" 
                               size="sm"
-                              onClick={() => setSelectedBooking(booking)}
+                              onClick={() => {
+                                setSelectedBooking(booking);
+                                setIsBookingModalOpen(true);
+                              }}
                               className="bg-white hover:bg-gray-50"
                             >
                               <Eye className="h-4 w-4" />
                             </Button>
                           </DialogTrigger>
-                          <DialogContent className="max-w-2xl">
+                          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                             <DialogHeader>
                               <DialogTitle>Booking Details - {booking.booking_id}</DialogTitle>
                               <DialogDescription>
@@ -722,7 +762,7 @@ import { useToast } from '@/hooks/use-toast';
                                       </div>
                                       <div>
                                         <p className="font-medium text-purple-800">
-                                          {drivers.find(d => d.id === selectedBooking.assigned_driver_id?.toString())?.first_name} {drivers.find(d => d.id === selectedBooking.assigned_driver_id?.toString())?.last_name}
+                                          {drivers.find(d => d.id === selectedBooking.assigned_driver_id?.toString())?.full_name}
                                         </p>
                                         <p className="text-sm text-purple-600">
                                           {drivers.find(d => d.id === selectedBooking.assigned_driver_id?.toString())?.phone}
@@ -740,7 +780,12 @@ import { useToast } from '@/hooks/use-toast';
                                       <>
                                         <Button 
                                           className="flex-1 bg-green-600 hover:bg-green-700"
-                                          onClick={() => setShowDriverAssignment(true)}
+                                          onClick={async () => {
+                                            await ensureDriversLoaded();
+                                            setShowDriverAssignment(true);
+                                            setSelectedDriverId('');
+                                            setDriverSearchTerm('');
+                                          }}
                                           disabled={actionLoading !== null}
                                         >
                                           {actionLoading === 'assign' ? (
@@ -770,7 +815,12 @@ import { useToast } from '@/hooks/use-toast';
                                       <>
                                         <Button 
                                           className="flex-1 bg-blue-600 hover:bg-blue-700"
-                                          onClick={() => setShowDriverAssignment(true)}
+                                          onClick={async () => {
+                                            await ensureDriversLoaded();
+                                            setShowDriverAssignment(true);
+                                            setSelectedDriverId('');
+                                            setDriverSearchTerm('');
+                                          }}
                                           disabled={actionLoading !== null}
                                         >
                                           {actionLoading === 'assign' ? (
@@ -830,33 +880,142 @@ import { useToast } from '@/hooks/use-toast';
 
                                 {/* Driver Assignment Modal */}
                                 {showDriverAssignment && (
-                                  <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                                    <h4 className="font-semibold mb-3 text-blue-800">Assign Driver</h4>
+                                  <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200 max-h-[70vh] overflow-y-auto">
+                                    <div className="flex items-center justify-between mb-3">
+                                      <h4 className="font-semibold text-blue-800">Assign Driver</h4>
+                                      <div className="flex items-center gap-2">
+                                        <span className="text-sm text-gray-600">Smart Filtering</span>
+                                        <Switch
+                                          checked={showAllDrivers}
+                                          onCheckedChange={setShowAllDrivers}
+                                          className="data-[state=checked]:bg-blue-600"
+                                        />
+                                        <span className="text-sm text-gray-600">Show All Drivers</span>
+                                      </div>
+                                    </div>
                                     <div className="space-y-3">
-                                      <Select value={selectedDriverId} onValueChange={setSelectedDriverId}>
-                                        <SelectTrigger className="bg-white">
-                                          <SelectValue placeholder="Select a driver" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                          {availableDrivers.map((driver) => (
-                                            <SelectItem key={driver.id} value={driver.id}>
-                                              {driver.first_name} {driver.last_name} - {driver.phone}
-                                            </SelectItem>
-                                          ))}
-                                        </SelectContent>
-                                      </Select>
-                                      <div className="flex gap-2">
+                                      {/* Driver Search */}
+                                      <div className="relative">
+                                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                                        <Input
+                                          placeholder="Search drivers..."
+                                          value={driverSearchTerm}
+                                          className="pl-10 bg-white border-gray-300"
+                                          onChange={(e) => {
+                                            const searchTerm = e.target.value;
+                                            setDriverSearchTerm(searchTerm);
+                                            const filtered = availableDrivers.filter(driver => 
+                                              (driver.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                               driver.phone.includes(searchTerm) ||
+                                               driver.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                               driver.operation_start_time?.includes(searchTerm) ||
+                                               driver.operation_end_time?.includes(searchTerm))
+                                            );
+                                            setFilteredAvailableDrivers(filtered);
+                                          }}
+                                        />
+                                      </div>
+                                      
+
+                                      
+                                      {/* Selected Driver Preview */}
+                                      {selectedDriverId && (
+                                        <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+                                          <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-3">
+                                              <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                                <User className="h-5 w-5 text-green-600" />
+                                              </div>
+                                              <div>
+                                                <p className="font-semibold text-green-800">
+                                                  {availableDrivers.find(d => d.id === selectedDriverId)?.full_name}
+                                                </p>
+                                                <p className="text-sm text-green-600">
+                                                  {availableDrivers.find(d => d.id === selectedDriverId)?.phone}
+                                                </p>
+                                              </div>
+                                            </div>
+                                            <CheckCircle2 className="h-6 w-6 text-green-600" />
+                                          </div>
+                                        </div>
+                                      )}
+                                      
+                                      {/* Driver List */}
+                                      <div className="max-h-48 overflow-y-auto border border-gray-200 rounded-lg bg-white">
+                                        {loadingDrivers ? (
+                                          <div className="p-4 text-center text-gray-500">
+                                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+                                            <p>Loading drivers...</p>
+                                          </div>
+                                        ) : filteredAvailableDrivers.length === 0 ? (
+                                          <div className="p-4 text-center text-gray-500">
+                                            <User className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+                                            <p>{driverSearchTerm ? 'No drivers match your search' : 'No available drivers found for this booking time'}</p>
+                                          </div>
+                                        ) : (
+                                          <div className="divide-y divide-gray-100">
+                                            {filteredAvailableDrivers.map((driver) => (
+                                              <div
+                                                key={driver.id}
+                                                className={`p-3 cursor-pointer hover:bg-gray-50 transition-colors ${
+                                                  selectedDriverId === driver.id ? 'bg-blue-50 border-l-4 border-blue-500' : ''
+                                                }`}
+                                                onClick={() => setSelectedDriverId(driver.id)}
+                                              >
+                                                <div className="flex items-center justify-between">
+                                                  <div className="flex items-center gap-3">
+                                                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                                      <User className="h-4 w-4 text-blue-600" />
+                                                    </div>
+                                                    <div>
+                                                      <p className="font-medium text-gray-900">{driver.full_name}</p>
+                                                      <p className="text-sm text-gray-500">{driver.phone}</p>
+                                                      {driver.email && (
+                                                        <p className="text-xs text-gray-400">{driver.email}</p>
+                                                      )}
+                                                      {driver.operation_start_time && driver.operation_end_time && (
+                                                        <p className="text-xs text-blue-600">
+                                                          🕐 {driver.operation_start_time} - {driver.operation_end_time}
+                                                        </p>
+                                                      )}
+                                                      {driver.available_days && driver.available_days.length > 0 && (
+                                                        <p className="text-xs text-green-600">
+                                                          📅 {driver.available_days.slice(0, 3).join(', ')}
+                                                          {driver.available_days.length > 3 && '...'}
+                                                        </p>
+                                                      )}
+                                                    </div>
+                                                  </div>
+                                                  <div className="flex items-center gap-2">
+                                                    {driver.rating && (
+                                                      <div className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
+                                                        ⭐ {driver.rating}
+                                                      </div>
+                                                    )}
+                                                    {selectedDriverId === driver.id && (
+                                                      <CheckCircle2 className="h-5 w-5 text-blue-600" />
+                                                    )}
+                                                  </div>
+                                                </div>
+                                              </div>
+                                            ))}
+                                          </div>
+                                        )}
+                                      </div>
+                                      
+                                      {/* Action Buttons */}
+                                      <div className="flex gap-2 pt-3 border-t border-blue-200">
                                         <Button 
-                                          className="flex-1 bg-blue-600 hover:bg-blue-700"
+                                          className="flex-1 bg-green-600 hover:bg-green-700"
                                           onClick={handleAssignDriver}
                                           disabled={!selectedDriverId || actionLoading !== null}
                                         >
                                           {actionLoading === 'assign' ? (
                                             <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
                                           ) : (
-                                            <User className="h-4 w-4 mr-2" />
+                                            <CheckCircle2 className="h-4 w-4 mr-2" />
                                           )}
-                                          Assign Driver
+                                          {selectedDriverId ? 'Confirm Assignment' : 'Select a Driver First'}
                                         </Button>
                                         <Button 
                                           variant="outline" 
@@ -864,9 +1023,10 @@ import { useToast } from '@/hooks/use-toast';
                                           onClick={() => {
                                             setShowDriverAssignment(false);
                                             setSelectedDriverId('');
+                                            setDriverSearchTerm('');
                                           }}
                                         >
-                                          Cancel
+                                          Cancel Assignment
                                         </Button>
                                       </div>
                                     </div>
@@ -978,18 +1138,6 @@ import { useToast } from '@/hooks/use-toast';
                             {/* Main Content */}
                       <div className="lg:ml-64 min-h-screen">
                         <div className="p-6">
-                          {/* Debug Info */}
-                          <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-                            <h3 className="font-semibold text-yellow-800 mb-2">Debug Info</h3>
-                            <div className="text-sm text-yellow-700 space-y-1">
-                              <p>Active Tab: {activeTab}</p>
-                              <p>Loading: {loading ? 'Yes' : 'No'}</p>
-                              <p>Drivers Count: {drivers.length}</p>
-                              <p>Bookings Count: {bookings.length}</p>
-                              <p>Filtered Bookings: {filteredBookings.length}</p>
-                              <p>Available Drivers: {availableDrivers.length}</p>
-                            </div>
-                          </div>
                           {renderContent()}
                         </div>
                       </div>

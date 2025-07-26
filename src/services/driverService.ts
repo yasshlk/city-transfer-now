@@ -55,6 +55,9 @@ export interface DriverRecord {
   years_experience: number;
   languages: string[];
   service_areas: string[];
+  operation_start_time?: string;
+  operation_end_time?: string;
+  available_days?: string[];
   is_active: boolean;
   rating: number;
   total_rides: number;
@@ -233,6 +236,11 @@ export const registerDriver = async (data: DriverRegistrationData): Promise<{
       }
     }
     
+    // Convert available days to array
+    const availableDaysArray = Object.entries(data.availableDays)
+      .filter(([_, isAvailable]) => isAvailable)
+      .map(([day, _]) => day);
+
     // Prepare driver data (without file URLs since your table doesn't have those fields)
     const driverData = {
       full_name: data.fullName,
@@ -242,6 +250,9 @@ export const registerDriver = async (data: DriverRegistrationData): Promise<{
       years_experience: convertExperienceToYears(data.experience),
       languages: data.languages.length > 0 ? data.languages : ['en'], // Use selected languages or default to English
       service_areas: convertLanguagesAndServicesToServiceAreas(data.languages, data.airportTransfers),
+      operation_start_time: data.operationStartTime,
+      operation_end_time: data.operationEndTime,
+      available_days: availableDaysArray.length > 0 ? availableDaysArray : ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
       is_active: false, // New drivers start as inactive until approved
       rating: 5.00,
       total_rides: 0
