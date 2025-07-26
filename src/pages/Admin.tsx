@@ -67,6 +67,10 @@ const Admin = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+  const [availableDrivers, setAvailableDrivers] = useState<Driver[]>([]);
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [showDriverAssignment, setShowDriverAssignment] = useState(false);
+  const [selectedDriverId, setSelectedDriverId] = useState<string>('');
 
   const navigationItems = [
     { id: 'dashboard', label: t('dashboard'), icon: Home },
@@ -94,9 +98,13 @@ const Admin = () => {
             break;
           }
           case 'bookings': {
-            const bookingsData = await adminService.getBookings();
+            const [bookingsData, driversData] = await Promise.all([
+              adminService.getBookings(),
+              adminService.getDrivers()
+            ]);
             setBookings(bookingsData);
             setFilteredBookings(bookingsData);
+            setAvailableDrivers(driversData.filter(driver => driver.status === 'active'));
             break;
           }
         }
@@ -136,6 +144,104 @@ const Admin = () => {
     
     setFilteredBookings(filtered);
   }, [bookings, searchTerm, statusFilter]);
+
+  // Action handlers
+  const handleAssignDriver = async () => {
+    if (!selectedBooking || !selectedDriverId) return;
+    
+    setActionLoading('assign');
+    try {
+      await adminService.assignDriverToBooking(selectedBooking.id.toString(), selectedDriverId);
+      
+      // Refresh bookings data
+      const updatedBookings = await adminService.getBookings();
+      setBookings(updatedBookings);
+      setFilteredBookings(updatedBookings);
+      
+      toast({
+        title: "Success",
+        description: "Driver assigned successfully!",
+      });
+      
+      setShowDriverAssignment(false);
+      setSelectedDriverId('');
+    } catch (error) {
+      console.error('Error assigning driver:', error);
+      toast({
+        title: "Error",
+        description: "Failed to assign driver. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleCancelBooking = async () => {
+    if (!selectedBooking) return;
+    
+    setActionLoading('cancel');
+    try {
+      await adminService.cancelBooking(selectedBooking.id.toString());
+      
+      // Refresh bookings data
+      const updatedBookings = await adminService.getBookings();
+      setBookings(updatedBookings);
+      setFilteredBookings(updatedBookings);
+      
+      toast({
+        title: "Success",
+        description: "Booking cancelled successfully!",
+      });
+    } catch (error) {
+      console.error('Error cancelling booking:', error);
+      toast({
+        title: "Error",
+        description: "Failed to cancel booking. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleCompleteBooking = async () => {
+    if (!selectedBooking) return;
+    
+    setActionLoading('complete');
+    try {
+      await adminService.completeBooking(selectedBooking.id.toString());
+      
+      // Refresh bookings data
+      const updatedBookings = await adminService.getBookings();
+      setBookings(updatedBookings);
+      setFilteredBookings(updatedBookings);
+      
+      toast({
+        title: "Success",
+        description: "Booking completed successfully!",
+      });
+    } catch (error) {
+      console.error('Error completing booking:', error);
+      toast({
+        title: "Error",
+        description: "Failed to complete booking. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleContactCustomer = () => {
+    if (!selectedBooking) return;
+    
+    // Open WhatsApp with customer number
+    const phoneNumber = selectedBooking.whatsapp_number.replace(/\s/g, '');
+    const message = `Hello ${selectedBooking.client_name}, regarding your booking ${selectedBooking.booking_id}...`;
+    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, '_blank');
+  };
 
   const renderDashboard = () => (
     <div className="space-y-6">
@@ -580,21 +686,169 @@ const Admin = () => {
                                   </div>
                                 </div>
 
+                                {/* Assigned Driver Information */}
+                                {selectedBooking.assigned_driver_id && (
+                                  <div className="bg-purple-50 p-4 rounded-lg">
+                                    <h3 className="font-semibold mb-3 flex items-center gap-2">
+                                      <User className="h-4 w-4" />
+                                      Assigned Driver
+                                    </h3>
+                                    <div className="flex items-center gap-3">
+                                      <div className="w-10 h-10 bg-purple-200 rounded-full flex items-center justify-center">
+                                        <User className="h-5 w-5 text-purple-600" />
+                                      </div>
+                                      <div>
+                                        <p className="font-medium text-purple-800">
+                                          {drivers.find(d => d.id === selectedBooking.assigned_driver_id?.toString())?.first_name} {drivers.find(d => d.id === selectedBooking.assigned_driver_id?.toString())?.last_name}
+                                        </p>
+                                        <p className="text-sm text-purple-600">
+                                          {drivers.find(d => d.id === selectedBooking.assigned_driver_id?.toString())?.phone}
+                                        </p>
+                                      </div>
+                                    </div>
+                                  </div>
+                                )}
+
                                 {/* Management Actions */}
-                                <div className="flex gap-2 pt-4 border-t">
-                                  <Button className="flex-1 bg-blue-600 hover:bg-blue-700">
-                                    <Edit className="h-4 w-4 mr-2" />
-                                    Edit Booking
-                                  </Button>
-                                  <Button variant="outline" className="flex-1">
-                                    <Phone className="h-4 w-4 mr-2" />
-                                    Contact Customer
-                                  </Button>
-                                  <Button variant="outline" className="flex-1">
-                                    <User className="h-4 w-4 mr-2" />
-                                    Assign Driver
-                                  </Button>
+                                <div className="space-y-4 pt-4 border-t">
+                                  {/* Status-based actions */}
+                                  <div className="flex gap-2">
+                                    {selectedBooking.status === 'pending' && (
+                                      <>
+                                        <Button 
+                                          className="flex-1 bg-green-600 hover:bg-green-700"
+                                          onClick={() => setShowDriverAssignment(true)}
+                                          disabled={actionLoading !== null}
+                                        >
+                                          {actionLoading === 'assign' ? (
+                                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                                          ) : (
+                                            <User className="h-4 w-4 mr-2" />
+                                          )}
+                                          Assign Driver
+                                        </Button>
+                                        <Button 
+                                          variant="outline" 
+                                          className="flex-1 text-red-600 hover:text-red-700 border-red-200"
+                                          onClick={handleCancelBooking}
+                                          disabled={actionLoading !== null}
+                                        >
+                                          {actionLoading === 'cancel' ? (
+                                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-600 mr-2"></div>
+                                          ) : (
+                                            <XCircle className="h-4 w-4 mr-2" />
+                                          )}
+                                          Cancel Booking
+                                        </Button>
+                                      </>
+                                    )}
+                                    
+                                    {selectedBooking.status === 'assigned' && (
+                                      <>
+                                        <Button 
+                                          className="flex-1 bg-blue-600 hover:bg-blue-700"
+                                          onClick={() => setShowDriverAssignment(true)}
+                                          disabled={actionLoading !== null}
+                                        >
+                                          {actionLoading === 'assign' ? (
+                                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                                          ) : (
+                                            <User className="h-4 w-4 mr-2" />
+                                          )}
+                                          Reassign Driver
+                                        </Button>
+                                        <Button 
+                                          className="flex-1 bg-green-600 hover:bg-green-700"
+                                          onClick={handleCompleteBooking}
+                                          disabled={actionLoading !== null}
+                                        >
+                                          {actionLoading === 'complete' ? (
+                                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                                          ) : (
+                                            <CheckCircle2 className="h-4 w-4 mr-2" />
+                                          )}
+                                          Mark Complete
+                                        </Button>
+                                      </>
+                                    )}
+                                    
+                                    {selectedBooking.status === 'in_progress' && (
+                                      <Button 
+                                        className="flex-1 bg-green-600 hover:bg-green-700"
+                                        onClick={handleCompleteBooking}
+                                        disabled={actionLoading !== null}
+                                      >
+                                        {actionLoading === 'complete' ? (
+                                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                                        ) : (
+                                          <CheckCircle2 className="h-4 w-4 mr-2" />
+                                        )}
+                                        Mark Complete
+                                      </Button>
+                                    )}
+                                  </div>
+                                  
+                                  {/* General actions */}
+                                  <div className="flex gap-2">
+                                    <Button 
+                                      variant="outline" 
+                                      className="flex-1"
+                                      onClick={handleContactCustomer}
+                                    >
+                                      <Phone className="h-4 w-4 mr-2" />
+                                      Contact Customer
+                                    </Button>
+                                    <Button variant="outline" className="flex-1">
+                                      <Edit className="h-4 w-4 mr-2" />
+                                      Edit Booking
+                                    </Button>
+                                  </div>
                                 </div>
+
+                                {/* Driver Assignment Modal */}
+                                {showDriverAssignment && (
+                                  <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                                    <h4 className="font-semibold mb-3 text-blue-800">Assign Driver</h4>
+                                    <div className="space-y-3">
+                                      <Select value={selectedDriverId} onValueChange={setSelectedDriverId}>
+                                        <SelectTrigger className="bg-white">
+                                          <SelectValue placeholder="Select a driver" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                          {availableDrivers.map((driver) => (
+                                            <SelectItem key={driver.id} value={driver.id}>
+                                              {driver.first_name} {driver.last_name} - {driver.phone}
+                                            </SelectItem>
+                                          ))}
+                                        </SelectContent>
+                                      </Select>
+                                      <div className="flex gap-2">
+                                        <Button 
+                                          className="flex-1 bg-blue-600 hover:bg-blue-700"
+                                          onClick={handleAssignDriver}
+                                          disabled={!selectedDriverId || actionLoading !== null}
+                                        >
+                                          {actionLoading === 'assign' ? (
+                                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                                          ) : (
+                                            <User className="h-4 w-4 mr-2" />
+                                          )}
+                                          Assign Driver
+                                        </Button>
+                                        <Button 
+                                          variant="outline" 
+                                          className="flex-1"
+                                          onClick={() => {
+                                            setShowDriverAssignment(false);
+                                            setSelectedDriverId('');
+                                          }}
+                                        >
+                                          Cancel
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                )}
                               </div>
                             )}
                           </DialogContent>

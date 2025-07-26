@@ -328,8 +328,8 @@ class AdminService {
       const { error } = await supabase
         .from('bookings')
         .update({ 
-          driver_id: driverId, 
-          status: 'confirmed',
+          assigned_driver_id: driverId, 
+          status: 'assigned',
           updated_at: new Date().toISOString() 
         })
         .eq('id', bookingId);
@@ -337,6 +337,41 @@ class AdminService {
       if (error) throw error;
     } catch (error) {
       console.error('Error assigning driver to booking:', error);
+      throw error;
+    }
+  }
+
+  async cancelBooking(bookingId: string): Promise<void> {
+    try {
+      const { error } = await supabase
+        .from('bookings')
+        .update({ 
+          status: 'cancelled',
+          updated_at: new Date().toISOString() 
+        })
+        .eq('id', bookingId);
+
+      if (error) throw error;
+    } catch (error) {
+      console.error('Error cancelling booking:', error);
+      throw error;
+    }
+  }
+
+  async completeBooking(bookingId: string): Promise<void> {
+    try {
+      const { error } = await supabase
+        .from('bookings')
+        .update({ 
+          status: 'completed',
+          completed_at: new Date().toISOString(),
+          updated_at: new Date().toISOString() 
+        })
+        .eq('id', bookingId);
+
+      if (error) throw error;
+    } catch (error) {
+      console.error('Error completing booking:', error);
       throw error;
     }
   }
