@@ -18,13 +18,7 @@ import { toast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { convertPrice, formatPrice } from '@/utils/currency';
 import { loadStripe } from '@stripe/stripe-js';
-import { createClient } from '@supabase/supabase-js';
-
-// Initialize Supabase client - only if environment variables are available
-const supabase = import.meta.env.VITE_SUPABASE_URL ? createClient(
-  import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_ANON_KEY || ''
-) : null;
+import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 
 export default function MultilingualBookingForm() {
   const { t, language, currency } = useLanguage();
@@ -131,7 +125,7 @@ export default function MultilingualBookingForm() {
       };
 
       // Check if Supabase is configured
-      if (!supabase) {
+      if (!isSupabaseConfigured()) {
         throw new Error('Supabase is not configured. Please set up your Supabase environment variables.');
       }
 

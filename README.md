@@ -1,8 +1,43 @@
-# Welcome to your Lovable project
+# Taxi Booking Application
+
+A multilingual taxi booking application built with React, TypeScript, and Tailwind CSS.
 
 ## Project info
 
 **URL**: https://lovable.dev/projects/87a6c64f-2328-4b91-9d40-e802c2f89d1a
+
+## Local Development Setup
+
+### Environment Variables
+
+For local development, you'll need to set up the following environment variables:
+
+```bash
+VITE_SUPABASE_URL=https://your-project-id.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key-here
+VITE_STRIPE_PUBLISHABLE_KEY=your-stripe-publishable-key
+```
+
+### Supabase Setup
+
+1. Create a new Supabase project at [supabase.com](https://supabase.com)
+2. Get your project URL and anon key from the project settings
+3. Replace the placeholder values in `src/lib/supabase.ts`
+4. Add your Stripe secret key to Supabase secrets:
+   - Go to your Supabase project dashboard
+   - Navigate to Edge Functions > Secrets
+   - Add `STRIPE_SECRET_KEY` with your secret key
+5. Deploy the edge function:
+   ```bash
+   # Install Supabase CLI
+   npm install -g supabase
+   
+   # Login to Supabase
+   supabase login
+   
+   # Deploy functions
+   supabase functions deploy create-checkout
+   ```
 
 ## How can I edit this code?
 
