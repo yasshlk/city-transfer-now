@@ -8,14 +8,14 @@ const DriverRegistration = () => {
       <Header />
       
       {/* Registration Form Section - Mobile Optimized */}
-      <section className="py-8 sm:py-16 px-4">
+      <section className="py-8 sm:py-16 px-2 sm:px-4">
         <div className="container mx-auto">
           <DriverRegistrationForm />
         </div>
       </section>
       
       {/* Hero Section - Mobile Optimized (Moved to bottom) */}
-      <section className="py-8 sm:py-16 px-4 bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5">
+      <section className="py-8 sm:py-16 px-2 sm:px-4 bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5">
         <div className="container mx-auto text-center">
           <div className="max-w-4xl mx-auto">
             <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-bold text-primary mb-4 sm:mb-6 bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent leading-tight">

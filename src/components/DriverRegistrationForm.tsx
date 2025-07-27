@@ -647,7 +647,7 @@ const DriverRegistrationForm = () => {
   };
 
   return (
-    <div className="py-4 sm:py-8 px-4 relative">
+    <div className="py-4 sm:py-8 px-2 sm:px-4 relative">
       {/* Progress Loading Overlay - Mobile Optimized */}
       {isSubmitting && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -676,12 +676,12 @@ const DriverRegistrationForm = () => {
         </div>
       )}
       
-      <div className="container mx-auto max-w-4xl">
+      <div className="container mx-auto max-w-3xl sm:max-w-4xl">
         <div className="text-center mb-6 sm:mb-8">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">
+          <h2 className="text-xl sm:text-3xl md:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">
             Complete Your Application
           </h2>
-          <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto px-2">
+          <p className="text-sm sm:text-lg text-gray-600 max-w-2xl mx-auto px-2">
             Fill out the form below to join our professional driver team. We'll review your application and contact you within 24-48 hours.
           </p>
         </div>
