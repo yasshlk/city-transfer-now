@@ -24,12 +24,12 @@ export default function AdminLogin() {
     setIsLoading(true);
     setError('');
 
-    const success = await login(username, password);
+    const response = await login(username, password);
     
-    if (success) {
+    if (response.success) {
       navigate('/admin');
     } else {
-      setError('Invalid username or password');
+      setError(response.error || 'Invalid username or password');
     }
 
     setIsLoading(false);
