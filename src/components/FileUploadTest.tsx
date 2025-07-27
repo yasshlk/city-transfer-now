@@ -62,7 +62,7 @@ export default function FileUploadTest() {
 
       // Upload to Supabase storage
       const { data, error } = await supabase.storage
-        .from('driver-files')
+        .from('driver-documents')
         .upload(filePath, testFile);
 
       if (error) {
@@ -78,7 +78,7 @@ export default function FileUploadTest() {
 
       // Get public URL
       const { data: urlData } = supabase.storage
-        .from('driver-files')
+        .from('driver-documents')
         .getPublicUrl(filePath);
 
       const publicUrl = urlData?.publicUrl;
