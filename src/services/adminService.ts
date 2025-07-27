@@ -33,6 +33,10 @@ export interface Booking {
   ride_type: string;
   from_location_id: number;
   to_location_id: number;
+  pickup_location: string;
+  pickup_location_tr: string;
+  dropoff_location: string;
+  dropoff_location_tr: string;
   trip_date: string;
   trip_time: string;
   flight_number?: string;
@@ -58,6 +62,18 @@ export interface Booking {
   updated_at: string;
   confirmed_at?: string;
   completed_at?: string;
+  // Driver information from the view
+  driver_name?: string;
+  driver_phone?: string;
+  driver_email?: string;
+  driver_license?: string;
+  driver_rating?: number;
+  driver_total_rides?: number;
+  driver_experience?: number;
+  driver_start_time?: string;
+  driver_end_time?: string;
+  driver_is_active?: boolean;
+  driver_approval_status?: string;
 }
 
 export interface DashboardStats {
@@ -530,43 +546,8 @@ class AdminService {
   async getBookings(): Promise<Booking[]> {
     try {
       const { data, error } = await supabase
-        .from('bookings')
-        .select(`
-          id,
-          booking_id,
-          client_name,
-          whatsapp_number,
-          email,
-          nationality,
-          ride_type,
-          from_location_id,
-          to_location_id,
-          trip_date,
-          trip_time,
-          flight_number,
-          flight_time,
-          passenger_count,
-          vehicle_count,
-          base_price_eur,
-          total_price_eur,
-          reservation_fee_eur,
-          cash_amount_eur,
-          currency_used,
-          exchange_rate,
-          stripe_session_id,
-          stripe_payment_intent_id,
-          payment_status,
-          paid_at,
-          assigned_driver_id,
-          assigned_vehicle_id,
-          status,
-          special_requests,
-          notes,
-          created_at,
-          updated_at,
-          confirmed_at,
-          completed_at
-        `)
+        .from('bookings_with_locations')
+        .select('*')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -581,43 +562,8 @@ class AdminService {
   async getBookingById(id: string): Promise<Booking | null> {
     try {
       const { data, error } = await supabase
-        .from('bookings')
-        .select(`
-          id,
-          booking_id,
-          client_name,
-          whatsapp_number,
-          email,
-          nationality,
-          ride_type,
-          from_location_id,
-          to_location_id,
-          trip_date,
-          trip_time,
-          flight_number,
-          flight_time,
-          passenger_count,
-          vehicle_count,
-          base_price_eur,
-          total_price_eur,
-          reservation_fee_eur,
-          cash_amount_eur,
-          currency_used,
-          exchange_rate,
-          stripe_session_id,
-          stripe_payment_intent_id,
-          payment_status,
-          paid_at,
-          assigned_driver_id,
-          assigned_vehicle_id,
-          status,
-          special_requests,
-          notes,
-          created_at,
-          updated_at,
-          confirmed_at,
-          completed_at
-        `)
+        .from('bookings_with_locations')
+        .select('*')
         .eq('id', id)
         .single();
 

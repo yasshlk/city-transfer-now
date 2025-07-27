@@ -286,7 +286,7 @@ import { Switch } from '@/components/ui/switch';
     window.open(whatsappUrl, '_blank');
   };
 
-  const handleBookingModalOpenChange = (open: boolean) => {
+  const handleBookingModalOpenChange = async (open: boolean) => {
     setIsBookingModalOpen(open);
     if (!open) {
       // Reset all modal-related state when modal is closed
@@ -298,6 +298,16 @@ import { Switch } from '@/components/ui/switch';
       setFilteredAvailableDrivers([]);
       setActionLoading(null);
       setLoadingDrivers(false);
+    } else {
+      // Load drivers when modal opens to ensure we have driver data for assigned driver display
+      if (drivers.length === 0) {
+        try {
+          const driversData = await adminService.getDrivers();
+          setDrivers(driversData);
+        } catch (error) {
+          console.error('Error loading drivers for booking preview:', error);
+        }
+      }
     }
   };
 
@@ -491,6 +501,25 @@ import { Switch } from '@/components/ui/switch';
     } finally {
       setLoadingRides(false);
     }
+  };
+
+  // Helper function to get assigned driver from booking data
+  const getAssignedDriver = (booking: Booking) => {
+    if (!booking.assigned_driver_id || !booking.driver_name) return null;
+    return {
+      id: booking.assigned_driver_id.toString(),
+      full_name: booking.driver_name,
+      phone: booking.driver_phone || '',
+      email: booking.driver_email || '',
+      license_number: booking.driver_license || '',
+      rating: booking.driver_rating,
+      total_rides: booking.driver_total_rides,
+      years_experience: booking.driver_experience,
+      operation_start_time: booking.driver_start_time,
+      operation_end_time: booking.driver_end_time,
+      is_active: booking.driver_is_active || false,
+      approval_status: booking.driver_approval_status as 'pending' | 'approved' | 'rejected' || 'pending'
+    };
   };
 
   const ensureDriversLoaded = async () => {
@@ -1637,253 +1666,503 @@ import { Switch } from '@/components/ui/switch';
                 <p className="text-sm">Try adjusting your search or filters</p>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-2">
                 {filteredBookings.map((booking) => (
-                  <div key={booking.id} className="group relative bg-white border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-all duration-200 hover:border-blue-300">
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start gap-4 flex-1">
-                        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
-                          <Calendar className="h-6 w-6 text-white" />
+                  <div key={booking.id} className="group relative bg-white border border-gray-200 rounded-lg p-3 hover:shadow-md transition-all duration-200 hover:border-blue-300">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3 flex-1">
+                        <div className="relative">
+                          <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-md">
+                            <Calendar className="h-5 w-5 text-white" />
+                          </div>
+                          <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center ${
+                            booking.status === 'completed' ? 'bg-green-500' :
+                            booking.status === 'in_progress' ? 'bg-blue-500' :
+                            booking.status === 'confirmed' ? 'bg-purple-500' :
+                            booking.status === 'assigned' ? 'bg-indigo-500' :
+                            booking.status === 'pending' ? 'bg-orange-500' :
+                            'bg-red-500'
+                          }`}>
+                            {booking.status === 'completed' ? (
+                              <CheckCircle className="h-2.5 w-2.5 text-white" />
+                            ) : booking.status === 'in_progress' ? (
+                              <Clock className="h-2.5 w-2.5 text-white" />
+                            ) : booking.status === 'confirmed' ? (
+                              <CheckCircle className="h-2.5 w-2.5 text-white" />
+                            ) : booking.status === 'assigned' ? (
+                              <User className="h-2.5 w-2.5 text-white" />
+                            ) : booking.status === 'pending' ? (
+                              <AlertCircle className="h-2.5 w-2.5 text-white" />
+                            ) : (
+                              <XCircle className="h-2.5 w-2.5 text-white" />
+                            )}
+                          </div>
                         </div>
+                        
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-3 mb-2">
-                            <h3 className="font-bold text-lg text-gray-900">{booking.booking_id}</h3>
-                            <Badge className={`${
-                              booking.status === 'completed' ? 'bg-green-100 text-green-700 border-green-200' :
-                              booking.status === 'in_progress' ? 'bg-blue-100 text-blue-700 border-blue-200' :
-                              booking.status === 'confirmed' ? 'bg-purple-100 text-purple-700 border-purple-200' :
-                              booking.status === 'assigned' ? 'bg-indigo-100 text-indigo-700 border-indigo-200' :
-                              booking.status === 'pending' ? 'bg-orange-100 text-orange-700 border-orange-200' :
-                              'bg-red-100 text-red-700 border-red-200'
+                          <div className="flex items-center gap-2 mb-1">
+                            <h3 className="text-sm font-semibold text-gray-900 truncate">{booking.booking_id}</h3>
+                            <div className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                              booking.status === 'completed' ? 'bg-green-100 text-green-700' :
+                              booking.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
+                              booking.status === 'confirmed' ? 'bg-purple-100 text-purple-700' :
+                              booking.status === 'assigned' ? 'bg-indigo-100 text-indigo-700' :
+                              booking.status === 'pending' ? 'bg-orange-100 text-orange-700' :
+                              'bg-red-100 text-red-700'
                             }`}>
-                              {booking.status.replace('_', ' ').toUpperCase()}
-                            </Badge>
-                          </div>
-                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
-                            <div className="flex items-center gap-2">
-                              <User className="h-4 w-4 text-gray-500" />
-                              <span className="font-medium">{booking.client_name}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Phone className="h-4 w-4 text-gray-500" />
-                              <span className="text-sm">{booking.whatsapp_number}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <MapPin className="h-4 w-4 text-gray-500" />
-                              <span className="text-sm capitalize">{booking.ride_type.replace('-', ' ')}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Plane className="h-4 w-4 text-gray-500" />
-                              <span className="text-sm">{booking.passenger_count} passengers</span>
+                              {booking.status === 'completed' ? '✅' :
+                               booking.status === 'in_progress' ? '🔄' :
+                               booking.status === 'confirmed' ? '✅' :
+                               booking.status === 'assigned' ? '👤' :
+                               booking.status === 'pending' ? '⏳' :
+                               '❌'}
                             </div>
                           </div>
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-4 text-sm text-gray-600">
-                              <span>{booking.trip_date} at {booking.trip_time}</span>
-                              {booking.flight_number && (
-                                <span>Flight: {booking.flight_number}</span>
+                          
+                          <div className="grid grid-cols-3 gap-3 text-xs">
+                            <div className="flex items-center gap-1.5">
+                              <User className="h-3 w-3 text-gray-400 flex-shrink-0" />
+                              <span className="text-gray-700 truncate">{booking.client_name}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <MapPin className="h-3 w-3 text-gray-400 flex-shrink-0" />
+                              <span className="text-gray-600 truncate capitalize">{booking.ride_type.replace('-', ' ')}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <Calendar className="h-3 w-3 text-gray-400 flex-shrink-0" />
+                              <span className="text-gray-600">{booking.trip_date}</span>
+                            </div>
+                          </div>
+                          
+                          <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
+                            <span>{booking.trip_time}</span>
+                            {booking.flight_number && (
+                              <span>• {booking.flight_number}</span>
+                            )}
+                            <span>• {booking.passenger_count} pax</span>
+                          </div>
+                          
+                          {/* Additional Info Row */}
+                          <div className="flex items-center justify-between mt-1">
+                            <div className="flex items-center gap-3 text-xs">
+                              {/* Payment Status */}
+                              <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full ${
+                                booking.payment_status === 'paid' ? 'bg-green-100 text-green-700' :
+                                booking.payment_status === 'pending' ? 'bg-orange-100 text-orange-700' :
+                                'bg-red-100 text-red-700'
+                              }`}>
+                                <CreditCard className="h-3 w-3" />
+                                <span className="font-medium">{booking.payment_status === 'paid' ? 'Paid' : booking.payment_status === 'pending' ? 'Pending' : 'Failed'}</span>
+                              </div>
+                              
+                              {/* Driver Assignment */}
+                              {booking.assigned_driver_id ? (
+                                <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                                  <User className="h-3 w-3" />
+                                  <span className="font-medium">Driver Assigned</span>
+                                </div>
+                              ) : (
+                                <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+                                  <AlertCircle className="h-3 w-3" />
+                                  <span className="font-medium">No Driver</span>
+                                </div>
+                              )}
+                              
+                              {/* Ride Completion */}
+                              {booking.status === 'completed' && (
+                                <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700">
+                                  <CheckCircle className="h-3 w-3" />
+                                  <span className="font-medium">Completed</span>
+                                </div>
                               )}
                             </div>
-                            <div className="text-right">
-                              <div className="text-xl font-bold text-green-600">€{booking.total_price_eur}</div>
-                              <div className="text-xs text-gray-500">Total Amount</div>
+                            
+                            {/* Fee Breakdown */}
+                            <div className="text-right text-xs text-gray-500">
+                              <div className="flex items-center gap-1">
+                                <span>Fee: €{booking.reservation_fee_eur}</span>
+                                <span>•</span>
+                                <span>Cash: €{booking.cash_amount_eur}</span>
+                              </div>
                             </div>
                           </div>
                         </div>
                       </div>
                       
-                      {/* Action Buttons */}
-                      <div className="flex items-center gap-2 ml-4">
-                        <Dialog open={isBookingModalOpen} onOpenChange={handleBookingModalOpenChange}>
-                          <DialogTrigger asChild>
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              onClick={() => {
-                                setSelectedBooking(booking);
-                                setIsBookingModalOpen(true);
-                              }}
-                              className="bg-white hover:bg-gray-50"
-                            >
-                              <Eye className="h-4 w-4" />
-                            </Button>
-                          </DialogTrigger>
-                          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-                            <DialogHeader>
-                              <DialogTitle>Booking Details - {booking.booking_id}</DialogTitle>
-                              <DialogDescription>
-                                Complete booking information and management options
-                              </DialogDescription>
-                            </DialogHeader>
-                            {selectedBooking && (
-                              <div className="space-y-6">
-                                {/* Customer Information */}
-                                <div className="bg-gray-50 p-4 rounded-lg">
-                                  <h3 className="font-semibold mb-3 flex items-center gap-2">
-                                    <User className="h-4 w-4" />
-                                    Customer Information
-                                  </h3>
-                                  <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                      <label className="text-sm font-medium text-gray-600">Name</label>
-                                      <p className="text-sm">{selectedBooking.client_name}</p>
-                                    </div>
-                                    <div>
-                                      <label className="text-sm font-medium text-gray-600">Phone</label>
-                                      <p className="text-sm">{selectedBooking.whatsapp_number}</p>
-                                    </div>
-                                    <div>
-                                      <label className="text-sm font-medium text-gray-600">Email</label>
-                                      <p className="text-sm">{selectedBooking.email || 'Not provided'}</p>
-                                    </div>
-                                    <div>
-                                      <label className="text-sm font-medium text-gray-600">Nationality</label>
-                                      <p className="text-sm">{selectedBooking.nationality}</p>
-                                    </div>
-                                  </div>
-                                </div>
-
-                                {/* Trip Details */}
-                                <div className="bg-blue-50 p-4 rounded-lg">
-                                  <h3 className="font-semibold mb-3 flex items-center gap-2">
-                                    <MapPin className="h-4 w-4" />
-                                    Trip Details
-                                  </h3>
-                                  <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                      <label className="text-sm font-medium text-gray-600">Type</label>
-                                      <p className="text-sm capitalize">{selectedBooking.ride_type.replace('-', ' ')}</p>
-                                    </div>
-                                    <div>
-                                      <label className="text-sm font-medium text-gray-600">Date & Time</label>
-                                      <p className="text-sm">{selectedBooking.trip_date} at {selectedBooking.trip_time}</p>
-                                    </div>
-                                    <div>
-                                      <label className="text-sm font-medium text-gray-600">Passengers</label>
-                                      <p className="text-sm">{selectedBooking.passenger_count} ({selectedBooking.vehicle_count} vehicles)</p>
-                                    </div>
-                                    {selectedBooking.flight_number && (
-                                      <div>
-                                        <label className="text-sm font-medium text-gray-600">Flight</label>
-                                        <p className="text-sm">{selectedBooking.flight_number} at {selectedBooking.flight_time}</p>
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-
-                                {/* Payment Information */}
-                                <div className="bg-green-50 p-4 rounded-lg">
-                                  <h3 className="font-semibold mb-3 flex items-center gap-2">
-                                    <CreditCard className="h-4 w-4" />
-                                    Payment Information
-                                  </h3>
-                                  <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                      <label className="text-sm font-medium text-gray-600">Total Amount</label>
-                                      <p className="text-lg font-bold text-green-600">€{selectedBooking.total_price_eur}</p>
-                                    </div>
-                                    <div>
-                                      <label className="text-sm font-medium text-gray-600">Reservation Fee</label>
-                                      <p className="text-sm">€{selectedBooking.reservation_fee_eur}</p>
-                                    </div>
-                                    <div>
-                                      <label className="text-sm font-medium text-gray-600">Cash Amount</label>
-                                      <p className="text-sm">€{selectedBooking.cash_amount_eur}</p>
-                                    </div>
-                                    <div>
-                                      <label className="text-sm font-medium text-gray-600">Payment Status</label>
-                                      <Badge className={`${
-                                        selectedBooking.payment_status === 'paid' ? 'bg-green-100 text-green-700' :
-                                        selectedBooking.payment_status === 'pending' ? 'bg-orange-100 text-orange-700' :
-                                        'bg-red-100 text-red-700'
-                                      }`}>
-                                        {selectedBooking.payment_status.toUpperCase()}
-                                      </Badge>
-                                    </div>
-                                  </div>
-                                </div>
-
-                                {/* Assigned Driver Information */}
-                                {selectedBooking.assigned_driver_id && (
-                                  <div className="bg-purple-50 p-4 rounded-lg">
+                      <div className="flex items-center gap-3 ml-3">
+                        <div className="text-right">
+                          <div className="text-base font-bold text-green-600">€{booking.total_price_eur}</div>
+                          <div className="text-xs text-gray-500">Total</div>
+                        </div>
+                        
+                        <div className="flex items-center gap-1">
+                          <Dialog open={isBookingModalOpen} onOpenChange={handleBookingModalOpenChange}>
+                            <DialogTrigger asChild>
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={() => {
+                                  setSelectedBooking(booking);
+                                  setIsBookingModalOpen(true);
+                                }}
+                                className="h-8 w-8 p-0 bg-white hover:bg-blue-50 border-blue-200 text-blue-700"
+                              >
+                                <Eye className="h-3.5 w-3.5" />
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+                              <DialogHeader>
+                                <DialogTitle>Booking Details - {booking.booking_id}</DialogTitle>
+                                <DialogDescription>
+                                  Complete booking information and management options
+                                </DialogDescription>
+                              </DialogHeader>
+                              {selectedBooking && (
+                                <div className="space-y-6">
+                                  {/* Customer Information */}
+                                  <div className="bg-gray-50 p-4 rounded-lg">
                                     <h3 className="font-semibold mb-3 flex items-center gap-2">
                                       <User className="h-4 w-4" />
-                                      Assigned Driver
+                                      Customer Information
                                     </h3>
-                                    <div className="flex items-center gap-3">
-                                      <div className="w-10 h-10 bg-purple-200 rounded-full flex items-center justify-center">
-                                        <User className="h-5 w-5 text-purple-600" />
+                                    <div className="grid grid-cols-2 gap-4">
+                                      <div>
+                                        <label className="text-sm font-medium text-gray-600">Name</label>
+                                        <p className="text-sm">{selectedBooking.client_name}</p>
                                       </div>
                                       <div>
-                                        <p className="font-medium text-purple-800">
-                                          {drivers.find(d => d.id === selectedBooking.assigned_driver_id?.toString())?.full_name}
-                                        </p>
-                                        <p className="text-sm text-purple-600">
-                                          {drivers.find(d => d.id === selectedBooking.assigned_driver_id?.toString())?.phone}
-                                        </p>
+                                        <label className="text-sm font-medium text-gray-600">Phone</label>
+                                        <p className="text-sm">{selectedBooking.whatsapp_number}</p>
+                                      </div>
+                                      <div>
+                                        <label className="text-sm font-medium text-gray-600">Email</label>
+                                        <p className="text-sm">{selectedBooking.email || 'Not provided'}</p>
+                                      </div>
+                                      <div>
+                                        <label className="text-sm font-medium text-gray-600">Nationality</label>
+                                        <p className="text-sm">{selectedBooking.nationality}</p>
                                       </div>
                                     </div>
                                   </div>
-                                )}
 
-                                {/* Management Actions */}
-                                <div className="space-y-4 pt-4 border-t">
-                                  {/* Status-based actions */}
-                                  <div className="flex gap-2">
-                                    {selectedBooking.status === 'pending' && (
-                                      <>
-                                        <Button 
-                                          className="flex-1 bg-green-600 hover:bg-green-700"
-                                          onClick={async () => {
-                                            await ensureDriversLoaded();
-                                            setShowDriverAssignment(true);
-                                            setSelectedDriverId('');
-                                            setDriverSearchTerm('');
-                                          }}
-                                          disabled={actionLoading !== null}
-                                        >
-                                          {actionLoading === 'assign' ? (
-                                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                                          ) : (
-                                            <User className="h-4 w-4 mr-2" />
-                                          )}
-                                          Assign Driver
-                                        </Button>
-                                        <Button 
-                                          variant="outline" 
-                                          className="flex-1 text-red-600 hover:text-red-700 border-red-200"
-                                          onClick={handleCancelBooking}
-                                          disabled={actionLoading !== null}
-                                        >
-                                          {actionLoading === 'cancel' ? (
-                                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-600 mr-2"></div>
-                                          ) : (
-                                            <XCircle className="h-4 w-4 mr-2" />
-                                          )}
-                                          Cancel Booking
-                                        </Button>
-                                      </>
-                                    )}
+                                  {/* Trip Details */}
+                                  <div className="bg-blue-50 p-4 rounded-lg">
+                                    <h3 className="font-semibold mb-3 flex items-center gap-2 text-blue-800">
+                                      <MapPin className="h-4 w-4" />
+                                      Transfer Details
+                                    </h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                      <div className="space-y-4">
+                                        <div>
+                                          <label className="text-xs font-medium text-gray-600">Transfer Type</label>
+                                          <p className="text-sm font-medium text-gray-900 capitalize">{selectedBooking.ride_type.replace('-', ' ')}</p>
+                                        </div>
+                                        <div>
+                                          <label className="text-xs font-medium text-gray-600">Trip Date & Time</label>
+                                          <p className="text-sm text-gray-700">{selectedBooking.trip_date} at {selectedBooking.trip_time}</p>
+                                        </div>
+                                        <div>
+                                          <label className="text-xs font-medium text-gray-600">Passengers & Vehicles</label>
+                                          <p className="text-sm text-gray-700">{selectedBooking.passenger_count} passengers • {selectedBooking.vehicle_count} vehicle(s)</p>
+                                        </div>
+                                        <div>
+                                          <label className="text-xs font-medium text-gray-600">From Location</label>
+                                          <p className="text-sm text-gray-700">{selectedBooking.pickup_location}</p>
+                                        </div>
+                                        <div>
+                                          <label className="text-xs font-medium text-gray-600">To Location</label>
+                                          <p className="text-sm text-gray-700">{selectedBooking.dropoff_location}</p>
+                                        </div>
+                                      </div>
+                                      <div className="space-y-4">
+                                        {selectedBooking.flight_number && (
+                                          <div>
+                                            <label className="text-xs font-medium text-gray-600">Flight Information</label>
+                                            <div className="space-y-1">
+                                              <p className="text-sm text-gray-700">Flight: {selectedBooking.flight_number}</p>
+                                              <p className="text-sm text-gray-700">Time: {selectedBooking.flight_time}</p>
+                                            </div>
+                                          </div>
+                                        )}
+                                        <div>
+                                          <label className="text-xs font-medium text-gray-600">Nationality</label>
+                                          <p className="text-sm text-gray-700">{selectedBooking.nationality}</p>
+                                        </div>
+                                        <div>
+                                          <label className="text-xs font-medium text-gray-600">Special Requests</label>
+                                          <p className="text-sm text-gray-700">{selectedBooking.special_requests || 'None'}</p>
+                                        </div>
+                                        <div>
+                                          <label className="text-xs font-medium text-gray-600">Notes</label>
+                                          <p className="text-sm text-gray-700">{selectedBooking.notes || 'None'}</p>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  {/* Payment Information */}
+                                  <div className="bg-green-50 p-4 rounded-lg">
+                                    <h3 className="font-semibold mb-3 flex items-center gap-2 text-green-800">
+                                      <CreditCard className="h-4 w-4" />
+                                      Payment Information
+                                    </h3>
+                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                      <div>
+                                        <label className="text-xs font-medium text-gray-600">Total Amount</label>
+                                        <p className="text-lg font-bold text-green-600">€{selectedBooking.total_price_eur}</p>
+                                      </div>
+                                      <div>
+                                        <label className="text-xs font-medium text-gray-600">Reservation Fee</label>
+                                        <p className="text-sm text-gray-700">€{selectedBooking.reservation_fee_eur}</p>
+                                      </div>
+                                      <div>
+                                        <label className="text-xs font-medium text-gray-600">Cash Amount</label>
+                                        <p className="text-sm text-gray-700">€{selectedBooking.cash_amount_eur}</p>
+                                      </div>
+                                      <div>
+                                        <label className="text-xs font-medium text-gray-600">Payment Status</label>
+                                        <Badge className={`${
+                                          selectedBooking.payment_status === 'paid' ? 'bg-green-100 text-green-700' :
+                                          selectedBooking.payment_status === 'pending' ? 'bg-orange-100 text-orange-700' :
+                                          'bg-red-100 text-red-700'
+                                        }`}>
+                                          {selectedBooking.payment_status.toUpperCase()}
+                                        </Badge>
+                                      </div>
+                                    </div>
                                     
-                                    {selectedBooking.status === 'assigned' && (
-                                      <>
-                                        <Button 
-                                          className="flex-1 bg-blue-600 hover:bg-blue-700"
-                                          onClick={async () => {
-                                            await ensureDriversLoaded();
-                                            setShowDriverAssignment(true);
-                                            setSelectedDriverId('');
-                                            setDriverSearchTerm('');
-                                          }}
-                                          disabled={actionLoading !== null}
-                                        >
-                                          {actionLoading === 'assign' ? (
-                                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                                          ) : (
-                                            <User className="h-4 w-4 mr-2" />
-                                          )}
-                                          Reassign Driver
-                                        </Button>
+                                    {/* Payment Details */}
+                                    <div className="mt-4 pt-4 border-t border-green-200">
+                                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                        <div>
+                                          <label className="text-xs font-medium text-gray-600">Payment Method</label>
+                                          <p className="text-sm text-gray-700">
+                                            {selectedBooking.payment_status === 'paid' ? 'Online Payment' : 'Pending Payment'}
+                                          </p>
+                                        </div>
+                                        <div>
+                                          <label className="text-xs font-medium text-gray-600">Fee Percentage</label>
+                                          <p className="text-sm text-gray-700">
+                                            {((selectedBooking.reservation_fee_eur / selectedBooking.total_price_eur) * 100).toFixed(1)}%
+                                          </p>
+                                        </div>
+                                        <div>
+                                          <label className="text-xs font-medium text-gray-600">Cash Percentage</label>
+                                          <p className="text-sm text-gray-700">
+                                            {((selectedBooking.cash_amount_eur / selectedBooking.total_price_eur) * 100).toFixed(1)}%
+                                          </p>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  {/* Ride Completion Information */}
+                                  {selectedBooking.status === 'completed' && (
+                                    <div className="bg-green-50 p-4 rounded-lg">
+                                      <h3 className="font-semibold mb-3 flex items-center gap-2 text-green-800">
+                                        <CheckCircle className="h-4 w-4" />
+                                        Ride Completion Details
+                                      </h3>
+                                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                        <div>
+                                          <label className="text-xs font-medium text-gray-600">Completion Status</label>
+                                          <Badge className="bg-green-100 text-green-700">
+                                            ✅ Completed
+                                          </Badge>
+                                        </div>
+                                        <div>
+                                          <label className="text-xs font-medium text-gray-600">Trip Date</label>
+                                          <p className="text-sm text-gray-700">{selectedBooking.trip_date}</p>
+                                        </div>
+                                        <div>
+                                          <label className="text-xs font-medium text-gray-600">Trip Time</label>
+                                          <p className="text-sm text-gray-700">{selectedBooking.trip_time}</p>
+                                        </div>
+                                        <div>
+                                          <label className="text-xs font-medium text-gray-600">Passengers</label>
+                                          <p className="text-sm text-gray-700">{selectedBooking.passenger_count} people</p>
+                                        </div>
+                                      </div>
+                                      
+                                      {/* Completion Summary */}
+                                      <div className="mt-4 pt-4 border-t border-green-200">
+                                        <div className="flex items-center justify-between">
+                                          <div className="flex items-center gap-4">
+                                            <div className="text-center">
+                                              <div className="text-lg font-bold text-green-600">€{selectedBooking.total_price_eur}</div>
+                                              <div className="text-xs text-gray-600">Total Revenue</div>
+                                            </div>
+                                            <div className="text-center">
+                                              <div className="text-lg font-bold text-blue-600">€{selectedBooking.reservation_fee_eur}</div>
+                                              <div className="text-xs text-gray-600">Platform Fee</div>
+                                            </div>
+                                            <div className="text-center">
+                                              <div className="text-lg font-bold text-purple-600">€{selectedBooking.cash_amount_eur}</div>
+                                              <div className="text-xs text-gray-600">Driver Cash</div>
+                                            </div>
+                                          </div>
+                                          <div className="text-right">
+                                            <div className="text-sm font-medium text-green-700">✅ Ride Successfully Completed</div>
+                                            <div className="text-xs text-gray-600">All payments processed</div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Assigned Driver Information */}
+                                  {selectedBooking.assigned_driver_id && (() => {
+                                    const assignedDriver = getAssignedDriver(selectedBooking);
+                                    return assignedDriver ? (
+                                      <div className="bg-purple-50 p-4 rounded-lg">
+                                        <h3 className="font-semibold mb-3 flex items-center gap-2 text-purple-800">
+                                          <User className="h-4 w-4" />
+                                          Assigned Driver
+                                        </h3>
+                                        <div className="flex items-center gap-4">
+                                          <div className="w-12 h-12 bg-purple-200 rounded-full flex items-center justify-center">
+                                            <User className="h-6 w-6 text-purple-600" />
+                                          </div>
+                                          <div className="flex-1">
+                                            <p className="font-medium text-purple-800">
+                                              {assignedDriver.full_name}
+                                            </p>
+                                            <p className="text-sm text-purple-600">
+                                              {assignedDriver.phone}
+                                            </p>
+                                            <p className="text-xs text-purple-500">
+                                              {assignedDriver.email}
+                                            </p>
+                                          </div>
+                                          <div className="text-right">
+                                            <div className="text-sm font-medium text-purple-800">
+                                              ⭐ {assignedDriver.rating?.toFixed(1) || 'N/A'}
+                                            </div>
+                                            <div className="text-xs text-purple-600">
+                                              {assignedDriver.total_rides || 0} rides
+                                            </div>
+                                          </div>
+                                        </div>
+                                        
+                                        {/* Driver Details */}
+                                        <div className="mt-4 pt-4 border-t border-purple-200">
+                                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                            <div>
+                                              <label className="text-xs font-medium text-gray-600">License Number</label>
+                                              <p className="text-sm text-gray-700">
+                                                {assignedDriver.license_number}
+                                              </p>
+                                            </div>
+                                            <div>
+                                              <label className="text-xs font-medium text-gray-600">Experience</label>
+                                              <p className="text-sm text-gray-700">
+                                                {assignedDriver.years_experience || 0} years
+                                              </p>
+                                            </div>
+                                            <div>
+                                              <label className="text-xs font-medium text-gray-600">Operation Hours</label>
+                                              <p className="text-sm text-gray-700">
+                                                {assignedDriver.operation_start_time || 'N/A'} - {assignedDriver.operation_end_time || 'N/A'}
+                                              </p>
+                                            </div>
+                                            <div>
+                                              <label className="text-xs font-medium text-gray-600">Status</label>
+                                              <Badge className={`${
+                                                assignedDriver.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                                              }`}>
+                                                {assignedDriver.is_active ? 'Active' : 'Inactive'}
+                                              </Badge>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                                        <div className="flex items-center gap-2">
+                                          <AlertCircle className="h-4 w-4 text-yellow-600" />
+                                          <p className="text-sm text-yellow-800">
+                                            Driver information not available. Driver ID: {selectedBooking.assigned_driver_id}
+                                          </p>
+                                        </div>
+                                      </div>
+                                    );
+                                  })()}
+
+                                  {/* Management Actions */}
+                                  <div className="space-y-4 pt-4 border-t">
+                                    {/* Status-based actions */}
+                                    <div className="flex gap-2">
+                                      {selectedBooking.status === 'pending' && (
+                                        <>
+                                          <Button 
+                                            className="flex-1 bg-green-600 hover:bg-green-700"
+                                            onClick={async () => {
+                                              await ensureDriversLoaded();
+                                              setShowDriverAssignment(true);
+                                              setSelectedDriverId('');
+                                              setDriverSearchTerm('');
+                                            }}
+                                            disabled={actionLoading !== null}
+                                          >
+                                            {actionLoading === 'assign' ? (
+                                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                                            ) : (
+                                              <User className="h-4 w-4 mr-2" />
+                                            )}
+                                            Assign Driver
+                                          </Button>
+                                          <Button 
+                                            variant="outline" 
+                                            className="flex-1 text-red-600 hover:text-red-700 border-red-200"
+                                            onClick={handleCancelBooking}
+                                            disabled={actionLoading !== null}
+                                          >
+                                            {actionLoading === 'cancel' ? (
+                                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-600 mr-2"></div>
+                                            ) : (
+                                              <XCircle className="h-4 w-4 mr-2" />
+                                            )}
+                                            Cancel Booking
+                                          </Button>
+                                        </>
+                                      )}
+                                      
+                                      {(selectedBooking.status === 'assigned' || selectedBooking.assigned_driver_id) && (
+                                        <>
+                                          <Button 
+                                            className="flex-1 bg-blue-600 hover:bg-blue-700"
+                                            onClick={async () => {
+                                              await ensureDriversLoaded();
+                                              setShowDriverAssignment(true);
+                                              setSelectedDriverId('');
+                                              setDriverSearchTerm('');
+                                              setFilteredAvailableDrivers(availableDrivers);
+                                            }}
+                                            disabled={actionLoading !== null}
+                                          >
+                                            {actionLoading === 'assign' ? (
+                                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                                            ) : (
+                                              <User className="h-4 w-4 mr-2" />
+                                            )}
+                                            {selectedBooking.assigned_driver_id ? 'Reassign Driver' : 'Assign Driver'}
+                                          </Button>
+                                          <Button 
+                                            className="flex-1 bg-green-600 hover:bg-green-700"
+                                            onClick={handleCompleteBooking}
+                                            disabled={actionLoading !== null}
+                                          >
+                                            {actionLoading === 'complete' ? (
+                                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                                            ) : (
+                                              <CheckCircle2 className="h-4 w-4 mr-2" />
+                                            )}
+                                            Mark Complete
+                                          </Button>
+                                        </>
+                                      )}
+                                      
+                                      {selectedBooking.status === 'in_progress' && (
                                         <Button 
                                           className="flex-1 bg-green-600 hover:bg-green-700"
                                           onClick={handleCompleteBooking}
@@ -1896,208 +2175,229 @@ import { Switch } from '@/components/ui/switch';
                                           )}
                                           Mark Complete
                                         </Button>
-                                      </>
-                                    )}
-                                    
-                                    {selectedBooking.status === 'in_progress' && (
-                                      <Button 
-                                        className="flex-1 bg-green-600 hover:bg-green-700"
-                                        onClick={handleCompleteBooking}
-                                        disabled={actionLoading !== null}
-                                      >
-                                        {actionLoading === 'complete' ? (
-                                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                                        ) : (
-                                          <CheckCircle2 className="h-4 w-4 mr-2" />
-                                        )}
-                                        Mark Complete
-                                      </Button>
-                                    )}
-                                  </div>
-                                  
-                                  {/* General actions */}
-                                  <div className="flex gap-2">
-                                    <Button 
-                                      variant="outline" 
-                                      className="flex-1"
-                                      onClick={handleContactCustomer}
-                                    >
-                                      <Phone className="h-4 w-4 mr-2" />
-                                      Contact Customer
-                                    </Button>
-                                    <Button variant="outline" className="flex-1">
-                                      <Edit className="h-4 w-4 mr-2" />
-                                      Edit Booking
-                                    </Button>
-                                  </div>
-                                </div>
-
-                                {/* Driver Assignment Modal */}
-                                {showDriverAssignment && (
-                                  <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200 max-h-[70vh] overflow-y-auto">
-                                    <div className="flex items-center justify-between mb-3">
-                                      <h4 className="font-semibold text-blue-800">Assign Driver</h4>
-                                      <div className="flex items-center gap-2">
-                                        <span className="text-sm text-gray-600">Smart Filtering</span>
-                                        <Switch
-                                          checked={showAllDrivers}
-                                          onCheckedChange={setShowAllDrivers}
-                                          className="data-[state=checked]:bg-blue-600"
-                                        />
-                                        <span className="text-sm text-gray-600">Show All Drivers</span>
-                                      </div>
+                                      )}
                                     </div>
-                                    <div className="space-y-3">
-                                      {/* Driver Search */}
-                                      <div className="relative">
-                                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                                        <Input
-                                          placeholder="Search drivers..."
-                                          value={driverSearchTerm}
-                                          className="pl-10 bg-white border-gray-300"
-                                          onChange={(e) => {
-                                            const searchTerm = e.target.value;
-                                            setDriverSearchTerm(searchTerm);
-                                            const filtered = availableDrivers.filter(driver => 
-                                              (driver.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                                               driver.phone.includes(searchTerm) ||
-                                               driver.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                                               driver.operation_start_time?.includes(searchTerm) ||
-                                               driver.operation_end_time?.includes(searchTerm))
-                                            );
-                                            setFilteredAvailableDrivers(filtered);
-                                          }}
-                                        />
-                                      </div>
-                                      
+                                    
+                                    {/* General actions */}
+                                    <div className="flex gap-2">
+                                      <Button 
+                                        variant="outline" 
+                                        className="flex-1"
+                                        onClick={handleContactCustomer}
+                                      >
+                                        <Phone className="h-4 w-4 mr-2" />
+                                        Contact Customer
+                                      </Button>
+                                      <Button variant="outline" className="flex-1">
+                                        <Edit className="h-4 w-4 mr-2" />
+                                        Edit Booking
+                                      </Button>
+                                    </div>
+                                  </div>
 
-                                      
-                                      {/* Selected Driver Preview */}
-                                      {selectedDriverId && (
-                                        <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-                                          <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-3">
-                                              <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                                                <User className="h-5 w-5 text-green-600" />
+                                  {/* Driver Assignment Modal */}
+                                  {showDriverAssignment && (
+                                    <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200 max-h-[70vh] overflow-y-auto">
+                                      <div className="flex items-center justify-between mb-3">
+                                        <h4 className="font-semibold text-blue-800">
+                                          {selectedBooking.assigned_driver_id ? 'Reassign Driver' : 'Assign Driver'}
+                                        </h4>
+                                        <div className="flex items-center gap-2">
+                                          <span className="text-sm text-gray-600">Smart Filtering</span>
+                                          <Switch
+                                            checked={showAllDrivers}
+                                            onCheckedChange={setShowAllDrivers}
+                                            className="data-[state=checked]:bg-blue-600"
+                                          />
+                                          <span className="text-sm text-gray-600">Show All Drivers</span>
+                                        </div>
+                                      </div>
+                                      <div className="space-y-3">
+                                        {/* Current Driver Info (for reassignment) */}
+                                        {selectedBooking.assigned_driver_id && (() => {
+                                          const currentDriver = getAssignedDriver(selectedBooking);
+                                          return currentDriver ? (
+                                            <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg mb-3">
+                                              <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-3">
+                                                  <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
+                                                    <User className="h-4 w-4 text-orange-600" />
+                                                  </div>
+                                                  <div>
+                                                    <p className="text-sm font-medium text-orange-800">Current Driver</p>
+                                                    <p className="text-xs text-orange-600">
+                                                      {currentDriver.full_name} • {currentDriver.phone}
+                                                    </p>
+                                                  </div>
+                                                </div>
+                                                <div className="text-xs text-orange-600">
+                                                  ⭐ {currentDriver.rating?.toFixed(1) || 'N/A'}
+                                                </div>
                                               </div>
-                                              <div>
-                                                <p className="font-semibold text-green-800">
-                                                  {availableDrivers.find(d => d.id === selectedDriverId)?.full_name}
-                                                </p>
-                                                <p className="text-sm text-green-600">
-                                                  {availableDrivers.find(d => d.id === selectedDriverId)?.phone}
+                                            </div>
+                                          ) : (
+                                            <div className="p-3 bg-red-50 border border-red-200 rounded-lg mb-3">
+                                              <div className="flex items-center gap-2">
+                                                <AlertCircle className="h-4 w-4 text-red-600" />
+                                                <p className="text-sm text-red-800">
+                                                  Current driver information not available
                                                 </p>
                                               </div>
                                             </div>
-                                            <CheckCircle2 className="h-6 w-6 text-green-600" />
-                                          </div>
+                                          );
+                                        })()}
+
+                                        {/* Driver Search */}
+                                        <div className="relative">
+                                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                                          <Input
+                                            placeholder="Search drivers..."
+                                            value={driverSearchTerm}
+                                            className="pl-10 bg-white border-gray-300"
+                                            onChange={(e) => {
+                                              const searchTerm = e.target.value;
+                                              setDriverSearchTerm(searchTerm);
+                                              const filtered = availableDrivers.filter(driver => 
+                                                (driver.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                                 driver.phone.includes(searchTerm) ||
+                                                 driver.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                                 driver.operation_start_time?.includes(searchTerm) ||
+                                                 driver.operation_end_time?.includes(searchTerm))
+                                              );
+                                              setFilteredAvailableDrivers(filtered);
+                                            }}
+                                          />
                                         </div>
-                                      )}
-                                      
-                                      {/* Driver List */}
-                                      <div className="max-h-48 overflow-y-auto border border-gray-200 rounded-lg bg-white">
-                                        {loadingDrivers ? (
-                                          <div className="p-4 text-center text-gray-500">
-                                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-                                            <p>Loading drivers...</p>
-                                          </div>
-                                        ) : filteredAvailableDrivers.length === 0 ? (
-                                          <div className="p-4 text-center text-gray-500">
-                                            <User className="h-8 w-8 mx-auto mb-2 text-gray-300" />
-                                            <p>{driverSearchTerm ? 'No drivers match your search' : 'No available drivers found for this booking time'}</p>
-                                          </div>
-                                        ) : (
-                                          <div className="divide-y divide-gray-100">
-                                            {filteredAvailableDrivers.map((driver) => (
-                                              <div
-                                                key={driver.id}
-                                                className={`p-3 cursor-pointer hover:bg-gray-50 transition-colors ${
-                                                  selectedDriverId === driver.id ? 'bg-blue-50 border-l-4 border-blue-500' : ''
-                                                }`}
-                                                onClick={() => setSelectedDriverId(driver.id)}
-                                              >
-                                                <div className="flex items-center justify-between">
-                                                  <div className="flex items-center gap-3">
-                                                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                                                      <User className="h-4 w-4 text-blue-600" />
-                                                    </div>
-                                                    <div>
-                                                      <p className="font-medium text-gray-900">{driver.full_name}</p>
-                                                      <p className="text-sm text-gray-500">{driver.phone}</p>
-                                                      {driver.email && (
-                                                        <p className="text-xs text-gray-400">{driver.email}</p>
-                                                      )}
-                                                      {driver.operation_start_time && driver.operation_end_time && (
-                                                        <p className="text-xs text-blue-600">
-                                                          🕐 {driver.operation_start_time} - {driver.operation_end_time}
-                                                        </p>
-                                                      )}
-                                                      {driver.available_days && driver.available_days.length > 0 && (
-                                                        <p className="text-xs text-green-600">
-                                                          📅 {driver.available_days.slice(0, 3).join(', ')}
-                                                          {driver.available_days.length > 3 && '...'}
-                                                        </p>
-                                                      )}
-                                                    </div>
-                                                  </div>
-                                                  <div className="flex items-center gap-2">
-                                                    {driver.rating && (
-                                                      <div className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
-                                                        ⭐ {driver.rating}
-                                                      </div>
-                                                    )}
-                                                    {selectedDriverId === driver.id && (
-                                                      <CheckCircle2 className="h-5 w-5 text-blue-600" />
-                                                    )}
-                                                  </div>
+                                        
+
+                                        
+                                        {/* Selected Driver Preview */}
+                                        {selectedDriverId && (
+                                          <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+                                            <div className="flex items-center justify-between">
+                                              <div className="flex items-center gap-3">
+                                                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                                  <User className="h-5 w-5 text-green-600" />
+                                                </div>
+                                                <div>
+                                                  <p className="font-semibold text-green-800">
+                                                    {availableDrivers.find(d => d.id === selectedDriverId)?.full_name}
+                                                  </p>
+                                                  <p className="text-sm text-green-600">
+                                                    {availableDrivers.find(d => d.id === selectedDriverId)?.phone}
+                                                  </p>
                                                 </div>
                                               </div>
-                                            ))}
+                                              <CheckCircle2 className="h-6 w-6 text-green-600" />
+                                            </div>
                                           </div>
                                         )}
-                                      </div>
-                                      
-                                      {/* Action Buttons */}
-                                      <div className="flex gap-2 pt-3 border-t border-blue-200">
-                                        <Button 
-                                          className="flex-1 bg-green-600 hover:bg-green-700"
-                                          onClick={handleAssignDriver}
-                                          disabled={!selectedDriverId || actionLoading !== null}
-                                        >
-                                          {actionLoading === 'assign' ? (
-                                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                                        
+                                        {/* Driver List */}
+                                        <div className="max-h-48 overflow-y-auto border border-gray-200 rounded-lg bg-white">
+                                          {loadingDrivers ? (
+                                            <div className="p-4 text-center text-gray-500">
+                                              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+                                              <p>Loading drivers...</p>
+                                            </div>
+                                          ) : filteredAvailableDrivers.length === 0 ? (
+                                            <div className="p-4 text-center text-gray-500">
+                                              <User className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+                                              <p>{driverSearchTerm ? 'No drivers match your search' : 'No available drivers found for this booking time'}</p>
+                                            </div>
                                           ) : (
-                                            <CheckCircle2 className="h-4 w-4 mr-2" />
+                                            <div className="divide-y divide-gray-100">
+                                              {filteredAvailableDrivers.map((driver) => (
+                                                <div
+                                                  key={driver.id}
+                                                  className={`p-3 cursor-pointer hover:bg-gray-50 transition-colors ${
+                                                    selectedDriverId === driver.id ? 'bg-blue-50 border-l-4 border-blue-500' : ''
+                                                  }`}
+                                                  onClick={() => setSelectedDriverId(driver.id)}
+                                                >
+                                                  <div className="flex items-center justify-between">
+                                                    <div className="flex items-center gap-3">
+                                                      <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                                        <User className="h-4 w-4 text-blue-600" />
+                                                      </div>
+                                                      <div>
+                                                        <p className="font-medium text-gray-900">{driver.full_name}</p>
+                                                        <p className="text-sm text-gray-500">{driver.phone}</p>
+                                                        {driver.email && (
+                                                          <p className="text-xs text-gray-400">{driver.email}</p>
+                                                        )}
+                                                        {driver.operation_start_time && driver.operation_end_time && (
+                                                          <p className="text-xs text-blue-600">
+                                                            🕐 {driver.operation_start_time} - {driver.operation_end_time}
+                                                          </p>
+                                                        )}
+                                                        {driver.available_days && driver.available_days.length > 0 && (
+                                                          <p className="text-xs text-green-600">
+                                                            📅 {driver.available_days.slice(0, 3).join(', ')}
+                                                            {driver.available_days.length > 3 && '...'}
+                                                          </p>
+                                                        )}
+                                                      </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                      {driver.rating && (
+                                                        <div className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
+                                                          ⭐ {driver.rating}
+                                                        </div>
+                                                      )}
+                                                      {selectedDriverId === driver.id && (
+                                                        <CheckCircle2 className="h-5 w-5 text-blue-600" />
+                                                      )}
+                                                    </div>
+                                                  </div>
+                                                </div>
+                                              ))}
+                                            </div>
                                           )}
-                                          {selectedDriverId ? 'Confirm Assignment' : 'Select a Driver First'}
-                                        </Button>
-                                        <Button 
-                                          variant="outline" 
-                                          className="flex-1"
-                                          onClick={() => {
-                                            setShowDriverAssignment(false);
-                                            setSelectedDriverId('');
-                                            setDriverSearchTerm('');
-                                          }}
-                                        >
-                                          Cancel Assignment
-                                        </Button>
+                                        </div>
+                                        
+                                        {/* Action Buttons */}
+                                        <div className="flex gap-2 pt-3 border-t border-blue-200">
+                                          <Button 
+                                            className="flex-1 bg-green-600 hover:bg-green-700"
+                                            onClick={handleAssignDriver}
+                                            disabled={!selectedDriverId || actionLoading !== null}
+                                          >
+                                            {actionLoading === 'assign' ? (
+                                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                                            ) : (
+                                              <CheckCircle2 className="h-4 w-4 mr-2" />
+                                            )}
+                                            {selectedDriverId ? (selectedBooking.assigned_driver_id ? 'Confirm Reassignment' : 'Confirm Assignment') : 'Select a Driver First'}
+                                          </Button>
+                                          <Button 
+                                            variant="outline" 
+                                            className="flex-1"
+                                            onClick={() => {
+                                              setShowDriverAssignment(false);
+                                              setSelectedDriverId('');
+                                              setDriverSearchTerm('');
+                                            }}
+                                          >
+                                            Cancel Assignment
+                                          </Button>
+                                        </div>
                                       </div>
                                     </div>
-                                  </div>
-                                )}
-                              </div>
-                            )}
-                          </DialogContent>
-                        </Dialog>
-                        
-                        <Button variant="outline" size="sm" className="bg-white hover:bg-gray-50">
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        
-                        <Button variant="outline" size="sm" className="bg-white hover:bg-gray-50">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
+                                  )}
+                                </div>
+                              )}
+                            </DialogContent>
+                          </Dialog>
+                          
+                          <Button variant="outline" size="sm" className="h-8 w-8 p-0 bg-white hover:bg-green-50 border-green-200 text-green-700">
+                            <Edit className="h-3.5 w-3.5" />
+                          </Button>
+                          
+                          <Button variant="outline" size="sm" className="h-8 w-8 p-0 bg-white hover:bg-gray-50 border-gray-200 text-gray-700">
+                            <MoreHorizontal className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </div>
