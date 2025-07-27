@@ -36,14 +36,18 @@ CREATE INDEX IF NOT EXISTS idx_driver_documents_verified ON driver_documents(is_
 ALTER TABLE driver_documents ENABLE ROW LEVEL SECURITY;
 
 -- 5. Create policies for driver_documents
-CREATE POLICY IF NOT EXISTS "Users can view documents" ON driver_documents FOR SELECT USING (true);
-CREATE POLICY IF NOT EXISTS "Service role can manage documents" ON driver_documents FOR ALL USING (auth.role() = 'service_role');
+DROP POLICY IF EXISTS "Users can view documents" ON driver_documents;
+CREATE POLICY "Users can view documents" ON driver_documents FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Service role can manage documents" ON driver_documents;
+CREATE POLICY "Service role can manage documents" ON driver_documents FOR ALL USING (auth.role() = 'service_role');
 
 -- 6. Enable RLS for storage objects
 ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 
 -- 7. Create RLS policy for storage
-CREATE POLICY IF NOT EXISTS "Driver documents are private" ON storage.objects
+DROP POLICY IF EXISTS "Driver documents are private" ON storage.objects;
+CREATE POLICY "Driver documents are private" ON storage.objects
   FOR ALL USING (bucket_id = 'driver-documents');
 
 -- 8. Grant necessary permissions

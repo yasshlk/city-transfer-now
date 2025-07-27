@@ -15,7 +15,8 @@ VALUES (
 ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 
 -- 3. Create RLS policy for driver documents bucket
-CREATE POLICY IF NOT EXISTS "Driver documents are private" ON storage.objects
+DROP POLICY IF EXISTS "Driver documents are private" ON storage.objects;
+CREATE POLICY "Driver documents are private" ON storage.objects
   FOR ALL USING (bucket_id = 'driver-documents');
 
 -- 4. Grant necessary permissions
