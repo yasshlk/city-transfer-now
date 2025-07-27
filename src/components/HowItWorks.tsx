@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CreditCard, Car, Phone } from 'lucide-react';
+import { CreditCard, Car, CheckCircle } from 'lucide-react';
 
 export default function HowItWorks() {
   const { t } = useLanguage();
@@ -22,7 +22,7 @@ export default function HowItWorks() {
       step: "2"
     },
     {
-      icon: <Phone className="h-8 w-8 text-orange-600" />,
+      icon: <CheckCircle className="h-8 w-8 text-orange-600" />,
       title: t('howItWorksStep3'),
       description: "Get confirmation and pickup details",
       step: "3"

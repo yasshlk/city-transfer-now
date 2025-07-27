@@ -9,7 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format } from 'date-fns';
-import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, Phone, User } from 'lucide-react';
+import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BookingFormData } from '@/types/booking';
 import { getPrice, cities } from '@/data/pricing';
@@ -71,7 +71,7 @@ export default function BookingForm() {
       const whatsappMessage = formatWhatsAppMessage(formData, currentPrice || 0);
       
       // Create WhatsApp Web link
-      const phoneNumber = '+357991234567'; // Replace with actual business number
+      const phoneNumber = ''; // Will be set when contact information is available
       const encodedMessage = encodeURIComponent(whatsappMessage);
       const whatsappUrl = `https://wa.me/${phoneNumber.replace('+', '')}?text=${encodedMessage}`;
       
@@ -363,12 +363,12 @@ export default function BookingForm() {
 
             <div className="space-y-2">
               <Label htmlFor="whatsapp" className="flex items-center gap-2">
-                <Phone className="h-4 w-4" />
+                <User className="h-4 w-4" />
                 WhatsApp Number
               </Label>
               <Input
                 id="whatsapp"
-                placeholder="+357 99 123456"
+                placeholder="Enter your WhatsApp number"
                 value={formData.whatsappNumber}
                 onChange={(e) => setFormData(prev => ({ ...prev, whatsappNumber: e.target.value }))}
                 required

@@ -1,4 +1,4 @@
-import { Car, Phone, Mail, MapPin } from 'lucide-react';
+import { Car, MapPin } from 'lucide-react';
 
 export default function Footer() {
   return (
@@ -19,18 +19,10 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* Contact Info */}
+          {/* Location Info */}
           <div>
-            <h3 className="font-semibold mb-4">Contact Information</h3>
+            <h3 className="font-semibold mb-4">Service Area</h3>
             <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <Phone className="h-4 w-4" />
-                <span>+357 99 123456</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <Mail className="h-4 w-4" />
-                <span>info@cyprustransfer.com</span>
-              </div>
               <div className="flex items-center gap-3">
                 <MapPin className="h-4 w-4" />
                 <span>Serving all Cyprus</span>

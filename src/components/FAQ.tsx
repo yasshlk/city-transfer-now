@@ -3,7 +3,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 const faqs = [
   {
     question: "Can I cancel a ride?",
-    answer: "Yes, you can cancel your booking by contacting us via WhatsApp. We recommend canceling at least 2 hours before your scheduled pickup time."
+    answer: "Yes, you can cancel your booking through our booking system. We recommend canceling at least 2 hours before your scheduled pickup time."
   },
   {
     question: "Are prices fixed?",

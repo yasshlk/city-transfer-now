@@ -1,4 +1,4 @@
-import { Car, Phone, MapPin, UserCheck, Shield } from 'lucide-react';
+import { Car, MapPin, UserCheck, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import LanguageSelector from '@/components/LanguageSelector';
@@ -23,10 +23,6 @@ export default function Header() {
           
           <div className="flex flex-col xs:flex-row gap-2 sm:gap-3 items-start xs:items-center sm:items-center">
             <div className="flex flex-col xs:flex-row gap-1 xs:gap-2 sm:gap-3 text-xs sm:text-sm">
-              <div className="flex items-center gap-1 sm:gap-2 whitespace-nowrap">
-                <Phone className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />
-                <span>+357 99 123456</span>
-              </div>
               <div className="flex items-center gap-1 sm:gap-2 whitespace-nowrap">
                 <MapPin className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />
                 <span>All Cyprus</span>

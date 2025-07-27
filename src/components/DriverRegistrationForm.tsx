@@ -335,7 +335,7 @@ const DriverRegistrationForm = () => {
                   type="tel"
                   value={formData.whatsapp}
                   onChange={(e) => handleInputChange('whatsapp', e.target.value)}
-                  placeholder="+357 99 123456"
+                  placeholder="Enter your WhatsApp number"
                   className={errors.whatsapp ? 'border-red-500' : ''}
                 />
                 {errors.whatsapp && <p className="text-red-500 text-sm">{errors.whatsapp}</p>}

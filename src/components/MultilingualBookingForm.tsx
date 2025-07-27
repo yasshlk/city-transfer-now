@@ -9,7 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format } from 'date-fns';
-import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, Phone, User, Flag, Eye, Loader2, Mail } from 'lucide-react';
+import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, User, Flag, Eye, Loader2, Mail } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BookingFormData } from '@/types/booking';
 import { getAvailableLocations, getPrice } from '@/services/pricingService';
@@ -624,12 +624,12 @@ export default function MultilingualBookingForm() {
           <div className="grid grid-cols-1 gap-4">
             <div className="space-y-2">
               <Label htmlFor="whatsapp" className="flex items-center gap-2">
-                <Phone className="h-4 w-4" />
+                <User className="h-4 w-4" />
                 {t('whatsapp_number')}
               </Label>
               <Input
                 id="whatsapp"
-                placeholder="+357 99 123456"
+                placeholder="Enter your WhatsApp number"
                 value={formData.whatsappNumber}
                 onChange={(e) => setFormData(prev => ({ ...prev, whatsappNumber: e.target.value }))}
                 required
