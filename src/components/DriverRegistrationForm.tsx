@@ -335,7 +335,7 @@ const DriverRegistrationForm = () => {
                   type="tel"
                   value={formData.whatsapp}
                   onChange={(e) => handleInputChange('whatsapp', e.target.value)}
-                  placeholder="Enter your WhatsApp number"
+                  placeholder={t('whatsapp_placeholder')}
                   className={errors.whatsapp ? 'border-red-500' : ''}
                 />
                 {errors.whatsapp && <p className="text-red-500 text-sm">{errors.whatsapp}</p>}
@@ -459,7 +459,7 @@ const DriverRegistrationForm = () => {
                   max="8"
                   value={formData.seats}
                   onChange={(e) => handleInputChange('seats', e.target.value)}
-                  placeholder="4"
+                  placeholder={t('seats_placeholder')}
                   className={errors.seats ? 'border-red-500' : ''}
                 />
                 {errors.seats && <p className="text-red-500 text-sm">{errors.seats}</p>}

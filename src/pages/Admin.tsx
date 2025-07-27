@@ -1476,7 +1476,7 @@ import { useAuth } from '@/contexts/AuthContext';
                   onChange={(e) => setRejectionReason(e.target.value)}
                   className="w-full p-3 border border-gray-300 rounded-lg resize-none"
                   rows={4}
-                  placeholder="Enter the reason for rejection..."
+                  placeholder={t('enter_rejection_reason')}
                 />
               </div>
               <div className="flex gap-2">
@@ -1647,7 +1647,7 @@ import { useAuth } from '@/contexts/AuthContext';
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
-                placeholder="Search bookings..."
+                placeholder={t('search_bookings')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10 bg-white border-gray-300"
@@ -2294,7 +2294,7 @@ import { useAuth } from '@/contexts/AuthContext';
                                         <div className="relative">
                                           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                                           <Input
-                                            placeholder="Search drivers..."
+                                            placeholder={t('search_drivers')}
                                             value={driverSearchTerm}
                                             className="pl-10 bg-white border-gray-300"
                                             onChange={(e) => {

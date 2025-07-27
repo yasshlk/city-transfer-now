@@ -598,7 +598,7 @@ export default function MultilingualBookingForm() {
               </Label>
               <Input
                 id="name"
-                placeholder="John Doe"
+                placeholder={t('full_name_placeholder')}
                 value={formData.clientName}
                 onChange={(e) => setFormData(prev => ({ ...prev, clientName: e.target.value }))}
                 required

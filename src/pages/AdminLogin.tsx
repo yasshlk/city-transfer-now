@@ -63,7 +63,7 @@ export default function AdminLogin() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter username"
+                placeholder={t('enter_username')}
                 className="h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                 required
                 disabled={isLoading}
@@ -80,7 +80,7 @@ export default function AdminLogin() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
+                  placeholder={t('enter_password')}
                   className="h-11 pr-10 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                   required
                   disabled={isLoading}
