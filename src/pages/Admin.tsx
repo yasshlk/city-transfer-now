@@ -54,12 +54,15 @@ import {
   Download,
   ExternalLink,
   Upload,
-  Database
+  Database,
+  TestTube
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { adminService, Driver, Booking, DashboardStats, DriverDocument, DriverBooking, DriverVehicle } from '@/services/adminService';
+import { getFileUrlWithFallback } from '@/services/driverService';
 import FileUploadTest from '@/components/FileUploadTest';
 import StorageDiagnostic from '@/components/StorageDiagnostic';
+import DocumentUrlTest from '@/components/DocumentUrlTest';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/contexts/AuthContext';
@@ -113,6 +116,7 @@ import { useAuth } from '@/contexts/AuthContext';
   const [loadingRides, setLoadingRides] = useState(false);
   const [showFileUploadTest, setShowFileUploadTest] = useState(false);
   const [showStorageDiagnostic, setShowStorageDiagnostic] = useState(false);
+  const [showDocumentUrlTest, setShowDocumentUrlTest] = useState(false);
 
 
 
@@ -1365,7 +1369,18 @@ import { useAuth } from '@/contexts/AuthContext';
                               <Button
                                 variant="outline"
                                 size="sm"
-                                onClick={() => window.open(doc.file_url, '_blank')}
+                                onClick={async () => {
+                                  const url = await getFileUrlWithFallback(doc.file_url);
+                                  if (url) {
+                                    window.open(url, '_blank');
+                                  } else {
+                                    toast({
+                                      title: "Error",
+                                      description: "Could not generate file URL",
+                                      variant: "destructive",
+                                    });
+                                  }
+                                }}
                               >
                                 <ExternalLink className="h-4 w-4" />
                               </Button>
@@ -2546,6 +2561,14 @@ import { useAuth } from '@/contexts/AuthContext';
               <Upload className="h-4 w-4 mr-2" />
               Test File Upload
             </Button>
+            <Button 
+              variant="outline" 
+              className="w-full" 
+              onClick={() => setShowDocumentUrlTest(!showDocumentUrlTest)}
+            >
+              <TestTube className="h-4 w-4 mr-2" />
+              Test Document URLs
+            </Button>
             <Button variant="outline" className="w-full" onClick={() => {
               logout();
               window.location.href = '/';
@@ -2589,6 +2612,21 @@ import { useAuth } from '@/contexts/AuthContext';
                                 </Button>
                               </div>
                               <FileUploadTest />
+                            </div>
+                          ) : showDocumentUrlTest ? (
+                            <div className="space-y-6">
+                              <div className="flex items-center justify-between">
+                                <h2 className="text-2xl font-bold">Document URL Test</h2>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm" 
+                                  onClick={() => setShowDocumentUrlTest(false)}
+                                >
+                                  <X className="h-4 w-4 mr-2" />
+                                  Close Test
+                                </Button>
+                              </div>
+                              <DocumentUrlTest />
                             </div>
                           ) : (
                             renderContent()

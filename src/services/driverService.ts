@@ -171,17 +171,11 @@ const uploadFile = async (file: File, folder: string): Promise<string | null> =>
       return null;
     }
     
-    logger.info('File uploaded successfully, getting public URL');
+    logger.info('File uploaded successfully, returning file path');
     
-    // Get public URL
-    const { data: urlData } = supabase.storage
-      .from('driver-documents')
-      .getPublicUrl(filePath);
-    
-    const publicUrl = urlData?.publicUrl || null;
-    logger.info('Public URL generated:', publicUrl ? 'Success' : 'Failed');
-    
-    return publicUrl;
+    // For private buckets, we store the file path and generate URLs on-demand
+    // This is more secure and flexible than storing public URLs
+    return filePath;
   } catch (error) {
     logger.error('File upload error:', error);
     logger.error('Upload exception details:', {
@@ -189,6 +183,56 @@ const uploadFile = async (file: File, folder: string): Promise<string | null> =>
       message: error instanceof Error ? error.message : 'Unknown error',
       stack: error instanceof Error ? error.stack : undefined
     });
+    return null;
+  }
+};
+
+// Generate URL for accessing a file from private bucket
+export const getFileUrl = async (filePath: string): Promise<string | null> => {
+  try {
+    if (!supabase) {
+      logger.error('Supabase client not initialized');
+      return null;
+    }
+
+    // For private buckets, we need to generate a signed URL
+    const { data, error } = await supabase.storage
+      .from('driver-documents')
+      .createSignedUrl(filePath, 3600); // 1 hour expiry
+    
+    if (error) {
+      logger.error('Failed to generate signed URL:', error);
+      return null;
+    }
+    
+    return data.signedUrl;
+  } catch (error) {
+    logger.error('Error generating file URL:', error);
+    return null;
+  }
+};
+
+// Get file URL with fallback to public URL if signed URL fails
+export const getFileUrlWithFallback = async (filePath: string): Promise<string | null> => {
+  try {
+    // Try signed URL first (for private bucket)
+    const signedUrl = await getFileUrl(filePath);
+    if (signedUrl) {
+      return signedUrl;
+    }
+    
+    // Fallback to public URL (in case bucket is public)
+    if (!supabase) {
+      return null;
+    }
+    
+    const { data } = supabase.storage
+      .from('driver-documents')
+      .getPublicUrl(filePath);
+    
+    return data.publicUrl;
+  } catch (error) {
+    logger.error('Error getting file URL with fallback:', error);
     return null;
   }
 };
