@@ -647,7 +647,7 @@ const DriverRegistrationForm = () => {
   };
 
   return (
-    <div className="py-4 sm:py-8 px-1 sm:px-4 relative">
+    <div className="py-4 sm:py-8 px-0 sm:px-4 relative">
       {/* Progress Loading Overlay - Mobile Optimized */}
       {isSubmitting && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -676,8 +676,8 @@ const DriverRegistrationForm = () => {
         </div>
       )}
       
-      <div className="container mx-auto max-w-full sm:max-w-4xl">
-        <div className="text-center mb-6 sm:mb-8">
+      <div className="w-full sm:container sm:mx-auto sm:max-w-4xl">
+        <div className="text-center mb-6 sm:mb-8 px-2 sm:px-0">
           <h2 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">
             Complete Your Application
           </h2>
@@ -686,7 +686,7 @@ const DriverRegistrationForm = () => {
           </p>
         </div>
         {isSuccess ? (
-          <Card className="shadow-2xl border-0 bg-white/95 backdrop-blur-sm">
+          <Card className="shadow-2xl border-0 bg-white/95 backdrop-blur-sm mx-2 sm:mx-0">
             <CardHeader className="text-center p-4 sm:p-6">
               <div className="flex justify-center mb-3 sm:mb-4">
                 <div className="bg-green-100 p-3 sm:p-4 rounded-full">
@@ -750,8 +750,8 @@ const DriverRegistrationForm = () => {
             </CardContent>
           </Card>
         ) : (
-          <Card className="shadow-2xl border-0 bg-white/95 backdrop-blur-sm">
-            <CardHeader className="text-center p-3 sm:p-6">
+          <Card className="shadow-2xl border-0 bg-white/95 backdrop-blur-sm mx-2 sm:mx-0">
+            <CardHeader className="text-center p-2 sm:p-6">
               <div className="flex justify-center mb-3 sm:mb-4">
                 <div className="bg-primary/10 p-2 sm:p-3 rounded-full">
                   <Car className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
@@ -787,7 +787,7 @@ const DriverRegistrationForm = () => {
               </div>
             </CardHeader>
             
-            <CardContent className="p-3 sm:p-6">
+            <CardContent className="p-2 sm:p-6">
               <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
                 {renderStep()}
 

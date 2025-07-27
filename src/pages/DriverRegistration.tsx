@@ -8,8 +8,8 @@ const DriverRegistration = () => {
       <Header />
       
       {/* Registration Form Section - Mobile Optimized */}
-      <section className="py-8 sm:py-16 px-1 sm:px-4">
-        <div className="container mx-auto">
+      <section className="py-8 sm:py-16 px-0 sm:px-4">
+        <div className="w-full sm:container sm:mx-auto">
           <DriverRegistrationForm />
         </div>
       </section>
