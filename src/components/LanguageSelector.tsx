@@ -21,20 +21,26 @@ export default function LanguageSelector() {
   const { language, setLanguage, currency, setCurrency, t } = useLanguage();
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-1 sm:gap-4">
       {/* Language Selector */}
-      <div className="flex items-center gap-2">
-        <Globe className="h-4 w-4 text-muted-foreground" />
+      <div className="flex items-center gap-1 sm:gap-2">
+        <Globe className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
         <Select value={language} onValueChange={setLanguage}>
-          <SelectTrigger className="w-[140px] bg-background border-input text-foreground">
+          <SelectTrigger className="w-[60px] sm:w-[140px] h-6 sm:h-9 bg-background border-input text-foreground text-xs sm:text-sm">
             <SelectValue>
-              {languages.find(l => l.code === language)?.flag} {languages.find(l => l.code === language)?.name}
+              <span className="hidden sm:inline">
+                {languages.find(l => l.code === language)?.flag} {languages.find(l => l.code === language)?.name}
+              </span>
+              <span className="sm:hidden">
+                {languages.find(l => l.code === language)?.flag}
+              </span>
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {languages.map((lang) => (
               <SelectItem key={lang.code} value={lang.code}>
-                {lang.flag} {lang.name}
+                <span className="hidden sm:inline">{lang.flag} {lang.name}</span>
+                <span className="sm:hidden">{lang.flag}</span>
               </SelectItem>
             ))}
           </SelectContent>
@@ -42,18 +48,24 @@ export default function LanguageSelector() {
       </div>
 
       {/* Currency Selector */}
-      <div className="flex items-center gap-2">
-        <DollarSign className="h-4 w-4 text-muted-foreground" />
+      <div className="flex items-center gap-1 sm:gap-2">
+        <DollarSign className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
         <Select value={currency} onValueChange={setCurrency}>
-          <SelectTrigger className="w-[120px] bg-background border-input text-foreground">
+          <SelectTrigger className="w-[50px] sm:w-[120px] h-6 sm:h-9 bg-background border-input text-foreground text-xs sm:text-sm">
             <SelectValue>
-              {currencies.find(c => c.code === currency)?.symbol} {currency}
+              <span className="hidden sm:inline">
+                {currencies.find(c => c.code === currency)?.symbol} {currency}
+              </span>
+              <span className="sm:hidden">
+                {currencies.find(c => c.code === currency)?.symbol}
+              </span>
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {currencies.map((curr) => (
               <SelectItem key={curr.code} value={curr.code}>
-                {curr.symbol} {curr.code}
+                <span className="hidden sm:inline">{curr.symbol} {curr.code}</span>
+                <span className="sm:hidden">{curr.symbol}</span>
               </SelectItem>
             ))}
           </SelectContent>
