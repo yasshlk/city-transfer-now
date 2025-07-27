@@ -159,7 +159,7 @@ const uploadFile = async (file: File, folder: string): Promise<string | null> =>
     logger.info('Uploading file to path:', filePath);
     
     const { data, error } = await supabase.storage
-      .from('driver-documents')
+      .from('driver-files')
       .upload(filePath, file);
     
     if (error) {
@@ -175,7 +175,7 @@ const uploadFile = async (file: File, folder: string): Promise<string | null> =>
     
     // Get public URL
     const { data: urlData } = supabase.storage
-      .from('driver-documents')
+      .from('driver-files')
       .getPublicUrl(filePath);
     
     const publicUrl = urlData?.publicUrl || null;
@@ -595,7 +595,7 @@ export const testStorageAccess = async (): Promise<{
     
     // Try to list files in the bucket to test access
     const { data: files, error } = await supabase.storage
-      .from('driver-documents')
+      .from('driver-files')
       .list('', { limit: 1 });
     
     if (error) {
