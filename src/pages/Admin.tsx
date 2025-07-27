@@ -52,10 +52,12 @@ import {
   Star,
   FileText as FileTextIcon,
   Download,
-  ExternalLink
+  ExternalLink,
+  Upload
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { adminService, Driver, Booking, DashboardStats, DriverDocument, DriverBooking, DriverVehicle } from '@/services/adminService';
+import FileUploadTest from '@/components/FileUploadTest';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/contexts/AuthContext';
@@ -107,6 +109,7 @@ import { useAuth } from '@/contexts/AuthContext';
   const [showRidesModal, setShowRidesModal] = useState(false);
   const [allDriverRides, setAllDriverRides] = useState<DriverBooking[]>([]);
   const [loadingRides, setLoadingRides] = useState(false);
+  const [showFileUploadTest, setShowFileUploadTest] = useState(false);
 
 
 
@@ -2523,7 +2526,15 @@ import { useAuth } from '@/contexts/AuthContext';
           </nav>
 
           {/* Footer */}
-          <div className="p-4 border-t">
+          <div className="p-4 border-t space-y-2">
+            <Button 
+              variant="outline" 
+              className="w-full" 
+              onClick={() => setShowFileUploadTest(!showFileUploadTest)}
+            >
+              <Upload className="h-4 w-4 mr-2" />
+              Test File Upload
+            </Button>
             <Button variant="outline" className="w-full" onClick={() => {
               logout();
               window.location.href = '/';
@@ -2538,7 +2549,24 @@ import { useAuth } from '@/contexts/AuthContext';
                             {/* Main Content */}
                       <div className="lg:ml-64 min-h-screen">
                         <div className="p-6">
-                          {renderContent()}
+                          {showFileUploadTest ? (
+                            <div className="space-y-6">
+                              <div className="flex items-center justify-between">
+                                <h2 className="text-2xl font-bold">File Upload Test</h2>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm" 
+                                  onClick={() => setShowFileUploadTest(false)}
+                                >
+                                  <X className="h-4 w-4 mr-2" />
+                                  Close Test
+                                </Button>
+                              </div>
+                              <FileUploadTest />
+                            </div>
+                          ) : (
+                            renderContent()
+                          )}
                         </div>
                       </div>
 
