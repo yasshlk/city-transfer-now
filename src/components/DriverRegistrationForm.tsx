@@ -315,7 +315,7 @@ const DriverRegistrationForm = () => {
               <h3 className="text-xl font-semibold">{t('personal_info')}</h3>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="fullName">{t('full_name_required')}</Label>
                 <Input
@@ -341,7 +341,7 @@ const DriverRegistrationForm = () => {
                 {errors.whatsapp && <p className="text-red-500 text-sm">{errors.whatsapp}</p>}
               </div>
               
-              <div className="space-y-2 md:col-span-2">
+              <div className="space-y-2 sm:col-span-2">
                 <Label htmlFor="email">{t('email_optional')}</Label>
                 <Input
                   id="email"
@@ -365,7 +365,7 @@ const DriverRegistrationForm = () => {
               <h3 className="text-xl font-semibold">{t('driver_info')}</h3>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="licenseNumber">{t('license_number')}</Label>
                 <Input
@@ -395,7 +395,7 @@ const DriverRegistrationForm = () => {
                 {errors.experience && <p className="text-red-500 text-sm">{errors.experience}</p>}
               </div>
               
-              <div className="space-y-2 md:col-span-2">
+              <div className="space-y-2 sm:col-span-2">
                 <Label htmlFor="licenseUpload">{t('license_upload')}</Label>
                 <div className={`border-2 border-dashed rounded-lg p-6 text-center ${errors.licenseFile ? 'border-red-500' : 'border-muted-foreground/25'}`}>
                   <Upload className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
@@ -425,7 +425,7 @@ const DriverRegistrationForm = () => {
               <h3 className="text-xl font-semibold">{t('vehicle_info')}</h3>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="vehicleBrand">{t('vehicle_brand')}</Label>
                 <Input
@@ -487,7 +487,7 @@ const DriverRegistrationForm = () => {
                 <h3 className="text-xl font-semibold">{t('languages_spoken')}</h3>
               </div>
               
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {[
                   { key: 'en', label: 'English' },
                   { key: 'tr', label: 'Turkish' },
@@ -647,15 +647,15 @@ const DriverRegistrationForm = () => {
   };
 
   return (
-    <div className="py-8 px-4 relative">
-      {/* Progress Loading Overlay */}
+    <div className="py-4 sm:py-8 px-4 relative">
+      {/* Progress Loading Overlay - Mobile Optimized */}
       {isSubmitting && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center">
-          <div className="bg-white rounded-lg p-8 max-w-md w-full mx-4 text-center">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg p-6 sm:p-8 max-w-md w-full mx-4 text-center">
             <div className="mb-4">
-              <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
-              <h3 className="text-lg font-semibold mb-2">{t('submitting_application')}</h3>
-              <p className="text-muted-foreground mb-4">{t('please_wait')}</p>
+              <Loader2 className="h-10 w-10 sm:h-12 sm:w-12 animate-spin text-primary mx-auto mb-4" />
+              <h3 className="text-base sm:text-lg font-semibold mb-2">{t('submitting_application')}</h3>
+              <p className="text-sm sm:text-base text-muted-foreground mb-4">{t('please_wait')}</p>
             </div>
             
             {/* Progress Bar */}
@@ -666,7 +666,7 @@ const DriverRegistrationForm = () => {
               />
             </div>
             
-            <div className="text-sm text-muted-foreground">
+            <div className="text-xs sm:text-sm text-muted-foreground">
               {submissionProgress < 30 && t('validating_info')}
               {submissionProgress >= 30 && submissionProgress < 60 && t('uploading_docs')}
               {submissionProgress >= 60 && submissionProgress < 90 && t('creating_profile')}
@@ -677,48 +677,48 @@ const DriverRegistrationForm = () => {
       )}
       
       <div className="container mx-auto max-w-4xl">
-        <div className="text-center mb-8">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+        <div className="text-center mb-6 sm:mb-8">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">
             Complete Your Application
           </h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto px-2">
             Fill out the form below to join our professional driver team. We'll review your application and contact you within 24-48 hours.
           </p>
         </div>
         {isSuccess ? (
           <Card className="shadow-2xl border-0 bg-white/95 backdrop-blur-sm">
-            <CardHeader className="text-center">
-              <div className="flex justify-center mb-4">
-                <div className="bg-green-100 p-4 rounded-full">
-                  <CheckCircle className="h-12 w-12 text-green-600" />
+            <CardHeader className="text-center p-4 sm:p-6">
+              <div className="flex justify-center mb-3 sm:mb-4">
+                <div className="bg-green-100 p-3 sm:p-4 rounded-full">
+                  <CheckCircle className="h-10 w-10 sm:h-12 sm:w-12 text-green-600" />
                 </div>
               </div>
-              <CardTitle className="text-3xl font-bold text-green-600">
+              <CardTitle className="text-2xl sm:text-3xl font-bold text-green-600">
                 {t('application_submitted')}
               </CardTitle>
-              <p className="text-muted-foreground mt-2">
+              <p className="text-sm sm:text-base text-muted-foreground mt-2">
                 {t('thank_you_interest')}
               </p>
             </CardHeader>
             
-            <CardContent className="text-center space-y-6">
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-                <div className="flex items-center justify-center mb-4">
-                  <div className="bg-blue-100 p-3 rounded-full">
-                    <Clock className="h-6 w-6 text-blue-600" />
+            <CardContent className="text-center space-y-4 sm:space-y-6 p-4 sm:p-6">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 sm:p-6">
+                <div className="flex items-center justify-center mb-3 sm:mb-4">
+                  <div className="bg-blue-100 p-2 sm:p-3 rounded-full">
+                    <Clock className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600" />
                   </div>
                 </div>
-                <h3 className="text-lg font-semibold text-blue-800 mb-2">
+                <h3 className="text-base sm:text-lg font-semibold text-blue-800 mb-2">
                   {t('verification_review')}
                 </h3>
-                <p className="text-blue-700">
+                <p className="text-sm sm:text-base text-blue-700">
                   {t('review_message')}
                 </p>
               </div>
               
-              <div className="bg-gray-50 border border-gray-200 rounded-lg p-6">
-                <h4 className="font-semibold text-gray-800 mb-3">{t('what_happens_next')}</h4>
-                <ul className="text-left text-gray-600 space-y-2">
+              <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 sm:p-6">
+                <h4 className="text-base sm:text-lg font-semibold text-gray-800 mb-3">{t('what_happens_next')}</h4>
+                <ul className="text-left text-sm sm:text-base text-gray-600 space-y-2">
                   <li className="flex items-start gap-2">
                     <div className="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
                     <span>{t('review_application')}</span>
@@ -751,24 +751,24 @@ const DriverRegistrationForm = () => {
           </Card>
         ) : (
           <Card className="shadow-2xl border-0 bg-white/95 backdrop-blur-sm">
-            <CardHeader className="text-center">
-              <div className="flex justify-center mb-4">
-                <div className="bg-primary/10 p-3 rounded-full">
-                  <Car className="h-8 w-8 text-primary" />
+            <CardHeader className="text-center p-4 sm:p-6">
+              <div className="flex justify-center mb-3 sm:mb-4">
+                <div className="bg-primary/10 p-2 sm:p-3 rounded-full">
+                  <Car className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                 </div>
               </div>
-              <CardTitle className="text-3xl font-bold text-primary">
+              <CardTitle className="text-2xl sm:text-3xl font-bold text-primary">
                 {t('driver_registration')}
               </CardTitle>
-              <p className="text-muted-foreground mt-2">
+              <p className="text-sm sm:text-base text-muted-foreground mt-2">
                 {t('join_team')}
               </p>
               
-              {/* Progress Indicator */}
-              <div className="mt-6">
+              {/* Progress Indicator - Mobile Optimized */}
+              <div className="mt-4 sm:mt-6">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm text-muted-foreground">Step {currentStep} of {totalSteps}</span>
-                  <span className="text-sm font-medium">{Math.round((currentStep / totalSteps) * 100)}% Complete</span>
+                  <span className="text-xs sm:text-sm text-muted-foreground">Step {currentStep} of {totalSteps}</span>
+                  <span className="text-xs sm:text-sm font-medium">{Math.round((currentStep / totalSteps) * 100)}% Complete</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div 
@@ -777,31 +777,33 @@ const DriverRegistrationForm = () => {
                   />
                 </div>
                 <div className="flex justify-between mt-2 text-xs text-muted-foreground">
-                  <span>Personal Info</span>
-                  <span>Driver Info</span>
-                  <span>Vehicle Info</span>
-                  <span>Languages & Hours</span>
-                  <span>Documents</span>
+                  <span className="hidden sm:inline">Personal Info</span>
+                  <span className="hidden sm:inline">Driver Info</span>
+                  <span className="hidden sm:inline">Vehicle Info</span>
+                  <span className="hidden sm:inline">Languages & Hours</span>
+                  <span className="hidden sm:inline">Documents</span>
+                  <span className="sm:hidden">Step {currentStep}</span>
                 </div>
               </div>
             </CardHeader>
             
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-8">
+            <CardContent className="p-4 sm:p-6">
+              <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
                 {renderStep()}
 
-                {/* Navigation Buttons */}
-                <div className="flex justify-between pt-6 border-t border-gray-200">
+                {/* Navigation Buttons - Mobile Optimized */}
+                <div className="flex flex-col sm:flex-row justify-between gap-3 sm:gap-0 pt-6 border-t border-gray-200">
                   <Button
                     type="button"
                     variant="outline"
                     onClick={prevStep}
                     disabled={currentStep === 1}
                     size="default"
-                    className="flex items-center gap-2 min-w-[100px] h-10 px-4"
+                    className="flex items-center justify-center gap-2 min-w-[100px] h-10 px-4 order-2 sm:order-1"
                   >
                     <ArrowLeft className="h-4 w-4" />
-                    Previous
+                    <span className="hidden sm:inline">Previous</span>
+                    <span className="sm:hidden">Back</span>
                   </Button>
 
                   {currentStep < totalSteps ? (
@@ -809,9 +811,10 @@ const DriverRegistrationForm = () => {
                       type="button"
                       onClick={nextStep}
                       size="default"
-                      className="flex items-center gap-2 min-w-[100px] h-10 px-6 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
+                      className="flex items-center justify-center gap-2 min-w-[100px] h-10 px-6 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 order-1 sm:order-2"
                     >
-                      Next
+                      <span className="hidden sm:inline">Next</span>
+                      <span className="sm:hidden">Continue</span>
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   ) : (
@@ -819,16 +822,18 @@ const DriverRegistrationForm = () => {
                       type="submit" 
                       size="default"
                       disabled={!formData.acceptTerms || isSubmitting}
-                      className="flex items-center gap-2 min-w-[140px] h-10 px-6 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="flex items-center justify-center gap-2 min-w-[140px] h-10 px-6 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:opacity-50 disabled:cursor-not-allowed order-1 sm:order-2"
                     >
                       {isSubmitting ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" />
-                          Submitting...
+                          <span className="hidden sm:inline">Submitting...</span>
+                          <span className="sm:hidden">Submitting</span>
                         </>
                       ) : (
                         <>
-                          Submit Application
+                          <span className="hidden sm:inline">Submit Application</span>
+                          <span className="sm:hidden">Submit</span>
                           <CheckCircle className="h-4 w-4" />
                         </>
                       )}

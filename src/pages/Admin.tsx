@@ -683,103 +683,131 @@ import { Switch } from '@/components/ui/switch';
     });
 
     return (
-      <div className="space-y-6">
-        <div className="flex justify-between items-center">
-          <h2 className="text-2xl font-bold">Driver Management</h2>
-          <div className="flex gap-2">
-            <Button variant="outline" className="bg-white">
+      <div className="space-y-4 sm:space-y-6">
+        {/* Header - Mobile Optimized */}
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Driver Management</h2>
+            <p className="text-sm text-gray-600 mt-1">Manage driver applications and approvals</p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Button variant="outline" size="sm" className="bg-white border-gray-300">
               <Users className="h-4 w-4 mr-2" />
-              Export
+              <span className="hidden sm:inline">Export</span>
+              <span className="sm:hidden">Export</span>
             </Button>
-            <Button className="bg-green-600 hover:bg-green-700">
+            <Button size="sm" className="bg-green-600 hover:bg-green-700">
               <Users className="h-4 w-4 mr-2" />
-              Add Driver
+              <span className="hidden sm:inline">Add Driver</span>
+              <span className="sm:hidden">Add</span>
             </Button>
           </div>
         </div>
 
-        {/* Driver Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        {/* Driver Statistics - Mobile Optimized */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
-            <CardContent className="p-4">
+            <CardContent className="p-3 sm:p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-blue-700">Total Drivers</p>
-                  <p className="text-2xl font-bold text-blue-800">{drivers.length}</p>
+                  <p className="text-xs sm:text-sm font-medium text-blue-700">Total Drivers</p>
+                  <p className="text-lg sm:text-2xl font-bold text-blue-800">{drivers.length}</p>
                 </div>
-                <Users className="h-8 w-8 text-blue-600" />
+                <Users className="h-6 w-6 sm:h-8 sm:w-8 text-blue-600" />
               </div>
             </CardContent>
           </Card>
           
           <Card className="bg-gradient-to-br from-yellow-50 to-yellow-100 border-yellow-200">
-            <CardContent className="p-4">
+            <CardContent className="p-3 sm:p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-yellow-700">Pending Approval</p>
-                  <p className="text-2xl font-bold text-yellow-800">
+                  <p className="text-xs sm:text-sm font-medium text-yellow-700">Pending</p>
+                  <p className="text-lg sm:text-2xl font-bold text-yellow-800">
                     {drivers.filter(d => d.approval_status === 'pending').length}
                   </p>
                 </div>
-                <AlertCircle className="h-8 w-8 text-yellow-600" />
+                <AlertCircle className="h-6 w-6 sm:h-8 sm:w-8 text-yellow-600" />
               </div>
             </CardContent>
           </Card>
           
           <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
-            <CardContent className="p-4">
+            <CardContent className="p-3 sm:p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-green-700">Approved</p>
-                  <p className="text-2xl font-bold text-green-800">
+                  <p className="text-xs sm:text-sm font-medium text-green-700">Approved</p>
+                  <p className="text-lg sm:text-2xl font-bold text-green-800">
                     {drivers.filter(d => d.approval_status === 'approved').length}
                   </p>
                 </div>
-                <CheckCircle className="h-8 w-8 text-green-600" />
+                <CheckCircle className="h-6 w-6 sm:h-8 sm:w-8 text-green-600" />
               </div>
             </CardContent>
           </Card>
           
           <Card className="bg-gradient-to-br from-red-50 to-red-100 border-red-200">
-            <CardContent className="p-4">
+            <CardContent className="p-3 sm:p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-red-700">Rejected</p>
-                  <p className="text-2xl font-bold text-red-800">
+                  <p className="text-xs sm:text-sm font-medium text-red-700">Rejected</p>
+                  <p className="text-lg sm:text-2xl font-bold text-red-800">
                     {drivers.filter(d => d.approval_status === 'rejected').length}
                   </p>
                 </div>
-                <XCircle className="h-8 w-8 text-red-600" />
+                <XCircle className="h-6 w-6 sm:h-8 sm:w-8 text-red-600" />
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Filters */}
+        {/* Filters - Mobile Optimized */}
         <Card className="bg-gradient-to-r from-gray-50 to-gray-100 border-gray-200">
-          <CardContent className="pt-6">
-            <div className="flex gap-4">
-              <Select value={driverFilter} onValueChange={(value: 'all' | 'pending' | 'approved' | 'rejected') => setDriverFilter(value)}>
-                <SelectTrigger className="w-48 bg-white border-gray-300">
-                  <SelectValue placeholder="Filter by status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Drivers</SelectItem>
-                  <SelectItem value="pending">Pending Approval</SelectItem>
-                  <SelectItem value="approved">Approved</SelectItem>
-                  <SelectItem value="rejected">Rejected</SelectItem>
-                </SelectContent>
-              </Select>
+          <CardContent className="p-4">
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex-1">
+                <Select value={driverFilter} onValueChange={(value: 'all' | 'pending' | 'approved' | 'rejected') => setDriverFilter(value)}>
+                  <SelectTrigger className="w-full sm:w-48 bg-white border-gray-300">
+                    <SelectValue placeholder="Filter by status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Drivers</SelectItem>
+                    <SelectItem value="pending">Pending Approval</SelectItem>
+                    <SelectItem value="approved">Approved</SelectItem>
+                    <SelectItem value="rejected">Rejected</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex gap-2">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="bg-white border-gray-300"
+                  onClick={() => setDriverFilter('all')}
+                >
+                  <Filter className="h-4 w-4 mr-2" />
+                  <span className="hidden sm:inline">Clear</span>
+                  <span className="sm:hidden">Clear</span>
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Drivers List */}
+        {/* Drivers List - Mobile Optimized */}
         <Card>
-          <CardHeader>
-            <CardTitle>Drivers ({filteredDrivers.length})</CardTitle>
+          <CardHeader className="pb-3">
+            <div className="flex justify-between items-center">
+              <div>
+                <CardTitle className="text-lg sm:text-xl">Drivers ({filteredDrivers.length})</CardTitle>
+                <p className="text-sm text-gray-600 mt-1">Showing filtered results</p>
+              </div>
+              <Badge variant="secondary" className="bg-blue-100 text-blue-700">
+                {drivers.length} total
+              </Badge>
+            </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-0">
             {loading ? (
               <div className="flex items-center justify-center py-12">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -788,36 +816,38 @@ import { Switch } from '@/components/ui/switch';
               <div className="text-center py-8 text-gray-500">
                 <Users className="h-12 w-12 mx-auto mb-4 text-gray-300" />
                 <p>No drivers found</p>
+                <p className="text-sm mt-1">Try adjusting your filters</p>
               </div>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {filteredDrivers.map((driver) => (
-                  <div key={driver.id} className="group relative bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md hover:border-blue-300 transition-all duration-200">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3 flex-1">
-                        <div className="relative">
-                          <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-md">
-                            <Users className="h-6 w-6 text-white" />
+                  <div key={driver.id} className="group relative bg-white border border-gray-200 rounded-lg p-3 sm:p-4 hover:shadow-md hover:border-blue-300 transition-all duration-200">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                      {/* Driver Info Section */}
+                      <div className="flex items-start gap-3 flex-1">
+                        <div className="relative flex-shrink-0">
+                          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-md">
+                            <Users className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
                           </div>
-                          <div className={`absolute -top-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center ${
+                          <div className={`absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center ${
                             driver.approval_status === 'approved' ? 'bg-green-500' :
                             driver.approval_status === 'pending' ? 'bg-yellow-500' :
                             'bg-red-500'
                           }`}>
                             {driver.approval_status === 'approved' ? (
-                              <CheckCircle className="h-3 w-3 text-white" />
+                              <CheckCircle className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-white" />
                             ) : driver.approval_status === 'pending' ? (
-                              <AlertCircle className="h-3 w-3 text-white" />
+                              <AlertCircle className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-white" />
                             ) : (
-                              <XCircle className="h-3 w-3 text-white" />
+                              <XCircle className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-white" />
                             )}
                           </div>
                         </div>
                         
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h3 className="text-base font-semibold text-gray-900 truncate">{driver.full_name}</h3>
-                            <div className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2">
+                            <h3 className="text-sm sm:text-base font-semibold text-gray-900 truncate">{driver.full_name}</h3>
+                            <div className={`px-2 py-0.5 rounded-full text-xs font-medium self-start ${
                               driver.approval_status === 'approved' ? 'bg-green-100 text-green-700' :
                               driver.approval_status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
                               'bg-red-100 text-red-700'
@@ -828,28 +858,29 @@ import { Switch } from '@/components/ui/switch';
                             </div>
                           </div>
                           
-                          <div className="grid grid-cols-2 gap-4 text-sm">
-                            <div className="space-y-0.5">
+                          {/* Mobile: Stacked layout, Desktop: Grid layout */}
+                          <div className="space-y-1 sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0">
+                            <div className="space-y-1">
                               <div className="flex items-center gap-1.5">
                                 <Phone className="h-3 w-3 text-gray-400 flex-shrink-0" />
-                                <span className="text-gray-700 truncate">{driver.phone}</span>
+                                <span className="text-xs sm:text-sm text-gray-700 truncate">{driver.phone}</span>
                               </div>
                               {driver.email && (
                                 <div className="flex items-center gap-1.5">
                                   <Mail className="h-3 w-3 text-gray-400 flex-shrink-0" />
-                                  <span className="text-gray-600 truncate text-xs">{driver.email}</span>
+                                  <span className="text-xs text-gray-600 truncate">{driver.email}</span>
                                 </div>
                               )}
                             </div>
                             
-                            <div className="space-y-0.5">
+                            <div className="space-y-1">
                               <div className="flex items-center gap-1.5">
                                 <FileText className="h-3 w-3 text-gray-400 flex-shrink-0" />
-                                <span className="text-gray-700 truncate text-xs">{driver.license_number}</span>
+                                <span className="text-xs sm:text-sm text-gray-700 truncate">{driver.license_number}</span>
                               </div>
                               <div className="flex items-center gap-1.5">
                                 <Star className="h-3 w-3 text-yellow-500 flex-shrink-0" />
-                                <span className="text-gray-600 text-xs">
+                                <span className="text-xs text-gray-600">
                                   {driver.rating?.toFixed(1) || 'N/A'} • {driver.total_rides || 0} rides
                                 </span>
                               </div>
@@ -857,7 +888,7 @@ import { Switch } from '@/components/ui/switch';
                           </div>
                           
                           {driver.approval_status === 'rejected' && driver.rejection_reason && (
-                            <div className="mt-1.5 p-2 bg-red-50 border border-red-200 rounded text-xs">
+                            <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded text-xs">
                               <p className="text-red-700 truncate">
                                 <strong>Rejection:</strong> {driver.rejection_reason}
                               </p>
@@ -866,24 +897,25 @@ import { Switch } from '@/components/ui/switch';
                         </div>
                       </div>
                       
-                      <div className="flex items-center gap-1 ml-3">
+                      {/* Action Buttons - Mobile Optimized */}
+                      <div className="flex items-center justify-end gap-1.5 sm:ml-3">
                         <Button 
                           variant="outline" 
                           size="sm"
-                          className="h-8 w-8 p-0 bg-white hover:bg-blue-50 border-blue-200 text-blue-700"
+                          className="h-9 w-9 sm:h-8 sm:w-8 p-0 bg-white hover:bg-blue-50 border-blue-200 text-blue-700"
                           onClick={() => {
                             setSelectedDriver(driver);
                             setShowDriverModal(true);
                             loadDriverDetails(driver.id);
                           }}
                         >
-                          <Eye className="h-3.5 w-3.5" />
+                          <Eye className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                         </Button>
                         
                         <Button 
                           variant="outline" 
                           size="sm"
-                          className="h-8 w-8 p-0 bg-white hover:bg-green-50 border-green-200 text-green-700"
+                          className="h-9 w-9 sm:h-8 sm:w-8 p-0 bg-white hover:bg-green-50 border-green-200 text-green-700"
                           onClick={() => {
                             setSelectedDriver(driver);
                             setShowDriverModal(true);
@@ -891,7 +923,7 @@ import { Switch } from '@/components/ui/switch';
                             handleEditDriver(driver);
                           }}
                         >
-                          <Edit className="h-3.5 w-3.5" />
+                          <Edit className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                         </Button>
                         
                         {driver.approval_status === 'pending' && (
@@ -899,27 +931,27 @@ import { Switch } from '@/components/ui/switch';
                             <Button 
                               variant="outline" 
                               size="sm"
-                              className="h-8 w-8 p-0 bg-green-50 hover:bg-green-100 border-green-300 text-green-700"
+                              className="h-9 w-9 sm:h-8 sm:w-8 p-0 bg-green-50 hover:bg-green-100 border-green-300 text-green-700"
                               onClick={() => handleApproveDriver(driver.id)}
                               disabled={driverApprovalLoading === driver.id}
                             >
                               {driverApprovalLoading === driver.id ? (
-                                <div className="animate-spin rounded-full h-3.5 w-3.5 border-b-2 border-green-600"></div>
+                                <div className="animate-spin rounded-full h-4 w-4 sm:h-3.5 sm:w-3.5 border-b-2 border-green-600"></div>
                               ) : (
-                                <CheckCircle className="h-3.5 w-3.5" />
+                                <CheckCircle className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                               )}
                             </Button>
                             <Button 
                               variant="outline" 
                               size="sm"
-                              className="h-8 w-8 p-0 bg-red-50 hover:bg-red-100 border-red-300 text-red-700"
+                              className="h-9 w-9 sm:h-8 sm:w-8 p-0 bg-red-50 hover:bg-red-100 border-red-300 text-red-700"
                               onClick={() => {
                                 setSelectedDriver(driver);
                                 setShowRejectionModal(true);
                               }}
                               disabled={driverApprovalLoading === driver.id}
                             >
-                              <XCircle className="h-3.5 w-3.5" />
+                              <XCircle className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                             </Button>
                           </>
                         )}
@@ -932,7 +964,7 @@ import { Switch } from '@/components/ui/switch';
           </CardContent>
         </Card>
 
-        {/* Driver Details Modal */}
+        {/* Driver Details Modal - Mobile Optimized */}
         <Dialog open={showDriverModal} onOpenChange={(open) => {
           setShowDriverModal(open);
           if (!open) {
@@ -956,11 +988,14 @@ import { Switch } from '@/components/ui/switch';
             setShowRidesModal(false);
           }
         }}>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
+          <DialogContent className="max-w-4xl max-h-[95vh] sm:max-h-[90vh] overflow-y-auto p-4 sm:p-6">
+            <DialogHeader className="pb-4">
+              <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
                 <User className="h-5 w-5" />
-                Driver Profile - {selectedDriver?.full_name}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1">
+                  <span>Driver Profile</span>
+                  <span className="text-sm sm:text-base font-medium text-gray-600">- {selectedDriver?.full_name}</span>
+                </div>
               </DialogTitle>
             </DialogHeader>
             {selectedDriver && (
@@ -973,28 +1008,29 @@ import { Switch } from '@/components/ui/switch';
                   </div>
                 )}
 
-                {/* Basic Information */}
+                {/* Basic Information - Mobile Optimized */}
                 <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg flex items-center justify-between">
-                      Basic Information
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base sm:text-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <span>Basic Information</span>
                       {!isEditMode && (
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() => handleEditDriver(selectedDriver)}
-                          className="text-blue-600 hover:text-blue-700 border-blue-200"
+                          className="text-blue-600 hover:text-blue-700 border-blue-200 self-start sm:self-auto"
                         >
                           <Edit className="h-4 w-4 mr-2" />
-                          Edit
+                          <span className="hidden sm:inline">Edit</span>
+                          <span className="sm:hidden">Edit Info</span>
                         </Button>
                       )}
                     </CardTitle>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="pt-0">
                     {isEditMode ? (
                       <div className="space-y-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
                             <label className="text-sm font-medium text-gray-600">Full Name</label>
                             <Input
@@ -1029,7 +1065,7 @@ import { Switch } from '@/components/ui/switch';
                           </div>
                         </div>
                         
-                        <div className="flex gap-2 pt-4 border-t">
+                        <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t">
                           <Button 
                             className="bg-blue-600 hover:bg-blue-700"
                             onClick={handleSaveDriverChanges}
@@ -1040,13 +1076,15 @@ import { Switch } from '@/components/ui/switch';
                             ) : (
                               <CheckCircle className="h-4 w-4 mr-2" />
                             )}
-                            Save Changes
+                            <span className="hidden sm:inline">Save Changes</span>
+                            <span className="sm:hidden">Save</span>
                           </Button>
                           <Button 
                             variant="outline"
                             onClick={handleCancelEdit}
                           >
-                            Cancel
+                            <span className="hidden sm:inline">Cancel</span>
+                            <span className="sm:hidden">Cancel</span>
                           </Button>
                         </div>
                       </div>
@@ -1083,77 +1121,78 @@ import { Switch } from '@/components/ui/switch';
                   </CardContent>
                 </Card>
 
-                {/* Performance Metrics */}
+                {/* Performance Metrics - Mobile Optimized */}
                 <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg">Performance Metrics</CardTitle>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base sm:text-lg">Performance Metrics</CardTitle>
                   </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div className="text-center p-4 bg-blue-50 rounded-lg">
+                  <CardContent className="pt-0">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                      <div className="text-center p-3 sm:p-4 bg-blue-50 rounded-lg">
                         <div className="flex items-center justify-center gap-2 mb-2">
-                          <Star className="h-5 w-5 text-yellow-500" />
-                          <span className="text-2xl font-bold text-blue-800">
+                          <Star className="h-4 w-4 sm:h-5 sm:w-5 text-yellow-500" />
+                          <span className="text-lg sm:text-2xl font-bold text-blue-800">
                             {selectedDriver.rating?.toFixed(1) || 'N/A'}
                           </span>
                         </div>
-                        <p className="text-sm text-gray-600">Rating</p>
+                        <p className="text-xs sm:text-sm text-gray-600">Rating</p>
                       </div>
                       <div 
-                        className="text-center p-4 bg-green-50 rounded-lg cursor-pointer hover:bg-green-100 transition-colors duration-200"
+                        className="text-center p-3 sm:p-4 bg-green-50 rounded-lg cursor-pointer hover:bg-green-100 transition-colors duration-200"
                         onClick={() => handleViewAllRides(selectedDriver.id)}
                       >
                         <div className="flex items-center justify-center gap-2 mb-2">
-                          <Car className="h-5 w-5 text-green-600" />
-                          <span className="text-2xl font-bold text-green-800">
+                          <Car className="h-4 w-4 sm:h-5 sm:w-5 text-green-600" />
+                          <span className="text-lg sm:text-2xl font-bold text-green-800">
                             {selectedDriver.total_rides || 0}
                           </span>
                         </div>
-                        <p className="text-sm text-gray-600">Total Rides</p>
+                        <p className="text-xs sm:text-sm text-gray-600">Total Rides</p>
                         <p className="text-xs text-green-600 mt-1">Click to view all</p>
                       </div>
-                      <div className="text-center p-4 bg-purple-50 rounded-lg">
+                      <div className="text-center p-3 sm:p-4 bg-purple-50 rounded-lg">
                         <div className="flex items-center justify-center gap-2 mb-2">
-                          <ClockIcon className="h-5 w-5 text-purple-600" />
-                          <span className="text-2xl font-bold text-purple-800">
+                          <ClockIcon className="h-4 w-4 sm:h-5 sm:w-5 text-purple-600" />
+                          <span className="text-xs sm:text-sm font-bold text-purple-800">
                             {selectedDriver.operation_start_time && selectedDriver.operation_end_time 
                               ? `${selectedDriver.operation_start_time} - ${selectedDriver.operation_end_time}`
                               : 'Not set'
                             }
                           </span>
                         </div>
-                        <p className="text-sm text-gray-600">Operation Hours</p>
+                        <p className="text-xs sm:text-sm text-gray-600">Operation Hours</p>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
 
-                {/* Vehicle Information */}
+                {/* Vehicle Information - Mobile Optimized */}
                 <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg flex items-center justify-between">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base sm:text-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <Car className="h-5 w-5" />
-                        Vehicle Information
+                        <Car className="h-4 w-4 sm:h-5 sm:w-5" />
+                        <span>Vehicle Information</span>
                       </div>
                       {!isEditMode && driverVehicle && (
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() => handleEditDriver(selectedDriver)}
-                          className="text-blue-600 hover:text-blue-700 border-blue-200"
+                          className="text-blue-600 hover:text-blue-700 border-blue-200 self-start sm:self-auto"
                         >
                           <Edit className="h-4 w-4 mr-2" />
-                          Edit
+                          <span className="hidden sm:inline">Edit</span>
+                          <span className="sm:hidden">Edit Vehicle</span>
                         </Button>
                       )}
                     </CardTitle>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="pt-0">
                     {driverVehicle ? (
                       isEditMode ? (
                         <div className="space-y-4">
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                               <label className="text-sm font-medium text-gray-600">Brand & Model</label>
                               <Input
@@ -1196,7 +1235,7 @@ import { Switch } from '@/components/ui/switch';
                           </div>
                         </div>
                       ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
                             <label className="text-sm font-medium text-gray-600">Brand & Model</label>
                             <p className="text-sm font-semibold">{driverVehicle.brand_model}</p>
@@ -1238,12 +1277,12 @@ import { Switch } from '@/components/ui/switch';
                   </CardContent>
                 </Card>
 
-                {/* Status & Approval */}
+                {/* Status & Approval - Mobile Optimized */}
                 <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg">Status & Approval</CardTitle>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base sm:text-lg">Status & Approval</CardTitle>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="pt-0">
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-medium text-gray-600">Approval Status</span>
@@ -1279,15 +1318,15 @@ import { Switch } from '@/components/ui/switch';
                   </CardContent>
                 </Card>
 
-                {/* Documents */}
+                {/* Documents - Mobile Optimized */}
                 <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <FileTextIcon className="h-5 w-5" />
-                      Documents ({driverDocuments.length})
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                      <FileTextIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                      <span>Documents ({driverDocuments.length})</span>
                     </CardTitle>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="pt-0">
                     {driverDocuments.length === 0 ? (
                       <div className="text-center py-8 text-gray-500">
                         <FileTextIcon className="h-12 w-12 mx-auto mb-4 text-gray-300" />
@@ -1330,15 +1369,15 @@ import { Switch } from '@/components/ui/switch';
                   </CardContent>
                 </Card>
 
-                {/* Recent Bookings */}
+                {/* Recent Bookings - Mobile Optimized */}
                 <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <Calendar className="h-5 w-5" />
-                      Recent Bookings ({driverBookings.length})
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                      <Calendar className="h-4 w-4 sm:h-5 sm:w-5" />
+                      <span>Recent Bookings ({driverBookings.length})</span>
                     </CardTitle>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="pt-0">
                     {driverBookings.length === 0 ? (
                       <div className="text-center py-8 text-gray-500">
                         <Calendar className="h-12 w-12 mx-auto mb-4 text-gray-300" />
@@ -1378,16 +1417,16 @@ import { Switch } from '@/components/ui/switch';
                   </CardContent>
                 </Card>
 
-                {/* Approval Actions */}
+                {/* Approval Actions - Mobile Optimized */}
                 {selectedDriver.approval_status === 'pending' && (
                   <Card>
-                    <CardHeader>
-                      <CardTitle className="text-lg">Approval Actions</CardTitle>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base sm:text-lg">Approval Actions</CardTitle>
                     </CardHeader>
-                    <CardContent>
-                      <div className="flex gap-3">
+                    <CardContent className="pt-0">
+                      <div className="flex flex-col sm:flex-row gap-3">
                         <Button 
-                          className="flex-1 bg-green-600 hover:bg-green-700"
+                          className="bg-green-600 hover:bg-green-700"
                           onClick={() => handleApproveDriver(selectedDriver.id)}
                           disabled={driverApprovalLoading === selectedDriver.id}
                         >
@@ -1396,16 +1435,18 @@ import { Switch } from '@/components/ui/switch';
                           ) : (
                             <CheckCircle className="h-4 w-4 mr-2" />
                           )}
-                          Approve Driver
+                          <span className="hidden sm:inline">Approve Driver</span>
+                          <span className="sm:hidden">Approve</span>
                         </Button>
                         <Button 
                           variant="outline" 
-                          className="flex-1 text-red-600 hover:text-red-700 border-red-200"
+                          className="text-red-600 hover:text-red-700 border-red-200"
                           onClick={() => setShowRejectionModal(true)}
                           disabled={driverApprovalLoading === selectedDriver.id}
                         >
                           <XCircle className="h-4 w-4 mr-2" />
-                          Reject Driver
+                          <span className="hidden sm:inline">Reject Driver</span>
+                          <span className="sm:hidden">Reject</span>
                         </Button>
                       </div>
                     </CardContent>
