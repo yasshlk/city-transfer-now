@@ -125,14 +125,31 @@ This application includes several security measures to protect sensitive informa
 - **No hardcoded secrets**: All sensitive data is stored in environment variables
 - **Secure error handling**: Errors are logged without exposing sensitive information
 
-## How can I deploy this project?
+## 🚀 Production Deployment
 
+### Quick Deploy with Lovable
 Simply open [Lovable](https://lovable.dev/projects/87a6c64f-2328-4b91-9d40-e802c2f89d1a) and click on Share -> Publish.
 
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
+### Custom Domain Setup
 To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
 
 Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+
+### Advanced Deployment
+For production deployments with custom hosting, see our comprehensive [Deployment Guide](./DEPLOYMENT.md) which covers:
+
+- **Vercel, Netlify, AWS S3** deployment options
+- **Environment configuration** for production
+- **Security setup** and best practices
+- **Performance optimization** techniques
+- **Monitoring and maintenance** procedures
+
+### Production Checklist
+Before deploying to production:
+
+- [ ] All environment variables are configured
+- [ ] Database migrations are applied
+- [ ] Security policies are in place
+- [ ] SSL/HTTPS is configured
+- [ ] Error monitoring is set up
+- [ ] Performance is optimized

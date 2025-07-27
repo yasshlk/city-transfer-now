@@ -25,21 +25,16 @@ const PaymentSuccess = () => {
       }
 
       try {
-        console.log('🔄 Updating booking payment status...');
-        
         // Get booking details first
         const booking = await getBookingByStripeSession(sessionId);
         if (booking) {
           setBookingInfo(booking);
-          console.log('📋 Booking found:', booking.booking_id);
         }
 
         // Update payment status to 'paid'
         const updateSuccess = await updatePaymentStatus(sessionId, 'paid');
         
-        if (updateSuccess) {
-          console.log('✅ Booking payment status updated successfully');
-        } else {
+        if (!updateSuccess) {
           console.warn('⚠️ Could not update booking payment status');
         }
       } catch (error) {

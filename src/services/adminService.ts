@@ -218,8 +218,7 @@ class AdminService {
 
       if (error) throw error;
 
-      console.log('Drivers data from DB:', data);
-      console.log('Active drivers:', data?.filter(d => d.is_active));
+
 
       return data || [];
     } catch (error) {
@@ -337,14 +336,7 @@ class AdminService {
         return true;
       });
 
-      console.log('Available drivers for booking:', {
-        bookingDate,
-        bookingTime,
-        rideType,
-        dayOfWeek,
-        totalDrivers: allDrivers.length,
-        availableDrivers: availableDrivers.length
-      });
+      return availableDrivers;
 
       return availableDrivers;
     } catch (error) {

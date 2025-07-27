@@ -69,7 +69,7 @@ export const fetchPrice = async (
       .single();
     
     if (!fromLocs || !toLocs) {
-      console.log('Location not found:', { fromLocation, toLocation });
+      
       return null;
     }
     

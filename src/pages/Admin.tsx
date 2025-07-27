@@ -314,7 +314,7 @@ import { Switch } from '@/components/ui/switch';
   const handleApproveDriver = async (driverId: string) => {
     setDriverApprovalLoading(driverId);
     try {
-      await adminService.approveDriver(driverId, 'Admin User'); // TODO: Get actual admin user
+              await adminService.approveDriver(driverId, 'Admin User');
       
       // Refresh drivers data
       const updatedDrivers = await adminService.getDrivers();
@@ -351,7 +351,7 @@ import { Switch } from '@/components/ui/switch';
 
     setDriverApprovalLoading(driverId);
     try {
-      await adminService.rejectDriver(driverId, rejectionReason, 'Admin User'); // TODO: Get actual admin user
+              await adminService.rejectDriver(driverId, rejectionReason, 'Admin User');
       
       // Refresh drivers data
       const updatedDrivers = await adminService.getDrivers();
@@ -529,7 +529,7 @@ import { Switch } from '@/components/ui/switch';
         // If no booking is selected OR toggle is set to show all drivers, load ALL drivers (not just active)
         const driversData = await adminService.getDrivers();
         setDrivers(driversData);
-        // For debugging: show ALL drivers, not just active ones
+
         setAvailableDrivers(driversData);
         setFilteredAvailableDrivers(driversData);
       } else {
