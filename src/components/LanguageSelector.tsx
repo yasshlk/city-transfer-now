@@ -24,14 +24,14 @@ export default function LanguageSelector() {
     <div className="flex items-center gap-1 sm:gap-4">
       {/* Language Selector */}
       <div className="flex items-center gap-1 sm:gap-2">
-        <Globe className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
+        <Globe className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground flex-shrink-0" />
         <Select value={language} onValueChange={setLanguage}>
-          <SelectTrigger className="w-[60px] sm:w-[140px] h-6 sm:h-9 bg-background border-input text-foreground text-xs sm:text-sm">
-            <SelectValue>
+          <SelectTrigger className="w-[60px] sm:w-[140px] h-6 sm:h-9 bg-background border-input text-foreground text-xs sm:text-sm flex-shrink-0">
+            <SelectValue className="flex items-center justify-center">
               <span className="hidden sm:inline">
                 {languages.find(l => l.code === language)?.flag} {languages.find(l => l.code === language)?.name}
               </span>
-              <span className="sm:hidden">
+              <span className="sm:hidden flex items-center justify-center">
                 {languages.find(l => l.code === language)?.flag}
               </span>
             </SelectValue>
@@ -49,14 +49,14 @@ export default function LanguageSelector() {
 
       {/* Currency Selector */}
       <div className="flex items-center gap-1 sm:gap-2">
-        <DollarSign className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
+        <DollarSign className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground flex-shrink-0" />
         <Select value={currency} onValueChange={setCurrency}>
-          <SelectTrigger className="w-[50px] sm:w-[120px] h-6 sm:h-9 bg-background border-input text-foreground text-xs sm:text-sm">
-            <SelectValue>
+          <SelectTrigger className="w-[50px] sm:w-[120px] h-6 sm:h-9 bg-background border-input text-foreground text-xs sm:text-sm flex-shrink-0">
+            <SelectValue className="flex items-center justify-center">
               <span className="hidden sm:inline">
                 {currencies.find(c => c.code === currency)?.symbol} {currency}
               </span>
-              <span className="sm:hidden">
+              <span className="sm:hidden flex items-center justify-center">
                 {currencies.find(c => c.code === currency)?.symbol}
               </span>
             </SelectValue>

@@ -11,6 +11,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 bg-gradient-hero text-primary-foreground shadow-lg">
       <div className="container mx-auto px-1 py-1 sm:px-4 sm:py-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4">
+          {/* Left side - Brand and Location */}
           <div className="flex items-center gap-1 sm:gap-3 min-w-0">
             <div className="bg-white/20 p-1 sm:p-2 rounded-lg flex-shrink-0">
               <Car className="h-4 w-4 sm:h-8 sm:w-8" />
@@ -21,11 +22,15 @@ export default function Header() {
             </div>
           </div>
           
-          <div className="flex flex-col xs:flex-row gap-1 sm:gap-3 items-start xs:items-center sm:items-center">
+          {/* Right side - Location, Buttons, and Selectors */}
+          <div className="flex items-center justify-end gap-1 sm:gap-3 w-full sm:w-auto">
+            {/* Location */}
             <div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
               <MapPin className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />
               <span className="whitespace-nowrap">All Cyprus</span>
             </div>
+            
+            {/* Navigation Buttons */}
             <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
               <Link to="/">
                 <Button 
@@ -48,8 +53,10 @@ export default function Header() {
                   <span className="xs:hidden">Driver</span>
                 </Button>
               </Link>
-              <LanguageSelector />
             </div>
+            
+            {/* Language and Currency Selectors */}
+            <LanguageSelector />
           </div>
         </div>
       </div>
