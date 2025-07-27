@@ -49,8 +49,8 @@ export default function Header() {
                   className="bg-white/10 text-primary-foreground border-white/20 hover:bg-white/20 text-xs sm:text-sm h-6 sm:h-9 px-1 sm:px-3"
                 >
                   <UserCheck className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 flex-shrink-0" />
-                  <span className="hidden xs:inline">Chauffeur</span>
-                  <span className="xs:hidden">Driver</span>
+                  <span className="hidden xs:inline">{t('chauffeur')}</span>
+                  <span className="xs:hidden">{t('driver')}</span>
                 </Button>
               </Link>
             </div>

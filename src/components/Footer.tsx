@@ -33,13 +33,13 @@ export default function Footer() {
 
           {/* Services */}
           <div>
-            <h3 className="font-semibold mb-4">Our Services</h3>
+            <h3 className="font-semibold mb-4">{t('our_services')}</h3>
             <ul className="space-y-2 text-primary-foreground/80">
-              <li>Airport Pickups</li>
-              <li>Airport Drop-offs</li>
-              <li>City to City Transfers</li>
-              <li>24/7 Service</li>
-              <li>Professional Drivers</li>
+              <li>{t('airport_pickups')}</li>
+              <li>{t('airport_dropoffs')}</li>
+              <li>{t('city_to_city_transfers')}</li>
+              <li>{t('service_24_7')}</li>
+              <li>{t('professional_drivers')}</li>
             </ul>
           </div>
         </div>

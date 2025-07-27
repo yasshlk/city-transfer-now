@@ -10,6 +10,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format } from 'date-fns';
 import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, User } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/lib/utils';
 import { BookingFormData } from '@/types/booking';
 import { getPrice, cities } from '@/data/pricing';
@@ -17,6 +18,7 @@ import { formatWhatsAppMessage } from '@/utils/whatsapp';
 import { toast } from '@/hooks/use-toast';
 
 export default function BookingForm() {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState<BookingFormData>({
     rideType: 'airport-pickup',
     pickupLocation: '',
@@ -121,24 +123,24 @@ export default function BookingForm() {
           </div>
         </div>
         <CardTitle className="text-4xl md:text-5xl font-bold text-primary mb-4 bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent">
-          Book Your Transfer
+          {t('book_transfer')}
         </CardTitle>
         <p className="text-muted-foreground text-xl font-medium max-w-lg mx-auto leading-relaxed mb-6">
-          Professional airport and city transfers
+          {t('professional_transfers')}
         </p>
         <div className="flex justify-center">
           <div className="flex items-center gap-8 text-sm font-medium">
             <div className="flex items-center gap-3 bg-green-50 px-4 py-2 rounded-full border border-green-200">
               <div className="w-3 h-3 bg-green-500 rounded-full shadow-sm"></div>
-              <span className="text-green-700">24/7 Service</span>
+              <span className="text-green-700">{t('service_24_7')}</span>
             </div>
             <div className="flex items-center gap-3 bg-blue-50 px-4 py-2 rounded-full border border-blue-200">
               <div className="w-3 h-3 bg-blue-500 rounded-full shadow-sm"></div>
-              <span className="text-blue-700">Professional Drivers</span>
+              <span className="text-blue-700">{t('professional_drivers')}</span>
             </div>
             <div className="flex items-center gap-3 bg-purple-50 px-4 py-2 rounded-full border border-purple-200">
               <div className="w-3 h-3 bg-purple-500 rounded-full shadow-sm"></div>
-              <span className="text-purple-700">Fixed Prices</span>
+              <span className="text-purple-700">{t('fixed_prices')}</span>
             </div>
           </div>
         </div>
@@ -148,7 +150,7 @@ export default function BookingForm() {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Ride Type Selection */}
           <div className="space-y-3">
-            <Label className="text-base font-semibold">Select Transfer Type</Label>
+            <Label className="text-base font-semibold">{t('select_transfer_type')}</Label>
             <RadioGroup 
               value={formData.rideType} 
               onValueChange={(value: 'airport-pickup' | 'airport-dropoff' | 'city-to-city') => 
@@ -159,21 +161,21 @@ export default function BookingForm() {
                 <RadioGroupItem value="airport-pickup" id="pickup" />
                 <Label htmlFor="pickup" className="flex items-center gap-2 cursor-pointer">
                   <Plane className="h-4 w-4" />
-                  Airport Pickup
+                  {t('airport_pickup')}
                 </Label>
               </div>
               <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer">
                 <RadioGroupItem value="airport-dropoff" id="dropoff" />
                 <Label htmlFor="dropoff" className="flex items-center gap-2 cursor-pointer">
                   <Plane className="h-4 w-4" />
-                  Airport Drop-off
+                  {t('airport_dropoff')}
                 </Label>
               </div>
               <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer">
                 <RadioGroupItem value="city-to-city" id="city" />
                 <Label htmlFor="city" className="flex items-center gap-2 cursor-pointer">
                   <MapPin className="h-4 w-4" />
-                  City to City
+                  {t('city_to_city')}
                 </Label>
               </div>
             </RadioGroup>
@@ -184,11 +186,11 @@ export default function BookingForm() {
             <div className="space-y-2">
               <Label htmlFor="pickup" className="flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
-                Pickup Location
+                {t('pickup_location')}
               </Label>
               <Select onValueChange={(value) => handleLocationChange('pickupLocation', value)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select pickup location" />
+                  <SelectValue placeholder={t('select_pickup')} />
                 </SelectTrigger>
                 <SelectContent>
                   {cities.map((city) => (
@@ -201,11 +203,11 @@ export default function BookingForm() {
             <div className="space-y-2">
               <Label htmlFor="dropoff" className="flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
-                Drop-off Location
+                {t('dropoff_location')}
               </Label>
               <Select onValueChange={(value) => handleLocationChange('dropoffLocation', value)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select drop-off location" />
+                  <SelectValue placeholder={t('select_dropoff')} />
                 </SelectTrigger>
                 <SelectContent>
                   {cities.map((city) => (

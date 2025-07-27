@@ -198,6 +198,25 @@ const translations = {
     'fixed_prices': 'Fixed Prices',
     'book_now': 'Book Now',
     'book': 'Book',
+    // Navigation and UI elements
+    'chauffeur': 'Chauffeur',
+    'driver': 'Driver',
+    'filter_by_status': 'Filter by status',
+    'search_bookings': 'Search bookings...',
+    'search_drivers': 'Search drivers...',
+    'enter_username': 'Enter username',
+    'enter_password': 'Enter password',
+    'enter_rejection_reason': 'Enter the reason for rejection...',
+    // Footer services
+    'airport_pickups': 'Airport Pickups',
+    'airport_dropoffs': 'Airport Drop-offs',
+    'city_to_city_transfers': 'City to City Transfers',
+    'our_services': 'Our Services',
+    // Input placeholders
+    'flight_number_placeholder': 'e.g., FR-245',
+    'full_name_placeholder': 'John Doe',
+    'whatsapp_placeholder': 'Enter your WhatsApp number',
+    'seats_placeholder': '4',
     // Company and branding
     'company_name': 'Cyprus Transfer',
     'company_tagline': 'Professional Airport & City Transfers',
@@ -940,7 +959,26 @@ const translations = {
     'professional_drivers': 'سائقين محترفين',
     'fixed_prices': 'أسعار ثابتة',
     'book_now': 'احجز الآن',
-    'book': 'احجز'
+    'book': 'احجز',
+    // Navigation and UI elements
+    'chauffeur': 'سائق',
+    'driver': 'سائق',
+    'filter_by_status': 'تصفية حسب الحالة',
+    'search_bookings': 'البحث في الحجوزات...',
+    'search_drivers': 'البحث في السائقين...',
+    'enter_username': 'أدخل اسم المستخدم',
+    'enter_password': 'أدخل كلمة المرور',
+    'enter_rejection_reason': 'أدخل سبب الرفض...',
+    // Footer services
+    'airport_pickups': 'استقبال من المطار',
+    'airport_dropoffs': 'توصيل إلى المطار',
+    'city_to_city_transfers': 'نقل بين المدن',
+    'our_services': 'خدماتنا',
+    // Input placeholders
+    'flight_number_placeholder': 'مثال: FR-245',
+    'full_name_placeholder': 'مثال: أحمد محمد',
+    'whatsapp_placeholder': 'أدخل رقم الواتساب الخاص بك',
+    'seats_placeholder': '4'
   }
 };
 
