@@ -7,14 +7,16 @@ const languages = [
   { code: 'tr' as Language, name: 'Türkçe', flag: '🇹🇷' },
   { code: 'gr' as Language, name: 'Ελληνικά', flag: '🇬🇷' },
   { code: 'de' as Language, name: 'Deutsch', flag: '🇩🇪' },
-  { code: 'ru' as Language, name: 'Русский', flag: '🇷🇺' }
+  { code: 'ru' as Language, name: 'Русский', flag: '🇷🇺' },
+  { code: 'ar' as Language, name: 'العربية', flag: '🇸🇦' }
 ];
 
 const currencies = [
   { code: 'EUR' as Currency, name: 'Euro', symbol: '€' },
   { code: 'USD' as Currency, name: 'US Dollar', symbol: '$' },
   { code: 'GBP' as Currency, name: 'British Pound', symbol: '£' },
-  { code: 'TRY' as Currency, name: 'Turkish Lira', symbol: '₺' }
+  { code: 'TRY' as Currency, name: 'Turkish Lira', symbol: '₺' },
+  { code: 'SAR' as Currency, name: 'Saudi Riyal', symbol: 'ر.س' }
 ];
 
 export default function LanguageSelector() {
