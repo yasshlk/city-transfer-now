@@ -54,17 +54,6 @@ export default function Header() {
                   <span className="xs:hidden">Driver</span>
                 </Button>
               </Link>
-              <Link to="/admin">
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="bg-white/10 text-primary-foreground border-white/20 hover:bg-white/20 text-xs sm:text-sm h-8 sm:h-9 px-2 sm:px-3"
-                >
-                  <Shield className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 flex-shrink-0" />
-                  <span className="hidden xs:inline">Admin</span>
-                  <span className="xs:hidden">Admin</span>
-                </Button>
-              </Link>
               <LanguageSelector />
             </div>
           </div>

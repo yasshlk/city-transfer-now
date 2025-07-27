@@ -58,10 +58,12 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { adminService, Driver, Booking, DashboardStats, DriverDocument, DriverBooking, DriverVehicle } from '@/services/adminService';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
+import { useAuth } from '@/contexts/AuthContext';
 
   const Admin = () => {
     const { t } = useLanguage();
     const { toast } = useToast();
+    const { logout } = useAuth();
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [activeTab, setActiveTab] = useState('dashboard');
     const [loading, setLoading] = useState(false);
@@ -2522,9 +2524,12 @@ import { Switch } from '@/components/ui/switch';
 
           {/* Footer */}
           <div className="p-4 border-t">
-            <Button variant="outline" className="w-full" onClick={() => window.location.href = '/'}>
+            <Button variant="outline" className="w-full" onClick={() => {
+              logout();
+              window.location.href = '/';
+            }}>
               <LogOut className="h-4 w-4 mr-2" />
-              Exit Admin
+              Logout
             </Button>
           </div>
         </div>
