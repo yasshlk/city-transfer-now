@@ -53,11 +53,13 @@ import {
   FileText as FileTextIcon,
   Download,
   ExternalLink,
-  Upload
+  Upload,
+  Database
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { adminService, Driver, Booking, DashboardStats, DriverDocument, DriverBooking, DriverVehicle } from '@/services/adminService';
 import FileUploadTest from '@/components/FileUploadTest';
+import StorageDiagnostic from '@/components/StorageDiagnostic';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/contexts/AuthContext';
@@ -110,6 +112,7 @@ import { useAuth } from '@/contexts/AuthContext';
   const [allDriverRides, setAllDriverRides] = useState<DriverBooking[]>([]);
   const [loadingRides, setLoadingRides] = useState(false);
   const [showFileUploadTest, setShowFileUploadTest] = useState(false);
+  const [showStorageDiagnostic, setShowStorageDiagnostic] = useState(false);
 
 
 
@@ -2530,6 +2533,14 @@ import { useAuth } from '@/contexts/AuthContext';
             <Button 
               variant="outline" 
               className="w-full" 
+              onClick={() => setShowStorageDiagnostic(!showStorageDiagnostic)}
+            >
+              <Database className="h-4 w-4 mr-2" />
+              Storage Diagnostic
+            </Button>
+            <Button 
+              variant="outline" 
+              className="w-full" 
               onClick={() => setShowFileUploadTest(!showFileUploadTest)}
             >
               <Upload className="h-4 w-4 mr-2" />
@@ -2549,7 +2560,22 @@ import { useAuth } from '@/contexts/AuthContext';
                             {/* Main Content */}
                       <div className="lg:ml-64 min-h-screen">
                         <div className="p-6">
-                          {showFileUploadTest ? (
+                          {showStorageDiagnostic ? (
+                            <div className="space-y-6">
+                              <div className="flex items-center justify-between">
+                                <h2 className="text-2xl font-bold">Storage Diagnostic</h2>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm" 
+                                  onClick={() => setShowStorageDiagnostic(false)}
+                                >
+                                  <X className="h-4 w-4 mr-2" />
+                                  Close Diagnostic
+                                </Button>
+                              </div>
+                              <StorageDiagnostic />
+                            </div>
+                          ) : showFileUploadTest ? (
                             <div className="space-y-6">
                               <div className="flex items-center justify-between">
                                 <h2 className="text-2xl font-bold">File Upload Test</h2>
