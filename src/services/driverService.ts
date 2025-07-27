@@ -254,6 +254,7 @@ export const registerDriver = async (data: DriverRegistrationData): Promise<{
       operation_end_time: data.operationEndTime,
       available_days: availableDaysArray.length > 0 ? availableDaysArray : ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
       is_active: false, // New drivers start as inactive until approved
+      approval_status: 'pending', // New drivers start with pending approval
       rating: 5.00,
       total_rides: 0
     };

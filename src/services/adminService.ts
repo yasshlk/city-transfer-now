@@ -7,6 +7,10 @@ export interface Driver {
   email: string;
   license_number: string;
   is_active: boolean;
+  approval_status: 'pending' | 'approved' | 'rejected';
+  rejection_reason?: string;
+  approved_at?: string;
+  approved_by?: string;
   rating?: number;
   total_rides?: number;
   years_experience?: number;
@@ -76,6 +80,45 @@ export interface ActivityLog {
   created_at: string;
 }
 
+export interface DriverDocument {
+  id: number;
+  driver_id: number;
+  document_type: 'license' | 'id' | 'other';
+  file_name: string;
+  file_url: string;
+  file_size?: number;
+  mime_type?: string;
+  uploaded_at: string;
+  is_verified: boolean;
+  verified_by?: string;
+  verified_at?: string;
+  notes?: string;
+}
+
+export interface DriverBooking {
+  id: number;
+  booking_id: string;
+  client_name: string;
+  status: string;
+  total_price_eur: number;
+  trip_date: string;
+  trip_time: string;
+  created_at: string;
+}
+
+export interface DriverVehicle {
+  id: number;
+  driver_id: number;
+  brand_model: string;
+  license_plate: string;
+  seat_count: number;
+  has_ac: boolean;
+  vehicle_type: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 class AdminService {
   // Dashboard Statistics
   async getDashboardStats(): Promise<DashboardStats> {
@@ -83,13 +126,13 @@ class AdminService {
       // Get driver statistics
       const { data: drivers, error: driversError } = await supabase
         .from('drivers')
-        .select('id, is_active');
+        .select('id, is_active, approval_status');
 
       if (driversError) throw driversError;
 
       const totalDrivers = drivers?.length || 0;
       const activeDrivers = drivers?.filter(d => d.is_active).length || 0;
-      const pendingDrivers = 0; // No pending status in current schema
+      const pendingDrivers = drivers?.filter(d => d.approval_status === 'pending').length || 0;
 
       // Get booking statistics
       const { data: bookings, error: bookingsError } = await supabase
@@ -140,6 +183,10 @@ class AdminService {
           email,
           license_number,
           is_active,
+          approval_status,
+          rejection_reason,
+          approved_at,
+          approved_by,
           rating,
           total_rides,
           years_experience,
@@ -176,6 +223,10 @@ class AdminService {
           email,
           license_number,
           is_active,
+          approval_status,
+          rejection_reason,
+          approved_at,
+          approved_by,
           rating,
           total_rides,
           years_experience,
@@ -220,6 +271,10 @@ class AdminService {
           email,
           license_number,
           is_active,
+          approval_status,
+          rejection_reason,
+          approved_at,
+          approved_by,
           rating,
           total_rides,
           years_experience,
@@ -316,6 +371,44 @@ class AdminService {
     }
   }
 
+  async approveDriver(id: string, approvedBy: string): Promise<void> {
+    try {
+      const { error } = await supabase
+        .from('drivers')
+        .update({ 
+          approval_status: 'approved',
+          approved_at: new Date().toISOString(),
+          approved_by: approvedBy,
+          is_active: true
+        })
+        .eq('id', id);
+
+      if (error) throw error;
+    } catch (error) {
+      console.error('Error approving driver:', error);
+      throw error;
+    }
+  }
+
+  async rejectDriver(id: string, rejectionReason: string, rejectedBy: string): Promise<void> {
+    try {
+      const { error } = await supabase
+        .from('drivers')
+        .update({ 
+          approval_status: 'rejected',
+          rejection_reason: rejectionReason,
+          approved_by: rejectedBy,
+          is_active: false
+        })
+        .eq('id', id);
+
+      if (error) throw error;
+    } catch (error) {
+      console.error('Error rejecting driver:', error);
+      throw error;
+    }
+  }
+
   async deleteDriver(id: string): Promise<void> {
     try {
       const { error } = await supabase
@@ -326,6 +419,109 @@ class AdminService {
       if (error) throw error;
     } catch (error) {
       console.error('Error deleting driver:', error);
+      throw error;
+    }
+  }
+
+  async getDriverDocuments(driverId: string): Promise<DriverDocument[]> {
+    try {
+      const { data, error } = await supabase
+        .from('driver_documents')
+        .select('*')
+        .eq('driver_id', driverId)
+        .order('uploaded_at', { ascending: false });
+
+      if (error) throw error;
+      return data || [];
+    } catch (error) {
+      console.error('Error fetching driver documents:', error);
+      throw error;
+    }
+  }
+
+  async getDriverBookings(driverId: string): Promise<DriverBooking[]> {
+    try {
+      const { data, error } = await supabase
+        .from('bookings')
+        .select('*')
+        .eq('assigned_driver_id', driverId)
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (error) throw error;
+      return data || [];
+    } catch (error) {
+      console.error('Error fetching driver bookings:', error);
+      throw error;
+    }
+  }
+
+  async getAllDriverRides(driverId: string): Promise<DriverBooking[]> {
+    try {
+      const { data, error } = await supabase
+        .from('bookings')
+        .select('*')
+        .eq('assigned_driver_id', driverId)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      return data || [];
+    } catch (error) {
+      console.error('Error fetching all driver rides:', error);
+      throw error;
+    }
+  }
+
+  async getDriverVehicle(driverId: string): Promise<DriverVehicle | null> {
+    try {
+      const { data, error } = await supabase
+        .from('vehicles')
+        .select('*')
+        .eq('driver_id', driverId)
+        .single();
+
+      if (error && error.code !== 'PGRST116') throw error;
+      return data || null;
+    } catch (error) {
+      console.error('Error fetching driver vehicle:', error);
+      throw error;
+    }
+  }
+
+  async updateDriverInfo(driverId: string, data: {
+    full_name: string;
+    phone: string;
+    email: string;
+    license_number: string;
+  }): Promise<void> {
+    try {
+      const { error } = await supabase
+        .from('drivers')
+        .update(data)
+        .eq('id', driverId);
+
+      if (error) throw error;
+    } catch (error) {
+      console.error('Error updating driver info:', error);
+      throw error;
+    }
+  }
+
+  async updateDriverVehicle(vehicleId: number, data: {
+    brand_model: string;
+    license_plate: string;
+    seat_count: number;
+    has_ac: boolean;
+  }): Promise<void> {
+    try {
+      const { error } = await supabase
+        .from('vehicles')
+        .update(data)
+        .eq('id', vehicleId);
+
+      if (error) throw error;
+    } catch (error) {
+      console.error('Error updating driver vehicle:', error);
       throw error;
     }
   }
