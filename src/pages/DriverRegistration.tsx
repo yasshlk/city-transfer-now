@@ -1,8 +1,10 @@
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import DriverRegistrationForm from '@/components/DriverRegistrationForm';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const DriverRegistration = () => {
+  const { t } = useLanguage();
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
       <Header />
@@ -19,10 +21,10 @@ const DriverRegistration = () => {
         <div className="container mx-auto text-center">
           <div className="max-w-4xl mx-auto">
             <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-bold text-primary mb-4 sm:mb-6 bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent leading-tight">
-              Join Our Professional Team
+              {t('join_professional_team')}
             </h1>
             <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-muted-foreground mb-6 sm:mb-8 leading-relaxed px-2">
-              Become a licensed driver and start earning with our premium transfer service
+              {t('become_licensed_driver')}
             </p>
             
             {/* Benefits Grid - Mobile Optimized */}
@@ -33,8 +35,8 @@ const DriverRegistration = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
                   </svg>
                 </div>
-                <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-2">Competitive Earnings</h3>
-                <p className="text-sm sm:text-base text-gray-600">Earn up to €200+ per day with flexible hours and bonus opportunities</p>
+                <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-2">{t('competitive_earnings_title')}</h3>
+                <p className="text-sm sm:text-base text-gray-600">{t('competitive_earnings_description')}</p>
               </div>
               
               <div className="bg-white/80 backdrop-blur-sm rounded-xl p-4 sm:p-6 shadow-lg border border-white/20">
@@ -43,8 +45,8 @@ const DriverRegistration = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
-                <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-2">Professional Support</h3>
-                <p className="text-sm sm:text-base text-gray-600">24/7 support team, training, and all the tools you need to succeed</p>
+                <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-2">{t('professional_support_title')}</h3>
+                <p className="text-sm sm:text-base text-gray-600">{t('professional_support_description')}</p>
               </div>
               
               <div className="bg-white/80 backdrop-blur-sm rounded-xl p-4 sm:p-6 shadow-lg border border-white/20 sm:col-span-2 lg:col-span-1">
@@ -53,8 +55,8 @@ const DriverRegistration = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
                 </div>
-                <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-2">Flexible Schedule</h3>
-                <p className="text-sm sm:text-base text-gray-600">Choose your own hours and work as much or as little as you want</p>
+                <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-2">{t('flexible_schedule_title')}</h3>
+                <p className="text-sm sm:text-base text-gray-600">{t('flexible_schedule_description')}</p>
               </div>
             </div>
           </div>

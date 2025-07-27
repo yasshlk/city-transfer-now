@@ -1,35 +1,37 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Clock, Shield, Star, CreditCard } from 'lucide-react';
-
-const features = [
-  {
-    icon: Clock,
-    title: '24/7 Service',
-    description: 'Available round the clock for all your transfer needs'
-  },
-  {
-    icon: Shield,
-    title: 'Licensed & Insured',
-    description: 'Fully licensed drivers and comprehensive insurance coverage'
-  },
-  {
-    icon: Star,
-    title: 'Professional Drivers',
-    description: 'Experienced, friendly, and English-speaking drivers'
-  },
-  {
-    icon: CreditCard,
-    title: 'Flexible Payment',
-    description: 'Pay by cash or bank transfer - your choice'
-  }
-];
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function Features() {
+  const { t } = useLanguage();
+  
+  const features = [
+    {
+      icon: Clock,
+      title: t('service_24_7'),
+      description: 'Available round the clock for all your transfer needs'
+    },
+    {
+      icon: Shield,
+      title: 'Licensed & Insured',
+      description: 'Fully licensed drivers and comprehensive insurance coverage'
+    },
+    {
+      icon: Star,
+      title: t('professional_drivers'),
+      description: 'Experienced, friendly, and English-speaking drivers'
+    },
+    {
+      icon: CreditCard,
+      title: 'Flexible Payment',
+      description: 'Pay by cash or bank transfer - your choice'
+    }
+  ];
   return (
     <section className="py-16 bg-secondary/30">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-primary mb-4">Why Choose Cyprus Transfer?</h2>
+          <h2 className="text-3xl font-bold text-primary mb-4">{t('why_choose_us')}</h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             We provide reliable, comfortable, and professional transfer services across Cyprus
           </p>

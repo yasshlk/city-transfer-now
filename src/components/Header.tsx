@@ -17,8 +17,8 @@ export default function Header() {
               <Car className="h-4 w-4 sm:h-8 sm:w-8" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-sm sm:text-xl md:text-2xl font-bold truncate">Cyprus Transfer</h1>
-              <p className="text-primary-foreground/80 text-xs sm:text-sm hidden sm:block">Professional Airport & City Transfers</p>
+              <h1 className="text-sm sm:text-xl md:text-2xl font-bold truncate">{t('company_name')}</h1>
+              <p className="text-primary-foreground/80 text-xs sm:text-sm hidden sm:block">{t('company_tagline')}</p>
             </div>
           </div>
           
@@ -27,7 +27,7 @@ export default function Header() {
             {/* Location */}
             <div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
               <MapPin className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />
-              <span className="whitespace-nowrap">All Cyprus</span>
+              <span className="whitespace-nowrap">{t('service_area')}</span>
             </div>
             
             {/* Navigation Buttons */}

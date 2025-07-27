@@ -679,10 +679,10 @@ const DriverRegistrationForm = () => {
       <div className="w-full sm:container sm:mx-auto sm:max-w-4xl">
         <div className="text-center mb-6 sm:mb-8 px-2 sm:px-0">
           <h2 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">
-            Complete Your Application
+            {t('complete_application')}
           </h2>
           <p className="text-sm sm:text-lg text-gray-600 max-w-2xl mx-auto px-2">
-            Fill out the form below to join our professional driver team. We'll review your application and contact you within 24-48 hours.
+            {t('fill_form_description')}
           </p>
         </div>
         {isSuccess ? (
