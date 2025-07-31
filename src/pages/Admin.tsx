@@ -66,6 +66,7 @@ import DocumentUrlTest from '@/components/DocumentUrlTest';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/contexts/AuthContext';
+import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
 
   const Admin = () => {
     const { t } = useLanguage();
@@ -831,145 +832,29 @@ import { useAuth } from '@/contexts/AuthContext';
                 <p className="text-sm mt-1">Try adjusting your filters</p>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {filteredDrivers.map((driver) => (
-                  <div key={driver.id} className="group relative bg-white border border-gray-200 rounded-lg p-3 sm:p-4 hover:shadow-md hover:border-blue-300 transition-all duration-200">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                      {/* Driver Info Section */}
-                      <div className="flex items-start gap-3 flex-1">
-                        <div className="relative flex-shrink-0">
-                          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-md">
-                            <Users className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
-                          </div>
-                          <div className={`absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center ${
-                            driver.approval_status === 'approved' ? 'bg-green-500' :
-                            driver.approval_status === 'pending' ? 'bg-yellow-500' :
-                            'bg-red-500'
-                          }`}>
-                            {driver.approval_status === 'approved' ? (
-                              <CheckCircle className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-white" />
-                            ) : driver.approval_status === 'pending' ? (
-                              <AlertCircle className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-white" />
-                            ) : (
-                              <XCircle className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-white" />
-                            )}
-                          </div>
-                        </div>
-                        
-                        <div className="flex-1 min-w-0">
-                          <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2">
-                            <h3 className="text-sm sm:text-base font-semibold text-gray-900 truncate">{driver.full_name}</h3>
-                            <div className={`px-2 py-0.5 rounded-full text-xs font-medium self-start ${
-                              driver.approval_status === 'approved' ? 'bg-green-100 text-green-700' :
-                              driver.approval_status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
-                              'bg-red-100 text-red-700'
-                            }`}>
-                              {driver.approval_status === 'approved' ? '✅ Approved' :
-                               driver.approval_status === 'pending' ? '⏳ Pending' :
-                               '❌ Rejected'}
-                            </div>
-                          </div>
-                          
-                          {/* Mobile: Stacked layout, Desktop: Grid layout */}
-                          <div className="space-y-1 sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0">
-                            <div className="space-y-1">
-                              <div className="flex items-center gap-1.5">
-                                <Phone className="h-3 w-3 text-gray-400 flex-shrink-0" />
-                                <span className="text-xs sm:text-sm text-gray-700 truncate">{driver.phone}</span>
-                              </div>
-                              {driver.email && (
-                                <div className="flex items-center gap-1.5">
-                                  <Mail className="h-3 w-3 text-gray-400 flex-shrink-0" />
-                                  <span className="text-xs text-gray-600 truncate">{driver.email}</span>
-                                </div>
-                              )}
-                            </div>
-                            
-                            <div className="space-y-1">
-                              <div className="flex items-center gap-1.5">
-                                <FileText className="h-3 w-3 text-gray-400 flex-shrink-0" />
-                                <span className="text-xs sm:text-sm text-gray-700 truncate">{driver.license_number}</span>
-                              </div>
-                              <div className="flex items-center gap-1.5">
-                                <Star className="h-3 w-3 text-yellow-500 flex-shrink-0" />
-                                <span className="text-xs text-gray-600">
-                                  {driver.rating?.toFixed(1) || 'N/A'} • {driver.total_rides || 0} rides
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                          
-                          {driver.approval_status === 'rejected' && driver.rejection_reason && (
-                            <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded text-xs">
-                              <p className="text-red-700 truncate">
-                                <strong>Rejection:</strong> {driver.rejection_reason}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      
-                      {/* Action Buttons - Mobile Optimized */}
-                      <div className="flex items-center justify-end gap-1.5 sm:ml-3">
-                        <Button 
-                          variant="outline" 
-                          size="sm"
-                          className="h-9 w-9 sm:h-8 sm:w-8 p-0 bg-white hover:bg-blue-50 border-blue-200 text-blue-700"
-                          onClick={() => {
-                            setSelectedDriver(driver);
-                            setShowDriverModal(true);
-                            loadDriverDetails(driver.id);
-                          }}
-                        >
-                          <Eye className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
-                        </Button>
-                        
-                        <Button 
-                          variant="outline" 
-                          size="sm"
-                          className="h-9 w-9 sm:h-8 sm:w-8 p-0 bg-white hover:bg-green-50 border-green-200 text-green-700"
-                          onClick={() => {
-                            setSelectedDriver(driver);
-                            setShowDriverModal(true);
-                            loadDriverDetails(driver.id);
-                            handleEditDriver(driver);
-                          }}
-                        >
-                          <Edit className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
-                        </Button>
-                        
-                        {driver.approval_status === 'pending' && (
-                          <>
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              className="h-9 w-9 sm:h-8 sm:w-8 p-0 bg-green-50 hover:bg-green-100 border-green-300 text-green-700"
-                              onClick={() => handleApproveDriver(driver.id)}
-                              disabled={driverApprovalLoading === driver.id}
-                            >
-                              {driverApprovalLoading === driver.id ? (
-                                <div className="animate-spin rounded-full h-4 w-4 sm:h-3.5 sm:w-3.5 border-b-2 border-green-600"></div>
-                              ) : (
-                                <CheckCircle className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
-                              )}
-                            </Button>
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              className="h-9 w-9 sm:h-8 sm:w-8 p-0 bg-red-50 hover:bg-red-100 border-red-300 text-red-700"
-                              onClick={() => {
-                                setSelectedDriver(driver);
-                                setShowRejectionModal(true);
-                              }}
-                              disabled={driverApprovalLoading === driver.id}
-                            >
-                              <XCircle className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
-                            </Button>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+                  <EnhancedDriverCard
+                    key={driver.id}
+                    driver={driver}
+                    onViewDetails={(driver) => {
+                      setSelectedDriver(driver);
+                      setShowDriverModal(true);
+                      loadDriverDetails(driver.id);
+                    }}
+                    onEdit={(driver) => {
+                      setSelectedDriver(driver);
+                      setShowDriverModal(true);
+                      loadDriverDetails(driver.id);
+                      handleEditDriver(driver);
+                    }}
+                    onApprove={handleApproveDriver}
+                    onReject={(driverId) => {
+                      setSelectedDriver(drivers.find(d => d.id === driverId) || null);
+                      setShowRejectionModal(true);
+                    }}
+                    showActions={true}
+                  />
                 ))}
               </div>
             )}
