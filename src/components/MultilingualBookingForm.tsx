@@ -9,7 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format } from 'date-fns';
-import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, User, Flag, Eye, Loader2, Mail } from 'lucide-react';
+import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, User, Flag, Eye, Loader2, Mail, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BookingFormData } from '@/types/booking';
 import { getAvailableLocations, getPrice } from '@/services/pricingService';
@@ -22,6 +22,7 @@ import { convertPrice, formatPrice } from '@/utils/currency';
 import { redirectToSecureCheckout } from '@/lib/secureStripe';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { logger } from '@/lib/logger';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function MultilingualBookingForm() {
   const { t, language, currency } = useLanguage();
@@ -44,6 +45,8 @@ export default function MultilingualBookingForm() {
   const [selectedDate, setSelectedDate] = useState<Date>();
   const [currentPrice, setCurrentPrice] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoadingLocations, setIsLoadingLocations] = useState(false);
+  const [isLoadingPrice, setIsLoadingPrice] = useState(false);
   const [showBankDetails, setShowBankDetails] = useState(false);
 
   const [pickupLocations, setPickupLocations] = useState<string[]>([]);
@@ -52,6 +55,7 @@ export default function MultilingualBookingForm() {
   // Update price when locations change
   const updatePrice = async (pickup: string, dropoff: string, rideType: string) => {
     if (pickup && dropoff) {
+      setIsLoadingPrice(true);
       logger.debug('Fetching price for transfer', { pickup, dropoff, rideType });
       try {
         const transferType = rideType as 'airport-pickup' | 'airport-dropoff' | 'city-to-city';
@@ -61,6 +65,8 @@ export default function MultilingualBookingForm() {
       } catch (error) {
         logger.error('Error fetching price:', error);
         setCurrentPrice(null);
+      } finally {
+        setIsLoadingPrice(false);
       }
     } else {
       setCurrentPrice(null);
@@ -96,6 +102,7 @@ export default function MultilingualBookingForm() {
   // Load locations when ride type changes
   useEffect(() => {
     const loadLocations = async () => {
+      setIsLoadingLocations(true);
       try {
         const pickup = await getAvailableLocations(formData.rideType, true);
         const dropoff = await getAvailableLocations(formData.rideType, false);
@@ -103,6 +110,8 @@ export default function MultilingualBookingForm() {
         setDropoffLocations(dropoff);
       } catch (error) {
         logger.error('Error loading locations:', error);
+      } finally {
+        setIsLoadingLocations(false);
       }
     };
     
@@ -220,65 +229,65 @@ export default function MultilingualBookingForm() {
 
   return (
     <Card className="w-full max-w-2xl mx-auto shadow-form bg-gradient-card">
-      <CardHeader className="text-center py-10 bg-gradient-to-br from-blue-50 via-primary/5 to-purple-50 border-b-2 border-primary/20 shadow-sm">
-        <div className="flex justify-center mb-6">
-          <div className="bg-gradient-to-br from-primary/20 to-primary/30 p-5 rounded-full shadow-lg">
-            <Car className="h-10 w-10 text-primary" />
+      <CardHeader className="text-center py-6 md:py-10 bg-gradient-to-br from-blue-50 via-primary/5 to-purple-50 border-b-2 border-primary/20 shadow-sm">
+        <div className="flex justify-center mb-4 md:mb-6">
+          <div className="bg-gradient-to-br from-primary/20 to-primary/30 p-3 md:p-5 rounded-full shadow-lg">
+            <Car className="h-8 w-8 md:h-10 md:w-10 text-primary" />
           </div>
         </div>
-        <CardTitle className="text-4xl md:text-5xl font-bold text-primary mb-4 bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent">
+        <CardTitle className="text-2xl md:text-4xl lg:text-5xl font-bold text-primary mb-2 md:mb-4 bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent">
           {t('book_transfer')}
         </CardTitle>
-        <p className="text-muted-foreground text-xl font-medium max-w-lg mx-auto leading-relaxed mb-6">
+        <p className="text-muted-foreground text-base md:text-xl font-medium max-w-lg mx-auto leading-relaxed mb-4 md:mb-6">
           {t('professional_transfers')}
         </p>
         <div className="flex justify-center">
-          <div className="flex items-center gap-8 text-sm font-medium">
-            <div className="flex items-center gap-3 bg-green-50 px-4 py-2 rounded-full border border-green-200">
-              <div className="w-3 h-3 bg-green-500 rounded-full shadow-sm"></div>
+          <div className="flex flex-col sm:flex-row items-center gap-2 md:gap-8 text-xs md:text-sm font-medium">
+            <div className="flex items-center gap-2 md:gap-3 bg-green-50 px-3 md:px-4 py-1.5 md:py-2 rounded-full border border-green-200">
+              <div className="w-2 h-2 md:w-3 md:h-3 bg-green-500 rounded-full shadow-sm"></div>
               <span className="text-green-700">{t('service_24_7')}</span>
             </div>
-            <div className="flex items-center gap-3 bg-blue-50 px-4 py-2 rounded-full border border-blue-200">
-              <div className="w-3 h-3 bg-blue-500 rounded-full shadow-sm"></div>
+            <div className="flex items-center gap-2 md:gap-3 bg-blue-50 px-3 md:px-4 py-1.5 md:py-2 rounded-full border border-blue-200">
+              <div className="w-2 h-2 md:w-3 md:h-3 bg-blue-500 rounded-full shadow-sm"></div>
               <span className="text-blue-700">{t('professional_drivers')}</span>
             </div>
-            <div className="flex items-center gap-3 bg-purple-50 px-4 py-2 rounded-full border border-purple-200">
-              <div className="w-3 h-3 bg-purple-500 rounded-full shadow-sm"></div>
+            <div className="flex items-center gap-2 md:gap-3 bg-purple-50 px-3 md:px-4 py-1.5 md:py-2 rounded-full border border-purple-200">
+              <div className="w-2 h-2 md:w-3 md:h-3 bg-purple-500 rounded-full shadow-sm"></div>
               <span className="text-purple-700">{t('fixed_prices')}</span>
             </div>
           </div>
         </div>
       </CardHeader>
       
-      <CardContent className="space-y-8 px-6 pb-8">
-        <form onSubmit={handleSubmit} className="space-y-8">
+      <CardContent className="space-y-6 md:space-y-8 px-4 md:px-6 pb-6 md:pb-8">
+        <form onSubmit={handleSubmit} className="space-y-6 md:space-y-8">
           {/* Ride Type Selection */}
           <div className="space-y-3">
-            <Label className="text-base font-semibold">{t('select_transfer_type')}</Label>
+            <Label className="text-sm md:text-base font-semibold">{t('select_transfer_type')}</Label>
             <RadioGroup 
               value={formData.rideType} 
               onValueChange={handleRideTypeChange}
-              className="grid grid-cols-1 md:grid-cols-3 gap-4"
+              className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4"
             >
-              <Label htmlFor="pickup" className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer w-full">
+              <Label htmlFor="pickup" className="flex items-center space-x-2 p-3 md:p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer w-full transition-colors">
                 <RadioGroupItem value="airport-pickup" id="pickup" />
                 <div className="flex items-center gap-2">
-                  <Plane className="h-4 w-4" />
-                  {t('airport_pickup')}
+                  <Plane className="h-4 w-4 text-blue-600" />
+                  <span className="text-sm md:text-base">{t('airport_pickup')}</span>
                 </div>
               </Label>
-              <Label htmlFor="dropoff" className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer w-full">
+              <Label htmlFor="dropoff" className="flex items-center space-x-2 p-3 md:p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer w-full transition-colors">
                 <RadioGroupItem value="airport-dropoff" id="dropoff" />
                 <div className="flex items-center gap-2">
-                  <Plane className="h-4 w-4" />
-                  {t('airport_dropoff')}
+                  <Plane className="h-4 w-4 text-green-600" />
+                  <span className="text-sm md:text-base">{t('airport_dropoff')}</span>
                 </div>
               </Label>
-              <Label htmlFor="city" className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer w-full">
+              <Label htmlFor="city" className="flex items-center space-x-2 p-3 md:p-4 border rounded-lg hover:bg-secondary/50 cursor-pointer w-full transition-colors">
                 <RadioGroupItem value="city-to-city" id="city" />
                 <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4" />
-                  {t('city_to_city')}
+                  <MapPin className="h-4 w-4 text-purple-600" />
+                  <span className="text-sm md:text-base">{t('city_to_city')}</span>
                 </div>
               </Label>
             </RadioGroup>
@@ -291,16 +300,20 @@ export default function MultilingualBookingForm() {
                 <MapPin className="h-4 w-4" />
                 {t('pickup_location')}
               </Label>
-              <Select onValueChange={(value) => handleLocationChange('pickupLocation', value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder={t('select_pickup')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {pickupLocations.map((location) => (
-                    <SelectItem key={location} value={location}>{location}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {isLoadingLocations ? (
+                <Skeleton className="h-10 w-full" />
+              ) : (
+                <Select onValueChange={(value) => handleLocationChange('pickupLocation', value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder={t('select_pickup')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {pickupLocations.map((location) => (
+                      <SelectItem key={location} value={location}>{location}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -308,23 +321,46 @@ export default function MultilingualBookingForm() {
                 <MapPin className="h-4 w-4" />
                 {t('dropoff_location')}
               </Label>
-              <Select onValueChange={(value) => handleLocationChange('dropoffLocation', value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder={t('select_dropoff')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {dropoffLocations.map((location) => (
-                    <SelectItem key={location} value={location}>{location}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {isLoadingLocations ? (
+                <Skeleton className="h-10 w-full" />
+              ) : (
+                <Select onValueChange={(value) => handleLocationChange('dropoffLocation', value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder={t('select_dropoff')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {dropoffLocations.map((location) => (
+                      <SelectItem key={location} value={location}>{location}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
           </div>
 
 
 
           {/* Estimated Price */}
-          {currentPrice && (
+          {isLoadingPrice ? (
+            <div className="bg-primary/5 border border-primary/20 p-4 rounded-lg">
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <Skeleton className="h-6 w-32" />
+                  <Skeleton className="h-6 w-24" />
+                </div>
+                <div className="border-t pt-3 space-y-2">
+                  <div className="flex justify-between">
+                    <Skeleton className="h-4 w-28" />
+                    <Skeleton className="h-4 w-20" />
+                  </div>
+                  <div className="flex justify-between">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-4 w-24" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : currentPrice ? (
             <div className="bg-primary/5 border border-primary/20 p-4 rounded-lg">
               <div className="space-y-3">
                 <div className="flex justify-between items-center text-lg font-semibold">
@@ -348,7 +384,7 @@ export default function MultilingualBookingForm() {
                 )}
               </div>
             </div>
-          )}
+          ) : null}
 
           {/* Date and Time based on ride type */}
           {formData.rideType === 'city-to-city' ? (
@@ -645,20 +681,24 @@ export default function MultilingualBookingForm() {
           {/* Submit Button */}
           <Button 
             type="submit" 
-            className="w-full" 
+            className="w-full h-12 md:h-14 text-base md:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]" 
             disabled={!formData.pickupLocation || !formData.dropoffLocation || !formData.date || !formData.time || !formData.clientName || !formData.email || !formData.whatsappNumber || isSubmitting || !currentPrice}
             variant="book"
           >
             {isSubmitting ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Processing...
+                <Loader2 className="mr-2 h-4 w-4 md:h-5 md:w-5 animate-spin" />
+                <span className="text-sm md:text-base">Processing...</span>
               </>
             ) : (
               <>
-                <CreditCard className="mr-2 h-4 w-4" />
-                {t('payAndReserve')}
-                {currentPrice && ` (${formatPrice(convertPrice(currentPrice * 0.1, currency), currency)})`}
+                <CreditCard className="mr-2 h-4 w-4 md:h-5 md:w-5" />
+                <span className="text-sm md:text-base">{t('payAndReserve')}</span>
+                {currentPrice && (
+                  <span className="ml-2 text-xs md:text-sm opacity-90">
+                    ({formatPrice(convertPrice(currentPrice * 0.1, currency), currency)})
+                  </span>
+                )}
               </>
             )}
           </Button>
