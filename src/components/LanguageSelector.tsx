@@ -29,21 +29,21 @@ export default function LanguageSelector() {
       <div className="flex items-center gap-1 sm:gap-2">
         <Globe className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground flex-shrink-0" />
         <Select value={language} onValueChange={setLanguage}>
-          <SelectTrigger className="w-[60px] sm:w-[140px] h-6 sm:h-9 bg-white border-gray-300 text-gray-900 text-xs sm:text-sm flex-shrink-0 hover:bg-gray-50">
-            <SelectValue className="flex items-center justify-center text-gray-900">
-              <span className="hidden sm:inline text-gray-900">
+          <SelectTrigger className="w-[60px] sm:w-[140px] h-6 sm:h-9 bg-white border-gray-300 text-black text-xs sm:text-sm flex-shrink-0 hover:bg-gray-50">
+            <SelectValue className="flex items-center justify-center text-black">
+              <span className="hidden sm:inline text-black">
                 {languages.find(l => l.code === language)?.flag} {languages.find(l => l.code === language)?.name}
               </span>
-              <span className="sm:hidden flex items-center justify-center text-gray-900">
+              <span className="sm:hidden flex items-center justify-center text-black">
                 {languages.find(l => l.code === language)?.flag}
               </span>
             </SelectValue>
           </SelectTrigger>
           <SelectContent className="bg-white border-gray-300">
             {languages.map((lang) => (
-              <SelectItem key={lang.code} value={lang.code} className="text-gray-900 hover:bg-gray-50">
-                <span className="hidden sm:inline text-gray-900">{lang.flag} {lang.name}</span>
-                <span className="sm:hidden text-gray-900">{lang.flag}</span>
+              <SelectItem key={lang.code} value={lang.code} className="text-black hover:bg-gray-50">
+                <span className="hidden sm:inline text-black">{lang.flag} {lang.name}</span>
+                <span className="sm:hidden text-black">{lang.flag}</span>
               </SelectItem>
             ))}
           </SelectContent>
@@ -54,21 +54,21 @@ export default function LanguageSelector() {
       <div className="flex items-center gap-1 sm:gap-2">
         <DollarSign className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground flex-shrink-0" />
         <Select value={currency} onValueChange={setCurrency}>
-          <SelectTrigger className="w-[50px] sm:w-[120px] h-6 sm:h-9 bg-white border-gray-300 text-gray-900 text-xs sm:text-sm flex-shrink-0 hover:bg-gray-50">
-            <SelectValue className="flex items-center justify-center text-gray-900">
-              <span className="hidden sm:inline text-gray-900">
+          <SelectTrigger className="w-[50px] sm:w-[120px] h-6 sm:h-9 bg-white border-gray-300 text-black text-xs sm:text-sm flex-shrink-0 hover:bg-gray-50">
+            <SelectValue className="flex items-center justify-center text-black">
+              <span className="hidden sm:inline text-black">
                 {currencies.find(c => c.code === currency)?.symbol} {currency}
               </span>
-              <span className="sm:hidden flex items-center justify-center text-gray-900">
+              <span className="sm:hidden flex items-center justify-center text-black">
                 {currencies.find(c => c.code === currency)?.symbol}
               </span>
             </SelectValue>
           </SelectTrigger>
           <SelectContent className="bg-white border-gray-300">
             {currencies.map((curr) => (
-              <SelectItem key={curr.code} value={curr.code} className="text-gray-900 hover:bg-gray-50">
-                <span className="hidden sm:inline text-gray-900">{curr.symbol} {curr.code}</span>
-                <span className="sm:hidden text-gray-900">{curr.symbol}</span>
+              <SelectItem key={curr.code} value={curr.code} className="text-black hover:bg-gray-50">
+                <span className="hidden sm:inline text-black">{curr.symbol} {curr.code}</span>
+                <span className="sm:hidden text-black">{curr.symbol}</span>
               </SelectItem>
             ))}
           </SelectContent>

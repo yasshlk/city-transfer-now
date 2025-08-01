@@ -767,8 +767,8 @@ const DriverRegistrationForm = () => {
               {/* Progress Indicator - Mobile Optimized */}
               <div className="mt-4 sm:mt-6">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs sm:text-sm text-muted-foreground">Step {currentStep} of {totalSteps}</span>
-                  <span className="text-xs sm:text-sm font-medium">{Math.round((currentStep / totalSteps) * 100)}% Complete</span>
+                  <span className="text-xs sm:text-sm text-muted-foreground">{t('step_of').replace('{current}', currentStep.toString()).replace('{total}', totalSteps.toString())}</span>
+                  <span className="text-xs sm:text-sm font-medium">{t('percent_complete').replace('{percent}', Math.round((currentStep / totalSteps) * 100).toString())}</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div 
@@ -777,12 +777,12 @@ const DriverRegistrationForm = () => {
                   />
                 </div>
                 <div className="flex justify-between mt-2 text-xs text-muted-foreground">
-                  <span className="hidden sm:inline">Personal Info</span>
-                  <span className="hidden sm:inline">Driver Info</span>
-                  <span className="hidden sm:inline">Vehicle Info</span>
-                  <span className="hidden sm:inline">Languages & Hours</span>
-                  <span className="hidden sm:inline">Documents</span>
-                  <span className="sm:hidden">Step {currentStep}</span>
+                  <span className="hidden sm:inline">{t('personal_info_step')}</span>
+                  <span className="hidden sm:inline">{t('driver_info_step')}</span>
+                  <span className="hidden sm:inline">{t('vehicle_info_step')}</span>
+                  <span className="hidden sm:inline">{t('languages_hours_step')}</span>
+                  <span className="hidden sm:inline">{t('documents_step')}</span>
+                  <span className="sm:hidden">{t('step').replace('{step}', currentStep.toString())}</span>
                 </div>
               </div>
             </CardHeader>
@@ -802,8 +802,8 @@ const DriverRegistrationForm = () => {
                     className="flex items-center justify-center gap-2 min-w-[100px] h-10 px-4 order-2 sm:order-1"
                   >
                     <ArrowLeft className="h-4 w-4" />
-                    <span className="hidden sm:inline">Previous</span>
-                    <span className="sm:hidden">Back</span>
+                    <span className="hidden sm:inline">{t('previous')}</span>
+                    <span className="sm:hidden">{t('back')}</span>
                   </Button>
 
                   {currentStep < totalSteps ? (
@@ -813,8 +813,8 @@ const DriverRegistrationForm = () => {
                       size="default"
                       className="flex items-center justify-center gap-2 min-w-[100px] h-10 px-6 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 order-1 sm:order-2"
                     >
-                      <span className="hidden sm:inline">Next</span>
-                      <span className="sm:hidden">Continue</span>
+                      <span className="hidden sm:inline">{t('next')}</span>
+                      <span className="sm:hidden">{t('continue')}</span>
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   ) : (
@@ -827,13 +827,13 @@ const DriverRegistrationForm = () => {
                       {isSubmitting ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" />
-                          <span className="hidden sm:inline">Submitting...</span>
-                          <span className="sm:hidden">Submitting</span>
+                          <span className="hidden sm:inline">{t('submitting')}</span>
+                          <span className="sm:hidden">{t('submitting_short')}</span>
                         </>
                       ) : (
                         <>
-                          <span className="hidden sm:inline">Submit Application</span>
-                          <span className="sm:hidden">Submit</span>
+                          <span className="hidden sm:inline">{t('submit_application')}</span>
+                          <span className="sm:hidden">{t('submit')}</span>
                           <CheckCircle className="h-4 w-4" />
                         </>
                       )}

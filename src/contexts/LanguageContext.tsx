@@ -308,7 +308,23 @@ const translations = {
     'driver_contact_whatsapp': 'We\'ll contact you via WhatsApp within 24-48 hours',
     'driver_access_portal': 'Upon approval, you\'ll receive access to our driver portal',
     'driver_start_booking': 'You can start accepting bookings immediately after onboarding',
-    'driver_submit_another': 'Submit Another Application'
+    'driver_submit_another': 'Submit Another Application',
+    // Progress and navigation translations
+    'step_of': 'Step {current} of {total}',
+    'percent_complete': '{percent}% Complete',
+    'personal_info_step': 'Personal Info',
+    'driver_info_step': 'Driver Info',
+    'vehicle_info_step': 'Vehicle Info',
+    'languages_hours_step': 'Languages & Hours',
+    'documents_step': 'Documents',
+    'step': 'Step {step}',
+    'previous': 'Previous',
+    'back': 'Back',
+    'next': 'Next',
+    'continue': 'Continue',
+
+    'submit': 'Submit',
+    'submitting_short': 'Submitting'
   },
   tr: {
     'book_transfer': 'Transfer Rezervasyonu',
@@ -1269,6 +1285,22 @@ const translations = {
     'driver_access_portal': 'לאחר אישור, תקבל גישה לפורטל הנהגים שלנו',
     'driver_start_booking': 'תוכל להתחיל לקבל הזמנות מיד לאחר ההכשרה',
     'driver_submit_another': 'שלח בקשה נוספת',
+    // Progress and navigation translations
+    'step_of': 'שלב {current} מתוך {total}',
+    'percent_complete': '{percent}% הושלם',
+    'personal_info_step': 'מידע אישי',
+    'driver_info_step': 'מידע נהג',
+    'vehicle_info_step': 'מידע רכב',
+    'languages_hours_step': 'שפות ושעות',
+    'documents_step': 'מסמכים',
+    'step': 'שלב {step}',
+    'previous': 'קודם',
+    'back': 'חזור',
+    'next': 'הבא',
+    'continue': 'המשך',
+    'submit_application': 'שלח בקשה',
+    'submit': 'שלח',
+    'submitting_short': 'שולח',
     // New translations for Stripe integration
     'howItWorksTitle': 'איך זה עובד',
     'howItWorksStep1': 'הזמן עכשיו ושלם 10% באינטרנט',
