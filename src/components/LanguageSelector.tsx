@@ -23,18 +23,12 @@ const currencies = [
 export default function LanguageSelector() {
   const { language, setLanguage, currency, setCurrency, t } = useLanguage();
 
-  console.log('Current language:', language);
-  console.log('Available languages:', languages);
-
   return (
     <div className="flex items-center gap-1 sm:gap-4">
       {/* Language Selector */}
       <div className="flex items-center gap-1 sm:gap-2">
         <Globe className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground flex-shrink-0" />
-        <Select value={language} onValueChange={(value) => {
-          console.log('Language changed to:', value);
-          setLanguage(value as Language);
-        }}>
+        <Select value={language} onValueChange={setLanguage}>
           <SelectTrigger className="w-[60px] sm:w-[140px] h-6 sm:h-9 bg-white border-gray-300 text-gray-900 text-xs sm:text-sm flex-shrink-0 hover:bg-gray-50">
             <SelectValue className="flex items-center justify-center text-gray-900">
               <span className="hidden sm:inline text-gray-900">

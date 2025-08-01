@@ -9,7 +9,6 @@ import StickyBottomCTA from '@/components/StickyBottomCTA';
 import HowItWorks from '@/components/HowItWorks';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useIsMobile } from '@/hooks/use-responsive';
-import LanguageTest from '@/components/LanguageTest';
 
 const Index = () => {
   const { t } = useLanguage();
@@ -18,8 +17,6 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       {isMobile ? <MobileHeader /> : <Header />}
-      
-      <LanguageTest />
       
       <HowItWorks />
       
