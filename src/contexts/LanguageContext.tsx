@@ -1352,6 +1352,7 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
   useEffect(() => {
     // Set default currency based on detected language
     const detectedLang = detectLanguage();
+    console.log('Detected language:', detectedLang);
     setLanguage(detectedLang);
     
     if (detectedLang === 'tr') setCurrency('TRY');
@@ -1359,6 +1360,11 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
     else if (detectedLang === 'ar') setCurrency('SAR');
     else setCurrency('EUR');
   }, []);
+
+  // Add debugging for language changes
+  useEffect(() => {
+    console.log('Language changed to:', language);
+  }, [language]);
 
   const t = (key: string): string => {
     return translations[language]?.[key] || translations.en[key] || key;
