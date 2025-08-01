@@ -9,7 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format } from 'date-fns';
-import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, User, Flag, Eye, Loader2, Mail, AlertCircle } from 'lucide-react';
+import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, User, Flag, Eye, Loader2, Mail, AlertCircle, Info, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BookingFormData } from '@/types/booking';
 import { getAvailableLocations, getPrice } from '@/services/pricingService';
@@ -361,25 +361,53 @@ export default function MultilingualBookingForm() {
               </div>
             </div>
           ) : currentPrice ? (
-            <div className="bg-primary/5 border border-primary/20 p-4 rounded-lg">
-              <div className="space-y-3">
-                <div className="flex justify-between items-center text-lg font-semibold">
-                  <span>Estimated ride:</span>
-                  <span className="text-primary">{formatPrice(convertPrice(currentPrice, currency), currency)}</span>
-                </div>
-                <div className="border-t pt-3 space-y-2 text-sm">
-                  <div className="flex justify-between text-accent-foreground">
-                    <span>Reservation (10%):</span>
-                    <span className="font-medium">{formatPrice(convertPrice(currentPrice * 0.1, currency), currency)}</span>
-                  </div>
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>To be paid in cash:</span>
-                    <span>{formatPrice(convertPrice(currentPrice * 0.9, currency), currency)}</span>
+            <div className="bg-gradient-to-br from-blue-50 via-white to-green-50 border-2 border-blue-200/50 p-6 rounded-xl shadow-lg">
+              <div className="space-y-4">
+                {/* Main Price Display */}
+                <div className="text-center pb-4 border-b border-blue-200/30">
+                  <div className="text-sm text-blue-600 font-medium mb-1">Total Ride Cost</div>
+                  <div className="text-3xl font-bold text-blue-700">
+                    {formatPrice(convertPrice(currentPrice, currency), currency)}
                   </div>
                 </div>
+                
+                {/* Price Breakdown */}
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center p-3 bg-white/60 rounded-lg border border-blue-100">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                      <span className="text-sm font-medium text-gray-700">Reservation Fee (10%)</span>
+                    </div>
+                    <span className="text-lg font-semibold text-blue-600">
+                      {formatPrice(convertPrice(currentPrice * 0.1, currency), currency)}
+                    </span>
+                  </div>
+                  
+                  <div className="flex justify-between items-center p-3 bg-green-50/60 rounded-lg border border-green-100">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                      <span className="text-sm font-medium text-gray-700">Cash Payment (90%)</span>
+                    </div>
+                    <span className="text-lg font-semibold text-green-600">
+                      {formatPrice(convertPrice(currentPrice * 0.9, currency), currency)}
+                    </span>
+                  </div>
+                </div>
+                
+                {/* Info Box */}
+                <div className="bg-blue-50/50 border border-blue-200/50 rounded-lg p-3">
+                  <div className="flex items-center gap-2 text-sm text-blue-700">
+                    <Info className="h-4 w-4" />
+                    <span>Pay only 10% now to secure your ride</span>
+                  </div>
+                </div>
+                
                 {requiresTwoCars && (
-                  <div className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 text-center">
-                    Price shown is per car (2 cars required)
+                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+                    <div className="flex items-center gap-2 text-sm text-amber-700">
+                      <AlertTriangle className="h-4 w-4" />
+                      <span>Price shown is per car (2 cars required)</span>
+                    </div>
                   </div>
                 )}
               </div>
