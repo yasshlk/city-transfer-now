@@ -360,8 +360,52 @@ export default function MultilingualBookingForm() {
                 </div>
               </div>
             </div>
-          ) : currentPrice ? (
+          ) : isLoadingPrice ? (
             <div className="bg-gradient-to-br from-blue-50 via-white to-green-50 border-2 border-blue-200/50 p-6 rounded-xl shadow-lg">
+              <div className="space-y-4">
+                {/* Loading Animation */}
+                <div className="text-center pb-4 border-b border-blue-200/30">
+                  <div className="text-sm text-blue-600 font-medium mb-1">Calculating Price</div>
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="text-3xl font-bold text-blue-700">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+                        <span className="animate-pulse">Calculating...</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Loading Skeleton for Price Breakdown */}
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center p-3 bg-white/60 rounded-lg border border-blue-100">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                      <span className="text-sm font-medium text-gray-700">Reservation Fee (10%)</span>
+                    </div>
+                    <div className="w-16 h-6 bg-blue-200 rounded animate-pulse"></div>
+                  </div>
+                  
+                  <div className="flex justify-between items-center p-3 bg-green-50/60 rounded-lg border border-green-100">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                      <span className="text-sm font-medium text-gray-700">Cash Payment (90%)</span>
+                    </div>
+                    <div className="w-20 h-6 bg-green-200 rounded animate-pulse"></div>
+                  </div>
+                </div>
+                
+                {/* Loading Info Box */}
+                <div className="bg-blue-50/50 border border-blue-200/50 rounded-lg p-3">
+                  <div className="flex items-center gap-2 text-sm text-blue-700">
+                    <Info className="h-4 w-4" />
+                    <span>Please wait while we calculate your ride cost...</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : currentPrice ? (
+            <div className="bg-gradient-to-br from-blue-50 via-white to-green-50 border-2 border-blue-200/50 p-6 rounded-xl shadow-lg animate-in fade-in duration-500">
               <div className="space-y-4">
                 {/* Main Price Display */}
                 <div className="text-center pb-4 border-b border-blue-200/30">
