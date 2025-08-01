@@ -15,9 +15,7 @@ const languages = [
 const currencies = [
   { code: 'EUR' as Currency, name: 'Euro', symbol: '€' },
   { code: 'USD' as Currency, name: 'US Dollar', symbol: '$' },
-  { code: 'GBP' as Currency, name: 'British Pound', symbol: '£' },
-  { code: 'TRY' as Currency, name: 'Turkish Lira', symbol: '₺' },
-  { code: 'SAR' as Currency, name: 'Saudi Riyal', symbol: 'ر.س' }
+  { code: 'GBP' as Currency, name: 'British Pound', symbol: '£' }
 ];
 
 export default function LanguageSelector() {

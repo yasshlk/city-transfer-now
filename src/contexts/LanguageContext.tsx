@@ -479,7 +479,23 @@ const translations = {
     'contact_whatsapp': '24-48 saat içinde WhatsApp ile sizinle iletişime geçeceğiz',
     'access_portal': 'Onaylandıktan sonra şoför portalımıza erişim alacaksınız',
     'start_booking': 'Onboarding sonrasında hemen rezervasyon almaya başlayabilirsiniz',
-    'submit_another': 'Başka Bir Başvuru Gönder'
+    'submit_another': 'Başka Bir Başvuru Gönder',
+    // Progress and navigation translations
+    'step_of': 'Adım {current} / {total}',
+    'percent_complete': '{percent}% Tamamlandı',
+    'personal_info_step': 'Kişisel Bilgiler',
+    'driver_info_step': 'Şoför Bilgileri',
+    'vehicle_info_step': 'Araç Bilgileri',
+    'languages_hours_step': 'Diller ve Saatler',
+    'documents_step': 'Belgeler',
+    'step': 'Adım {step}',
+    'previous': 'Önceki',
+    'back': 'Geri',
+    'next': 'Sonraki',
+    'continue': 'Devam',
+
+    'submit': 'Gönder',
+    'submitting_short': 'Gönderiliyor'
   },
   gr: {
     'book_transfer': 'Κράτηση Μεταφοράς',
