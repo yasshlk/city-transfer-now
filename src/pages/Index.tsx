@@ -1,6 +1,5 @@
 import Header from '@/components/Header';
 import MobileHeader from '@/components/MobileHeader';
-import Hero from '@/components/Hero';
 import MultilingualBookingForm from '@/components/MultilingualBookingForm';
 import Features from '@/components/Features';
 import Testimonials from '@/components/Testimonials';
@@ -21,8 +20,6 @@ const Index = () => {
       <SEOHead />
       <div className="min-h-screen bg-background">
         {isMobile ? <MobileHeader /> : <Header />}
-        
-        <Hero />
         
         {/* Booking Form Section */}
         <section id="booking-form" className="py-8 md:py-16 bg-gray-50">
