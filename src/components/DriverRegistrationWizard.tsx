@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -54,7 +54,8 @@ import {
   Building,
   Navigation,
   Settings,
-  Heart
+  Heart,
+  AlertOctagon
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -105,13 +106,34 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
   const [submissionProgress, setSubmissionProgress] = useState(0);
   const [isSuccess, setIsSuccess] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({});
+  const [showErrorAlert, setShowErrorAlert] = useState(false);
+  const [errorAlertMessage, setErrorAlertMessage] = useState('');
   const totalSteps = 5;
+
+  // Auto-scroll to first error field when errors change
+  useEffect(() => {
+    if (Object.keys(errors).length > 0) {
+      const firstErrorField = Object.keys(errors)[0];
+      const errorElement = document.getElementById(firstErrorField);
+      if (errorElement) {
+        errorElement.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'center' 
+        });
+        errorElement.focus();
+      }
+    }
+  }, [errors]);
 
   const handleInputChange = (field: keyof DriverRegistrationData, value: unknown) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     // Clear error when user starts typing
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: '' }));
+    }
+    // Hide error alert when user starts correcting
+    if (showErrorAlert) {
+      setShowErrorAlert(false);
     }
   };
 
@@ -121,6 +143,10 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
       setFormData(prev => ({ ...prev, languages: [...currentLanguages, language] }));
     } else {
       setFormData(prev => ({ ...prev, languages: currentLanguages.filter(l => l !== language) }));
+    }
+    // Clear language error when user makes changes
+    if (errors.languages) {
+      setErrors(prev => ({ ...prev, languages: '' }));
     }
   };
 
@@ -136,20 +162,30 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
         [day]: checked
       }
     }));
+    // Clear available days error when user makes changes
+    if (errors.availableDays) {
+      setErrors(prev => ({ ...prev, availableDays: '' }));
+    }
   };
 
   const handleFileChange = (type: 'licenseFile' | 'idFile', file: File | null) => {
     if (file) {
       // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
-        toast.error('File size must be less than 5MB');
+        const errorMsg = 'File size must be less than 5MB';
+        setErrors(prev => ({ ...prev, [type]: errorMsg }));
+        setErrorAlertMessage(errorMsg);
+        setShowErrorAlert(true);
         return;
       }
       
       // Validate file type
       const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'application/pdf'];
       if (!allowedTypes.includes(file.type)) {
-        toast.error('Please upload a valid image (JPEG, PNG) or PDF file');
+        const errorMsg = 'Please upload a valid image (JPEG, PNG) or PDF file';
+        setErrors(prev => ({ ...prev, [type]: errorMsg }));
+        setErrorAlertMessage(errorMsg);
+        setShowErrorAlert(true);
         return;
       }
 
@@ -187,11 +223,11 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
       case 2: // Vehicle Information
         if (!formData.vehicleBrand.trim()) newErrors.vehicleBrand = 'Vehicle brand is required';
         if (!formData.licensePlate.trim()) newErrors.licensePlate = 'License plate is required';
-        if (!formData.seats.trim()) newErrors.seats = 'Number of seats is required';
+        if (!formData.seats) newErrors.seats = 'Number of seats is required';
         break;
       
       case 3: // Experience & Services
-        if (!formData.experience.trim()) newErrors.experience = 'Years of experience is required';
+        if (!formData.experience) newErrors.experience = 'Years of experience is required';
         if (formData.languages.length === 0) newErrors.languages = 'At least one language is required';
         break;
       
@@ -210,17 +246,29 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
     }
 
     setErrors(newErrors);
+    
+    // Show error alert if there are validation errors
+    if (Object.keys(newErrors).length > 0) {
+      const firstError = Object.values(newErrors)[0];
+      setErrorAlertMessage(`Please fix the following errors: ${firstError}`);
+      setShowErrorAlert(true);
+    } else {
+      setShowErrorAlert(false);
+    }
+    
     return Object.keys(newErrors).length === 0;
   };
 
   const nextStep = () => {
     if (validateStep(currentStep)) {
       setCurrentStep(prev => Math.min(prev + 1, totalSteps));
+      setShowErrorAlert(false);
     }
   };
 
   const prevStep = () => {
     setCurrentStep(prev => Math.max(prev - 1, 1));
+    setShowErrorAlert(false);
   };
 
   const resetForm = () => {
@@ -255,6 +303,7 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
     setCurrentStep(1);
     setIsSuccess(false);
     setUploadProgress({});
+    setShowErrorAlert(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -266,6 +315,7 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
 
     setIsSubmitting(true);
     setSubmissionProgress(0);
+    setShowErrorAlert(false);
 
     try {
       // Simulate progress
@@ -289,13 +339,37 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
         toast.success('Registration submitted successfully!');
         onSuccess?.(response.driverId);
       } else {
-        toast.error(response.error || 'Registration failed');
-        onError?.(response.error || 'Registration failed');
+        // Handle specific error types with better error messages
+        let errorMessage = response.error || 'Registration failed';
+        
+        if (errorMessage.includes('license number') || errorMessage.includes('license_number')) {
+          errorMessage = 'This license number is already registered. Please use a different license.';
+          setCurrentStep(1);
+          setErrors({ licenseNumber: errorMessage });
+        } else if (errorMessage.includes('license plate') || errorMessage.includes('license_plate')) {
+          errorMessage = 'This license plate is already registered. Please use a different vehicle.';
+          setCurrentStep(2);
+          setErrors({ licensePlate: errorMessage });
+        } else if (errorMessage.includes('phone') || errorMessage.includes('whatsapp')) {
+          errorMessage = 'This phone number is already registered. Please use a different number.';
+          setCurrentStep(1);
+          setErrors({ whatsapp: errorMessage });
+        } else if (errorMessage.includes('email')) {
+          errorMessage = 'This email address is already registered. Please use a different email.';
+          setCurrentStep(1);
+          setErrors({ email: errorMessage });
+        }
+        
+        setErrorAlertMessage(errorMessage);
+        setShowErrorAlert(true);
+        onError?.(errorMessage);
       }
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred';
       logger.error('Driver registration error:', error);
-      toast.error('An unexpected error occurred');
-      onError?.('An unexpected error occurred');
+      setErrorAlertMessage(errorMessage);
+      setShowErrorAlert(true);
+      onError?.(errorMessage);
     } finally {
       setIsSubmitting(false);
     }
@@ -420,9 +494,12 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
                   value={formData.fullName}
                   onChange={(e) => handleInputChange('fullName', e.target.value)}
                   placeholder="Enter your full name"
-                  className={errors.fullName ? 'border-red-500' : ''}
+                  className={errors.fullName ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}
                 />
-                {errors.fullName && <p className="text-sm text-red-500">{errors.fullName}</p>}
+                {errors.fullName && <p className="text-sm text-red-500 flex items-center gap-1">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.fullName}
+                </p>}
               </div>
 
               <div className="space-y-2">
@@ -432,9 +509,12 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
                   value={formData.whatsapp}
                   onChange={(e) => handleInputChange('whatsapp', e.target.value)}
                   placeholder="+90 5XX XXX XXXX"
-                  className={errors.whatsapp ? 'border-red-500' : ''}
+                  className={errors.whatsapp ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}
                 />
-                {errors.whatsapp && <p className="text-sm text-red-500">{errors.whatsapp}</p>}
+                {errors.whatsapp && <p className="text-sm text-red-500 flex items-center gap-1">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.whatsapp}
+                </p>}
               </div>
 
               <div className="space-y-2">
@@ -445,9 +525,12 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
                   value={formData.email}
                   onChange={(e) => handleInputChange('email', e.target.value)}
                   placeholder="your.email@example.com"
-                  className={errors.email ? 'border-red-500' : ''}
+                  className={errors.email ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}
                 />
-                {errors.email && <p className="text-sm text-red-500">{errors.email}</p>}
+                {errors.email && <p className="text-sm text-red-500 flex items-center gap-1">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.email}
+                </p>}
               </div>
 
               <div className="space-y-2">
@@ -457,9 +540,12 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
                   value={formData.licenseNumber}
                   onChange={(e) => handleInputChange('licenseNumber', e.target.value)}
                   placeholder="Enter your license number"
-                  className={errors.licenseNumber ? 'border-red-500' : ''}
+                  className={errors.licenseNumber ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}
                 />
-                {errors.licenseNumber && <p className="text-sm text-red-500">{errors.licenseNumber}</p>}
+                {errors.licenseNumber && <p className="text-sm text-red-500 flex items-center gap-1">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.licenseNumber}
+                </p>}
               </div>
             </div>
           </div>
@@ -486,9 +572,12 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
                   value={formData.vehicleBrand}
                   onChange={(e) => handleInputChange('vehicleBrand', e.target.value)}
                   placeholder="e.g., Toyota Corolla"
-                  className={errors.vehicleBrand ? 'border-red-500' : ''}
+                  className={errors.vehicleBrand ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}
                 />
-                {errors.vehicleBrand && <p className="text-sm text-red-500">{errors.vehicleBrand}</p>}
+                {errors.vehicleBrand && <p className="text-sm text-red-500 flex items-center gap-1">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.vehicleBrand}
+                </p>}
               </div>
 
               <div className="space-y-2">
@@ -498,15 +587,18 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
                   value={formData.licensePlate}
                   onChange={(e) => handleInputChange('licensePlate', e.target.value)}
                   placeholder="e.g., KK 1234 AB"
-                  className={errors.licensePlate ? 'border-red-500' : ''}
+                  className={errors.licensePlate ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}
                 />
-                {errors.licensePlate && <p className="text-sm text-red-500">{errors.licensePlate}</p>}
+                {errors.licensePlate && <p className="text-sm text-red-500 flex items-center gap-1">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.licensePlate}
+                </p>}
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="seats">Number of Seats *</Label>
                 <Select value={formData.seats} onValueChange={(value) => handleInputChange('seats', value)}>
-                  <SelectTrigger className={errors.seats ? 'border-red-500' : ''}>
+                  <SelectTrigger className={errors.seats ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}>
                     <SelectValue placeholder="Select number of seats" />
                   </SelectTrigger>
                   <SelectContent>
@@ -517,7 +609,10 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
                     <SelectItem value="8">8+ Seats</SelectItem>
                   </SelectContent>
                 </Select>
-                {errors.seats && <p className="text-sm text-red-500">{errors.seats}</p>}
+                {errors.seats && <p className="text-sm text-red-500 flex items-center gap-1">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.seats}
+                </p>}
               </div>
 
               <div className="space-y-2">
@@ -552,7 +647,7 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
               <div className="space-y-2">
                 <Label htmlFor="experience">Years of Experience *</Label>
                 <Select value={formData.experience} onValueChange={(value) => handleInputChange('experience', value)}>
-                  <SelectTrigger className={errors.experience ? 'border-red-500' : ''}>
+                  <SelectTrigger className={errors.experience ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}>
                     <SelectValue placeholder="Select years of experience" />
                   </SelectTrigger>
                   <SelectContent>
@@ -563,7 +658,10 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
                     <SelectItem value="10+">10+ years</SelectItem>
                   </SelectContent>
                 </Select>
-                {errors.experience && <p className="text-sm text-red-500">{errors.experience}</p>}
+                {errors.experience && <p className="text-sm text-red-500 flex items-center gap-1">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.experience}
+                </p>}
               </div>
 
               <div className="space-y-2">
@@ -580,7 +678,10 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
                     </div>
                   ))}
                 </div>
-                {errors.languages && <p className="text-sm text-red-500">{errors.languages}</p>}
+                {errors.languages && <p className="text-sm text-red-500 flex items-center gap-1">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.languages}
+                </p>}
               </div>
 
               <div className="space-y-2">
@@ -621,9 +722,12 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
                   type="time"
                   value={formData.operationStartTime}
                   onChange={(e) => handleInputChange('operationStartTime', e.target.value)}
-                  className={errors.operationStartTime ? 'border-red-500' : ''}
+                  className={errors.operationStartTime ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}
                 />
-                {errors.operationStartTime && <p className="text-sm text-red-500">{errors.operationStartTime}</p>}
+                {errors.operationStartTime && <p className="text-sm text-red-500 flex items-center gap-1">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.operationStartTime}
+                </p>}
               </div>
 
               <div className="space-y-2">
@@ -633,9 +737,12 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
                   type="time"
                   value={formData.operationEndTime}
                   onChange={(e) => handleInputChange('operationEndTime', e.target.value)}
-                  className={errors.operationEndTime ? 'border-red-500' : ''}
+                  className={errors.operationEndTime ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}
                 />
-                {errors.operationEndTime && <p className="text-sm text-red-500">{errors.operationEndTime}</p>}
+                {errors.operationEndTime && <p className="text-sm text-red-500 flex items-center gap-1">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.operationEndTime}
+                </p>}
               </div>
 
               <div className="md:col-span-2 space-y-2">
@@ -660,7 +767,10 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
                     </div>
                   ))}
                 </div>
-                {errors.availableDays && <p className="text-sm text-red-500">{errors.availableDays}</p>}
+                {errors.availableDays && <p className="text-sm text-red-500 flex items-center gap-1">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.availableDays}
+                </p>}
               </div>
             </div>
           </div>
@@ -682,7 +792,9 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label htmlFor="licenseFile">Driver License *</Label>
-                <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition-colors">
+                <div className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+                  errors.licenseFile ? 'border-red-500 bg-red-50' : 'border-gray-300 hover:border-blue-500'
+                }`}>
                   <Upload className="h-8 w-8 text-gray-400 mx-auto mb-2" />
                   <input
                     id="licenseFile"
@@ -712,12 +824,17 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
                     <Progress value={uploadProgress.licenseFile} className="mt-2" />
                   )}
                 </div>
-                {errors.licenseFile && <p className="text-sm text-red-500">{errors.licenseFile}</p>}
+                {errors.licenseFile && <p className="text-sm text-red-500 flex items-center gap-1">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.licenseFile}
+                </p>}
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="idFile">ID Document *</Label>
-                <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition-colors">
+                <div className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+                  errors.idFile ? 'border-red-500 bg-red-50' : 'border-gray-300 hover:border-blue-500'
+                }`}>
                   <Upload className="h-8 w-8 text-gray-400 mx-auto mb-2" />
                   <input
                     id="idFile"
@@ -747,7 +864,10 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
                     <Progress value={uploadProgress.idFile} className="mt-2" />
                   )}
                 </div>
-                {errors.idFile && <p className="text-sm text-red-500">{errors.idFile}</p>}
+                {errors.idFile && <p className="text-sm text-red-500 flex items-center gap-1">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.idFile}
+                </p>}
               </div>
 
               <div className="md:col-span-2 space-y-2">
@@ -761,7 +881,10 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
                     I accept the terms and conditions and privacy policy
                   </Label>
                 </div>
-                {errors.acceptTerms && <p className="text-sm text-red-500">{errors.acceptTerms}</p>}
+                {errors.acceptTerms && <p className="text-sm text-red-500 flex items-center gap-1">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.acceptTerms}
+                </p>}
               </div>
             </div>
           </div>
@@ -804,6 +927,16 @@ export const DriverRegistrationWizard: React.FC<DriverRegistrationWizardProps> =
       {renderStepIndicator()}
       
       {currentStep === 1 && renderBenefits()}
+
+      {/* Error Alert - Prominent Display */}
+      {showErrorAlert && (
+        <Alert className="mb-6 border-red-200 bg-red-50">
+          <AlertOctagon className="h-4 w-4 text-red-600" />
+          <AlertDescription className="text-red-800 font-medium">
+            {errorAlertMessage}
+          </AlertDescription>
+        </Alert>
+      )}
 
       <Card className="shadow-lg">
         <CardHeader>
