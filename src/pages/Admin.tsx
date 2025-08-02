@@ -1504,7 +1504,18 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
         <Card>
           <CardHeader>
             <div className="flex justify-between items-center">
-              <CardTitle>All Bookings ({filteredBookings.length})</CardTitle>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={selectAllBookings}
+                    onChange={handleSelectAllBookings}
+                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  />
+                  <span className="text-sm text-gray-600">Select All</span>
+                </div>
+                <CardTitle>All Bookings ({filteredBookings.length})</CardTitle>
+              </div>
               <Badge variant="secondary" className="bg-blue-100 text-blue-700">
                 {bookings.length} total
               </Badge>
@@ -1523,6 +1534,14 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
                   <div key={booking.id} className="group relative bg-white border border-gray-200 rounded-lg p-3 hover:shadow-md transition-all duration-200 hover:border-blue-300">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3 flex-1">
+                        {/* Checkbox for multiple selection */}
+                        <input
+                          type="checkbox"
+                          checked={selectedBookings.has(booking.id)}
+                          onChange={() => handleSelectBooking(booking.id)}
+                          className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        />
+                        
                         <div className="relative">
                           <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-md">
                             <Calendar className="h-5 w-5 text-white" />
