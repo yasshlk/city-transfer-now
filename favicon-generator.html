@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cyprus Transfer Favicon Generator</title>
+    <title>Favicon Generator</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -53,36 +53,15 @@
             border-radius: 4px;
             margin: 20px 0;
         }
-        .enhanced-info {
-            background: #f0fdf4;
-            padding: 15px;
-            border-radius: 4px;
-            margin: 20px 0;
-            border-left: 4px solid #059669;
-        }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>Cyprus Transfer Favicon Generator</h1>
         
-        <div class="enhanced-info">
-            <h3>✨ Enhanced Design Features:</h3>
-            <ul>
-                <li><strong>Triple gradient background</strong> - Blue to green with middle blue transition</li>
-                <li><strong>Enhanced car design</strong> - Better proportions and details</li>
-                <li><strong>Window reflections</strong> - Realistic glass effect</li>
-                <li><strong>Detailed wheels</strong> - Multi-layer design with centers</li>
-                <li><strong>Glowing headlights</strong> - Yellow with white centers</li>
-                <li><strong>Professional license plate</strong> - Dark background with "CT" branding</li>
-                <li><strong>Subtle highlights</strong> - Car body reflections</li>
-            </ul>
-        </div>
-        
         <div class="instructions">
             <h3>Instructions:</h3>
             <ol>
-                <li>Click "Generate Favicons" to create all sizes</li>
                 <li>Right-click on each favicon size below</li>
                 <li>Select "Save image as..."</li>
                 <li>Save with appropriate filename (e.g., favicon-16x16.png)</li>
@@ -95,8 +74,8 @@
         </div>
 
         <div>
-            <button onclick="generateFavicons()">Generate Enhanced Favicons</button>
-            <button onclick="downloadAll()">Download All Sizes</button>
+            <button onclick="generateFavicons()">Generate Favicons</button>
+            <button onclick="downloadAll()">Download All</button>
         </div>
     </div>
 
@@ -112,110 +91,65 @@
                 canvas.height = size;
                 const ctx = canvas.getContext('2d');
 
-                const scale = size / 32;
-
-                // Create triple gradient background
+                // Create gradient background
                 const gradient = ctx.createLinearGradient(0, 0, size, size);
                 gradient.addColorStop(0, '#1e40af');
-                gradient.addColorStop(0.5, '#3b82f6');
                 gradient.addColorStop(1, '#059669');
                 
-                // Draw background circle with shadow
+                // Draw background circle
                 ctx.fillStyle = gradient;
                 ctx.beginPath();
                 ctx.arc(size/2, size/2, size/2 - 2, 0, 2 * Math.PI);
                 ctx.fill();
 
-                // Add subtle shadow
-                ctx.shadowColor = 'rgba(0,0,0,0.2)';
-                ctx.shadowBlur = 2;
-                ctx.shadowOffsetX = 0;
-                ctx.shadowOffsetY = 1;
-
-                // Draw car body with better proportions
+                // Draw car body (scaled)
+                const scale = size / 32;
                 ctx.fillStyle = '#ffffff';
-                ctx.fillRect(4 * scale, 10 * scale, 24 * scale, 10 * scale);
-                ctx.shadowBlur = 0;
+                ctx.fillRect(5 * scale, 11 * scale, 22 * scale, 9 * scale);
                 
-                // Draw car windows with gradient
-                const windowGradient = ctx.createLinearGradient(6 * scale, 11 * scale, 14 * scale, 17 * scale);
-                windowGradient.addColorStop(0, 'rgba(30, 64, 175, 0.9)');
-                windowGradient.addColorStop(1, 'rgba(59, 130, 246, 0.9)');
+                // Draw car windows
+                ctx.fillStyle = '#1e40af';
+                ctx.globalAlpha = 0.9;
+                ctx.fillRect(7 * scale, 12 * scale, 7 * scale, 5 * scale);
+                ctx.fillRect(18 * scale, 12 * scale, 7 * scale, 5 * scale);
+                ctx.globalAlpha = 1;
                 
-                ctx.fillStyle = windowGradient;
-                ctx.fillRect(6 * scale, 11 * scale, 8 * scale, 6 * scale);
-                ctx.fillRect(18 * scale, 11 * scale, 8 * scale, 6 * scale);
-                
-                // Draw window reflections
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-                ctx.fillRect(6.5 * scale, 11.5 * scale, 2 * scale, 1 * scale);
-                ctx.fillRect(18.5 * scale, 11.5 * scale, 2 * scale, 1 * scale);
-                
-                // Draw wheels with better detail
+                // Draw wheels
                 ctx.fillStyle = '#374151';
                 ctx.beginPath();
-                ctx.arc(8 * scale, 22 * scale, 3 * scale, 0, 2 * Math.PI);
+                ctx.arc(9 * scale, 21 * scale, 2.5 * scale, 0, 2 * Math.PI);
                 ctx.fill();
                 ctx.beginPath();
-                ctx.arc(24 * scale, 22 * scale, 3 * scale, 0, 2 * Math.PI);
+                ctx.arc(23 * scale, 21 * scale, 2.5 * scale, 0, 2 * Math.PI);
                 ctx.fill();
                 
                 // Draw wheel centers
                 ctx.fillStyle = '#ffffff';
                 ctx.beginPath();
-                ctx.arc(8 * scale, 22 * scale, 1.5 * scale, 0, 2 * Math.PI);
+                ctx.arc(9 * scale, 21 * scale, 1 * scale, 0, 2 * Math.PI);
                 ctx.fill();
                 ctx.beginPath();
-                ctx.arc(24 * scale, 22 * scale, 1.5 * scale, 0, 2 * Math.PI);
+                ctx.arc(23 * scale, 21 * scale, 1 * scale, 0, 2 * Math.PI);
                 ctx.fill();
                 
-                // Draw wheel inner circles
-                ctx.fillStyle = '#374151';
-                ctx.beginPath();
-                ctx.arc(8 * scale, 22 * scale, 0.8 * scale, 0, 2 * Math.PI);
-                ctx.fill();
-                ctx.beginPath();
-                ctx.arc(24 * scale, 22 * scale, 0.8 * scale, 0, 2 * Math.PI);
-                ctx.fill();
-                
-                // Draw headlights with glow effect
+                // Draw headlights
                 ctx.fillStyle = '#fbbf24';
                 ctx.beginPath();
-                ctx.arc(5 * scale, 14 * scale, 1 * scale, 0, 2 * Math.PI);
+                ctx.arc(6 * scale, 14 * scale, 0.8 * scale, 0, 2 * Math.PI);
                 ctx.fill();
                 ctx.beginPath();
-                ctx.arc(27 * scale, 14 * scale, 1 * scale, 0, 2 * Math.PI);
+                ctx.arc(26 * scale, 14 * scale, 0.8 * scale, 0, 2 * Math.PI);
                 ctx.fill();
                 
-                // Draw headlight centers
-                ctx.fillStyle = '#ffffff';
-                ctx.beginPath();
-                ctx.arc(5 * scale, 14 * scale, 0.5 * scale, 0, 2 * Math.PI);
-                ctx.fill();
-                ctx.beginPath();
-                ctx.arc(27 * scale, 14 * scale, 0.5 * scale, 0, 2 * Math.PI);
-                ctx.fill();
-                
-                // Draw license plate with better styling
+                // Draw license plate
                 ctx.fillStyle = '#374151';
-                ctx.fillRect(10 * scale, 17 * scale, 12 * scale, 3 * scale);
-                ctx.fillStyle = '#1f2937';
-                ctx.fillRect(10.5 * scale, 17.5 * scale, 11 * scale, 2 * scale);
+                ctx.fillRect(11 * scale, 18 * scale, 10 * scale, 2.5 * scale);
                 
                 // Add text
                 ctx.fillStyle = '#ffffff';
-                ctx.font = `bold ${8 * scale}px Arial`;
+                ctx.font = `${7 * scale}px Arial`;
                 ctx.textAlign = 'center';
-                ctx.fillText('CT', size/2, 19.2 * scale);
-                
-                // Add subtle highlights
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
-                ctx.beginPath();
-                ctx.arc(12 * scale, 12 * scale, 0.5 * scale, 0, 2 * Math.PI);
-                ctx.fill();
-                ctx.beginPath();
-                ctx.arc(20 * scale, 12 * scale, 0.5 * scale, 0, 2 * Math.PI);
-                ctx.fill();
+                ctx.fillText('CT', size/2, 19.8 * scale);
 
                 const div = document.createElement('div');
                 div.className = 'favicon-size';
