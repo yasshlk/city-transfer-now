@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,11 +8,23 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Upload, User, Car, MapPin, Clock, FileText, AlertTriangle, Loader2, X, CheckCircle, AlertCircle, ArrowLeft, ArrowRight, Globe } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Upload, User, Car, MapPin, Clock, FileText, AlertTriangle, Loader2, X, CheckCircle, AlertCircle, ArrowLeft, ArrowRight, Globe, Save, Wifi, WifiOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { registerDriver, DriverRegistrationData } from '@/services/driverService';
 import { logger } from '@/lib/logger';
+
+// Debounce utility for auto-save
+const debounce = (func: Function, wait: number) => {
+  let timeout: NodeJS.Timeout;
+  return (...args: any[]) => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => func.apply(null, args), wait);
+  };
+};
 
 const DriverRegistrationForm = () => {
   const { t } = useLanguage();
@@ -46,16 +58,148 @@ const DriverRegistrationForm = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [isValidating, setIsValidating] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [submissionProgress, setSubmissionProgress] = useState(0);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [autoSaveStatus, setAutoSaveStatus] = useState<'saved' | 'saving' | 'error' | null>(null);
+  const [lastSaved, setLastSaved] = useState<Date | null>(null);
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
   const totalSteps = 5;
+  const autoSaveTimeoutRef = useRef<NodeJS.Timeout>();
 
-  const handleInputChange = (field: keyof DriverRegistrationData, value: unknown) => {
+  // Auto-save functionality
+  const saveToLocalStorage = useCallback(
+    debounce((data: DriverRegistrationData) => {
+      try {
+        localStorage.setItem('driver_registration_draft', JSON.stringify(data));
+        setAutoSaveStatus('saved');
+        setLastSaved(new Date());
+        logger.info('Form data auto-saved to localStorage');
+      } catch (error) {
+        setAutoSaveStatus('error');
+        logger.error('Failed to auto-save form data', { error });
+      }
+    }, 1000),
+    []
+  );
+
+  // Load saved data on component mount
+  useEffect(() => {
+    const savedData = localStorage.getItem('driver_registration_draft');
+    if (savedData) {
+      try {
+        const parsedData = JSON.parse(savedData);
+        setFormData(parsedData);
+        toast.info('Draft loaded from previous session');
+        logger.info('Loaded saved form data from localStorage');
+      } catch (error) {
+        logger.error('Failed to load saved form data', { error });
+      }
+    }
+  }, []);
+
+  // Auto-save on form data changes
+  useEffect(() => {
+    if (Object.keys(formData).length > 0) {
+      setAutoSaveStatus('saving');
+      saveToLocalStorage(formData);
+    }
+  }, [formData, saveToLocalStorage]);
+
+  // Online/offline detection
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  // Real-time validation
+  const validateField = async (field: string, value: any): Promise<string> => {
+    setIsValidating(true);
+    
+    // Simulate async validation
+    await new Promise(resolve => setTimeout(resolve, 300));
+    
+    let error = '';
+    
+    switch (field) {
+      case 'fullName':
+        if (!value || value.trim().length < 2) {
+          error = 'Name must be at least 2 characters';
+        } else if (value.trim().length > 50) {
+          error = 'Name must be less than 50 characters';
+        }
+        break;
+      case 'whatsapp':
+        if (!value) {
+          error = 'WhatsApp number is required';
+        } else if (!/^\+?[\d\s\-\(\)]+$/.test(value)) {
+          error = 'Please enter a valid phone number';
+        }
+        break;
+      case 'email':
+        if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+          error = 'Please enter a valid email address';
+        }
+        break;
+      case 'licenseNumber':
+        if (!value) {
+          error = 'License number is required';
+        } else if (value.length < 5) {
+          error = 'License number must be at least 5 characters';
+        }
+        break;
+      case 'vehicleBrand':
+        if (!value) {
+          error = 'Vehicle brand is required';
+        }
+        break;
+      case 'licensePlate':
+        if (!value) {
+          error = 'License plate is required';
+        } else if (!/^[A-Z0-9\s\-]+$/i.test(value)) {
+          error = 'Please enter a valid license plate';
+        }
+        break;
+      case 'seats':
+        if (!value) {
+          error = 'Number of seats is required';
+        } else if (isNaN(Number(value)) || Number(value) < 2 || Number(value) > 20) {
+          error = 'Please enter a valid number of seats (2-20)';
+        }
+        break;
+    }
+    
+    setIsValidating(false);
+    return error;
+  };
+
+  const handleInputChange = async (field: keyof DriverRegistrationData, value: unknown) => {
     setFormData(prev => ({ ...prev, [field]: value }));
-    // Clear error when user starts typing
+    
+    // Clear existing error
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: '' }));
+    }
+    if (fieldErrors[field]) {
+      setFieldErrors(prev => ({ ...prev, [field]: '' }));
+    }
+    
+    // Real-time validation for text fields
+    if (typeof value === 'string' && ['fullName', 'whatsapp', 'email', 'licenseNumber', 'vehicleBrand', 'licensePlate', 'seats'].includes(field)) {
+      const error = await validateField(field, value);
+      if (error) {
+        setFieldErrors(prev => ({ ...prev, [field]: error }));
+      }
     }
   };
 
@@ -106,6 +250,118 @@ const DriverRegistrationForm = () => {
     // Clear error for this field
     setErrors(prev => ({ ...prev, [type]: '' }));
   };
+
+  // Enhanced progress calculation
+  const calculateProgress = (): number => {
+    const requiredFields = [
+      'fullName', 'whatsapp', 'licenseNumber', 'vehicleBrand', 
+      'licensePlate', 'seats', 'operationStartTime', 'operationEndTime'
+    ];
+    
+    const completedFields = requiredFields.filter(field => {
+      const value = formData[field as keyof DriverRegistrationData];
+      if (typeof value === 'string') {
+        return value.trim() !== '';
+      }
+      if (typeof value === 'boolean') {
+        return value === true;
+      }
+      if (typeof value === 'number') {
+        return value > 0;
+      }
+      return !!value;
+    }).length;
+    
+    const daysSelected = Object.values(formData.availableDays).filter(day => day).length;
+    const filesUploaded = (formData.licenseFile ? 1 : 0) + (formData.idFile ? 1 : 0);
+    
+    const totalProgress = (completedFields / requiredFields.length) * 0.6 + 
+                         (daysSelected / 7) * 0.2 + 
+                         (filesUploaded / 2) * 0.2;
+    
+    return Math.round(totalProgress * 100);
+  };
+
+  const progress = calculateProgress();
+
+  // Enhanced progress indicator component
+  const renderProgressIndicator = () => (
+    <div className="mb-6">
+      <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center gap-2">
+          <h3 className="text-lg font-semibold">Registration Progress</h3>
+          <Badge variant={progress >= 100 ? "default" : "secondary"}>
+            {progress}% Complete
+          </Badge>
+        </div>
+        <div className="flex items-center gap-2 text-sm text-gray-600">
+          {autoSaveStatus === 'saving' && (
+            <div className="flex items-center gap-1">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Saving...</span>
+            </div>
+          )}
+          {autoSaveStatus === 'saved' && (
+            <div className="flex items-center gap-1 text-green-600">
+              <Save className="h-4 w-4" />
+              <span>Saved</span>
+            </div>
+          )}
+          {autoSaveStatus === 'error' && (
+            <div className="flex items-center gap-1 text-red-600">
+              <AlertCircle className="h-4 w-4" />
+              <span>Save failed</span>
+            </div>
+          )}
+          {!isOnline && (
+            <div className="flex items-center gap-1 text-orange-600">
+              <WifiOff className="h-4 w-4" />
+              <span>Offline</span>
+            </div>
+          )}
+        </div>
+      </div>
+      
+      <Progress value={progress} className="h-3" />
+      
+      <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-gray-600">
+        <div className="flex items-center gap-1">
+          <CheckCircle className={`h-3 w-3 ${progress >= 60 ? 'text-green-500' : 'text-gray-400'}`} />
+          <span>Basic Info</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <CheckCircle className={`h-3 w-3 ${progress >= 80 ? 'text-green-500' : 'text-gray-400'}`} />
+          <span>Documents</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <CheckCircle className={`h-3 w-3 ${progress >= 100 ? 'text-green-500' : 'text-gray-400'}`} />
+          <span>Complete</span>
+        </div>
+      </div>
+    </div>
+  );
+
+  // Mobile-optimized step indicator
+  const renderMobileStepIndicator = () => (
+    <div className="mb-6 sm:hidden">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-xl font-bold">Step {currentStep} of {totalSteps}</h2>
+        <div className="text-sm text-gray-600">{progress}% Complete</div>
+      </div>
+      <div className="flex items-center gap-2">
+        {Array.from({ length: totalSteps }, (_, i) => (
+          <div
+            key={i}
+            className={`flex-1 h-2 rounded-full transition-all duration-300 ${
+              i + 1 <= currentStep 
+                ? 'bg-gradient-to-r from-blue-500 to-purple-500' 
+                : 'bg-gray-200'
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
 
   // Validation functions
   const validateStep = (step: number): boolean => {
@@ -323,9 +579,14 @@ const DriverRegistrationForm = () => {
                   value={formData.fullName}
                   onChange={(e) => handleInputChange('fullName', e.target.value)}
                   placeholder={t('your_full_name')}
-                  className={errors.fullName ? 'border-red-500' : ''}
+                  className={`h-12 sm:h-10 text-base ${errors.fullName || fieldErrors.fullName ? 'border-red-500' : ''} ${isValidating ? 'animate-pulse' : ''}`}
                 />
-                {errors.fullName && <p className="text-red-500 text-sm">{errors.fullName}</p>}
+                {(errors.fullName || fieldErrors.fullName) && (
+                  <p className="text-red-500 text-sm flex items-center gap-1">
+                    <AlertCircle className="h-3 w-3" />
+                    {errors.fullName || fieldErrors.fullName}
+                  </p>
+                )}
               </div>
               
               <div className="space-y-2">
@@ -336,9 +597,14 @@ const DriverRegistrationForm = () => {
                   value={formData.whatsapp}
                   onChange={(e) => handleInputChange('whatsapp', e.target.value)}
                   placeholder={t('whatsapp_placeholder')}
-                  className={errors.whatsapp ? 'border-red-500' : ''}
+                  className={`h-12 sm:h-10 text-base ${errors.whatsapp || fieldErrors.whatsapp ? 'border-red-500' : ''} ${isValidating ? 'animate-pulse' : ''}`}
                 />
-                {errors.whatsapp && <p className="text-red-500 text-sm">{errors.whatsapp}</p>}
+                {(errors.whatsapp || fieldErrors.whatsapp) && (
+                  <p className="text-red-500 text-sm flex items-center gap-1">
+                    <AlertCircle className="h-3 w-3" />
+                    {errors.whatsapp || fieldErrors.whatsapp}
+                  </p>
+                )}
               </div>
               
               <div className="space-y-2 sm:col-span-2">
@@ -397,8 +663,8 @@ const DriverRegistrationForm = () => {
               
               <div className="space-y-2 sm:col-span-2">
                 <Label htmlFor="licenseUpload">{t('license_upload')}</Label>
-                <div className={`border-2 border-dashed rounded-lg p-6 text-center ${errors.licenseFile ? 'border-red-500' : 'border-muted-foreground/25'}`}>
-                  <Upload className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                <div className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors hover:border-primary ${errors.licenseFile ? 'border-red-500' : 'border-muted-foreground/25'}`}>
+                  <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
                   <Input
                     id="licenseUpload"
                     type="file"
@@ -406,12 +672,31 @@ const DriverRegistrationForm = () => {
                     onChange={(e) => handleFileChange('licenseFile', e.target.files?.[0] || null)}
                     className="hidden"
                   />
-                  <Label htmlFor="licenseUpload" className="cursor-pointer text-primary hover:underline">
-                    {formData.licenseFile ? formData.licenseFile.name : t('click_upload_license')}
+                  <Label htmlFor="licenseUpload" className="cursor-pointer text-primary hover:underline block">
+                    {formData.licenseFile ? (
+                      <div className="flex items-center gap-2 text-green-600">
+                        <CheckCircle className="h-4 w-4" />
+                        <span className="truncate">{formData.licenseFile.name}</span>
+                        <span className="text-xs text-gray-500">({(formData.licenseFile.size / 1024 / 1024).toFixed(1)}MB)</span>
+                      </div>
+                    ) : (
+                      <div>
+                        <p className="text-base font-medium">{t('click_upload_license')}</p>
+                        <p className="text-sm text-muted-foreground mt-1">{t('file_format')}</p>
+                        <div className="mt-2 p-2 bg-gray-50 rounded text-xs text-gray-600">
+                          <p>📱 Tap to upload on mobile</p>
+                          <p>💻 Drag & drop on desktop</p>
+                        </div>
+                      </div>
+                    )}
                   </Label>
-                  <p className="text-sm text-muted-foreground mt-1">{t('file_format')}</p>
                 </div>
-                {errors.licenseFile && <p className="text-red-500 text-sm">{errors.licenseFile}</p>}
+                {errors.licenseFile && (
+                  <p className="text-red-500 text-sm flex items-center gap-1">
+                    <AlertCircle className="h-3 w-3" />
+                    {errors.licenseFile}
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -764,30 +1049,45 @@ const DriverRegistrationForm = () => {
                 {t('join_team')}
               </p>
               
-              {/* Progress Indicator - Mobile Optimized */}
+              {/* Enhanced Progress Indicators */}
               <div className="mt-4 sm:mt-6">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs sm:text-sm text-muted-foreground">{t('step_of').replace('{current}', currentStep.toString()).replace('{total}', totalSteps.toString())}</span>
-                  <span className="text-xs sm:text-sm font-medium">{t('percent_complete').replace('{percent}', Math.round((currentStep / totalSteps) * 100).toString())}</span>
+                {/* Desktop Progress Indicator */}
+                <div className="hidden sm:block">
+                  {renderProgressIndicator()}
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div 
-                    className="bg-primary h-2 rounded-full transition-all duration-300"
-                    style={{ width: `${(currentStep / totalSteps) * 100}%` }}
-                  />
-                </div>
-                <div className="flex justify-between mt-2 text-xs text-muted-foreground">
-                  <span className="hidden sm:inline">{t('personal_info_step')}</span>
-                  <span className="hidden sm:inline">{t('driver_info_step')}</span>
-                  <span className="hidden sm:inline">{t('vehicle_info_step')}</span>
-                  <span className="hidden sm:inline">{t('languages_hours_step')}</span>
-                  <span className="hidden sm:inline">{t('documents_step')}</span>
-                  <span className="sm:hidden">{t('step').replace('{step}', currentStep.toString())}</span>
-                </div>
+                
+                {/* Mobile Progress Indicator */}
+                {renderMobileStepIndicator()}
               </div>
             </CardHeader>
             
             <CardContent className="p-2 sm:p-6">
+              {/* Auto-save and offline status */}
+              <div className="mb-4">
+                {!isOnline && (
+                  <Alert className="mb-4 border-orange-200 bg-orange-50">
+                    <WifiOff className="h-4 w-4" />
+                    <AlertDescription>
+                      You're currently offline. Your progress will be saved locally and synced when you're back online.
+                    </AlertDescription>
+                  </Alert>
+                )}
+                
+                {autoSaveStatus === 'saving' && (
+                  <div className="flex items-center gap-2 text-sm text-blue-600 mb-4">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Auto-saving your progress...</span>
+                  </div>
+                )}
+                
+                {autoSaveStatus === 'saved' && lastSaved && (
+                  <div className="flex items-center gap-2 text-sm text-green-600 mb-4">
+                    <Save className="h-4 w-4" />
+                    <span>Progress saved at {lastSaved.toLocaleTimeString()}</span>
+                  </div>
+                )}
+              </div>
+              
               <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
                 {renderStep()}
 
