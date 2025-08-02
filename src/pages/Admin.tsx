@@ -98,20 +98,24 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
   const [showRejectionModal, setShowRejectionModal] = useState(false);
   const [driverFilter, setDriverFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [driverDocuments, setDriverDocuments] = useState<DriverDocument[]>([]);
+  const [showDriverDocuments, setShowDriverDocuments] = useState(false);
+  const [selectedDriverForDocuments, setSelectedDriverForDocuments] = useState<Driver | null>(null);
   const [driverBookings, setDriverBookings] = useState<DriverBooking[]>([]);
+  const [showDriverBookings, setShowDriverBookings] = useState(false);
   const [driverVehicle, setDriverVehicle] = useState<DriverVehicle | null>(null);
+  const [showDriverVehicle, setShowDriverVehicle] = useState(false);
+  const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
+  const [editFormData, setEditFormData] = useState<Partial<Driver>>({});
+  const [vehicleFormData, setVehicleFormData] = useState<Partial<DriverVehicle>>({});
+
+  // Multiple select state for bookings
+  const [selectedBookings, setSelectedBookings] = useState<Set<number>>(new Set());
+  const [selectAllBookings, setSelectAllBookings] = useState(false);
+  const [bulkActionLoading, setBulkActionLoading] = useState(false);
+  const [showBulkActions, setShowBulkActions] = useState(false);
+
   const [loadingDriverDetails, setLoadingDriverDetails] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
-  const [editFormData, setEditFormData] = useState({
-    full_name: '',
-    phone: '',
-    email: '',
-    license_number: '',
-    vehicle_brand_model: '',
-    vehicle_license_plate: '',
-    vehicle_seat_count: 4,
-    vehicle_has_ac: true
-  });
   const [showRidesModal, setShowRidesModal] = useState(false);
   const [allDriverRides, setAllDriverRides] = useState<DriverBooking[]>([]);
   const [loadingRides, setLoadingRides] = useState(false);
@@ -292,10 +296,8 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
   const handleContactCustomer = () => {
     if (!selectedBooking) return;
     
-    // Open WhatsApp with customer number
-    const phoneNumber = selectedBooking.whatsapp_number.replace(/\s/g, '');
-    const message = `Hello ${selectedBooking.client_name}, regarding your booking ${selectedBooking.booking_id}...`;
-    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+    const message = `Hi ${selectedBooking.client_name}, regarding your booking ${selectedBooking.booking_id}.`;
+    const whatsappUrl = `https://wa.me/${selectedBooking.whatsapp_number}?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
   };
 
@@ -419,12 +421,14 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
     setEditFormData({
       full_name: driver.full_name,
       phone: driver.phone,
-      email: driver.email || '',
+      email: driver.email,
       license_number: driver.license_number,
-      vehicle_brand_model: driverVehicle?.brand_model || '',
-      vehicle_license_plate: driverVehicle?.license_plate || '',
-      vehicle_seat_count: driverVehicle?.seat_count || 4,
-      vehicle_has_ac: driverVehicle?.has_ac || true
+    });
+    setVehicleFormData({
+      brand_model: driverVehicle?.brand_model || '',
+      license_plate: driverVehicle?.license_plate || '',
+      seat_count: driverVehicle?.seat_count || 4,
+      has_ac: driverVehicle?.has_ac || true,
     });
     setIsEditMode(true);
   };
@@ -435,20 +439,22 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
     setDriverApprovalLoading(selectedDriver.id);
     try {
       // Update driver information
-      await adminService.updateDriverInfo(selectedDriver.id, {
+      const updateData = {
         full_name: editFormData.full_name,
         phone: editFormData.phone,
         email: editFormData.email,
-        license_number: editFormData.license_number
-      });
+        license_number: editFormData.license_number,
+      };
 
-      // Update vehicle information if vehicle exists
-      if (driverVehicle) {
+      await adminService.updateDriverInfo(selectedDriver.id, updateData);
+
+      // Update vehicle information if available
+      if (driverVehicle && vehicleFormData.brand_model) {
         await adminService.updateDriverVehicle(driverVehicle.id, {
-          brand_model: editFormData.vehicle_brand_model,
-          license_plate: editFormData.vehicle_license_plate,
-          seat_count: editFormData.vehicle_seat_count,
-          has_ac: editFormData.vehicle_has_ac
+          brand_model: vehicleFormData.brand_model,
+          license_plate: vehicleFormData.license_plate || '',
+          seat_count: vehicleFormData.seat_count || 4,
+          has_ac: vehicleFormData.has_ac || true,
         });
       }
 
@@ -491,10 +497,12 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
       phone: '',
       email: '',
       license_number: '',
-      vehicle_brand_model: '',
-      vehicle_license_plate: '',
-      vehicle_seat_count: 4,
-      vehicle_has_ac: true
+    });
+    setVehicleFormData({
+      brand_model: '',
+      license_plate: '',
+      seat_count: 4,
+      has_ac: true,
     });
   };
 
@@ -876,10 +884,12 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
               phone: '',
               email: '',
               license_number: '',
-              vehicle_brand_model: '',
-              vehicle_license_plate: '',
-              vehicle_seat_count: 4,
-              vehicle_has_ac: true
+            });
+            setVehicleFormData({
+              brand_model: '',
+              license_plate: '',
+              seat_count: 4,
+              has_ac: true,
             });
             setAllDriverRides([]);
             setShowRidesModal(false);
@@ -1093,16 +1103,16 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
                             <div>
                               <label className="text-sm font-medium text-gray-600">Brand & Model</label>
                               <Input
-                                value={editFormData.vehicle_brand_model}
-                                onChange={(e) => setEditFormData({...editFormData, vehicle_brand_model: e.target.value})}
+                                value={vehicleFormData.brand_model || ''}
+                                onChange={(e) => setVehicleFormData({...vehicleFormData, brand_model: e.target.value})}
                                 className="mt-1"
                               />
                             </div>
                             <div>
                               <label className="text-sm font-medium text-gray-600">License Plate</label>
                               <Input
-                                value={editFormData.vehicle_license_plate}
-                                onChange={(e) => setEditFormData({...editFormData, vehicle_license_plate: e.target.value})}
+                                value={vehicleFormData.license_plate || ''}
+                                onChange={(e) => setVehicleFormData({...vehicleFormData, license_plate: e.target.value})}
                                 className="mt-1"
                               />
                             </div>
@@ -1110,8 +1120,8 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
                               <label className="text-sm font-medium text-gray-600">Seat Count</label>
                               <Input
                                 type="number"
-                                value={editFormData.vehicle_seat_count}
-                                onChange={(e) => setEditFormData({...editFormData, vehicle_seat_count: parseInt(e.target.value) || 4})}
+                                value={vehicleFormData.seat_count || 4}
+                                onChange={(e) => setVehicleFormData({...vehicleFormData, seat_count: parseInt(e.target.value) || 4})}
                                 className="mt-1"
                               />
                             </div>
@@ -1121,8 +1131,8 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
                                 <label className="flex items-center gap-2">
                                   <input
                                     type="checkbox"
-                                    checked={editFormData.vehicle_has_ac}
-                                    onChange={(e) => setEditFormData({...editFormData, vehicle_has_ac: e.target.checked})}
+                                    checked={vehicleFormData.has_ac || false}
+                                    onChange={(e) => setVehicleFormData({...vehicleFormData, has_ac: e.target.checked})}
                                     className="rounded"
                                   />
                                   <span className="text-sm">Available</span>
@@ -1364,177 +1374,70 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
             )}
           </DialogContent>
         </Dialog>
-
-        {/* Rejection Modal */}
-        <Dialog open={showRejectionModal} onOpenChange={setShowRejectionModal}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>Reject Driver</DialogTitle>
-              <DialogDescription>
-                Please provide a reason for rejecting this driver application.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-gray-600">Rejection Reason</label>
-                <textarea
-                  value={rejectionReason}
-                  onChange={(e) => setRejectionReason(e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg resize-none"
-                  rows={4}
-                  placeholder={t('enter_rejection_reason')}
-                />
-              </div>
-              <div className="flex gap-2">
-                <Button 
-                  className="flex-1 bg-red-600 hover:bg-red-700"
-                  onClick={() => selectedDriver && handleRejectDriver(selectedDriver.id)}
-                  disabled={!rejectionReason.trim() || driverApprovalLoading === selectedDriver?.id}
-                >
-                  {driverApprovalLoading === selectedDriver?.id ? (
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  ) : (
-                    <XCircle className="h-4 w-4 mr-2" />
-                  )}
-                  Reject Driver
-                </Button>
-                <Button 
-                  variant="outline" 
-                  className="flex-1"
-                  onClick={() => {
-                    setShowRejectionModal(false);
-                    setRejectionReason('');
-                  }}
-                >
-                  Cancel
-                </Button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        {/* All Rides Modal */}
-        <Dialog open={showRidesModal} onOpenChange={setShowRidesModal}>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Car className="h-5 w-5" />
-                All Rides - {selectedDriver?.full_name}
-              </DialogTitle>
-              <DialogDescription>
-                Complete history of all rides completed by this driver
-              </DialogDescription>
-            </DialogHeader>
-            
-            {loadingRides ? (
-              <div className="flex items-center justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                <span className="ml-2 text-sm text-gray-600">Loading rides...</span>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {/* Rides Summary */}
-                <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
-                  <CardContent className="p-4">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                      <div className="text-center">
-                        <div className="text-2xl font-bold text-green-800">{allDriverRides.length}</div>
-                        <div className="text-sm text-green-600">Total Rides</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-2xl font-bold text-blue-800">
-                          €{allDriverRides.reduce((sum, ride) => sum + ride.total_price_eur, 0).toFixed(2)}
-                        </div>
-                        <div className="text-sm text-blue-600">Total Revenue</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-2xl font-bold text-purple-800">
-                          {allDriverRides.filter(ride => ride.status === 'completed').length}
-                        </div>
-                        <div className="text-sm text-purple-600">Completed</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-2xl font-bold text-orange-800">
-                          {allDriverRides.filter(ride => ride.status === 'cancelled').length}
-                        </div>
-                        <div className="text-sm text-orange-600">Cancelled</div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Rides List */}
-                {allDriverRides.length === 0 ? (
-                  <div className="text-center py-12 text-gray-500">
-                    <Car className="h-16 w-16 mx-auto mb-4 text-gray-300" />
-                    <h3 className="text-lg font-medium mb-2">No rides found</h3>
-                    <p className="text-sm">This driver hasn't completed any rides yet.</p>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {allDriverRides.map((ride) => (
-                      <Card key={ride.id} className="hover:shadow-md transition-shadow duration-200">
-                        <CardContent className="p-4">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-4">
-                              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
-                                <User className="h-6 w-6 text-white" />
-                              </div>
-                              <div className="space-y-1">
-                                <div className="flex items-center gap-2">
-                                  <h4 className="font-semibold text-gray-900">{ride.client_name}</h4>
-                                  <Badge variant="secondary" className={
-                                    ride.status === 'completed' ? 'bg-green-100 text-green-700' :
-                                    ride.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
-                                    ride.status === 'cancelled' ? 'bg-red-100 text-red-700' :
-                                    'bg-gray-100 text-gray-700'
-                                  }>
-                                    {ride.status}
-                                  </Badge>
-                                </div>
-                                <div className="flex items-center gap-4 text-sm text-gray-600">
-                                  <div className="flex items-center gap-1">
-                                    <Calendar className="h-4 w-4" />
-                                    {new Date(ride.trip_date).toLocaleDateString()}
-                                  </div>
-                                  <div className="flex items-center gap-1">
-                                    <ClockIcon className="h-4 w-4" />
-                                    {ride.trip_time}
-                                  </div>
-                                  <div className="flex items-center gap-1">
-                                    <FileText className="h-4 w-4" />
-                                    {ride.booking_id}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="text-right">
-                              <div className="text-lg font-bold text-green-600">
-                                €{ride.total_price_eur}
-                              </div>
-                              <div className="text-xs text-gray-500">
-                                {new Date(ride.created_at).toLocaleDateString()}
-                              </div>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </DialogContent>
-        </Dialog>
+        
+        <Button variant="outline" size="sm" className="h-8 w-8 p-0 bg-white hover:bg-green-50 border-green-200 text-green-700">
+          <Edit className="h-3.5 w-3.5" />
+        </Button>
+        
+        <Button variant="outline" size="sm" className="h-8 w-8 p-0 bg-white hover:bg-gray-50 border-gray-200 text-gray-700">
+          <MoreHorizontal className="h-3.5 w-3.5" />
+        </Button>
       </div>
-    );
-  };
+    </div>
+  </div>
+);
 
   const renderBookings = () => (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Booking Management</h2>
         <div className="flex gap-2">
+          {showBulkActions && (
+            <div className="flex gap-2 mr-4">
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => handleBulkStatusUpdate('confirmed')}
+                disabled={bulkActionLoading}
+                className="bg-green-50 text-green-700 border-green-200 hover:bg-green-100"
+              >
+                {bulkActionLoading ? (
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-green-600 mr-2"></div>
+                ) : (
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                )}
+                Confirm ({selectedBookings.size})
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => handleBulkStatusUpdate('completed')}
+                disabled={bulkActionLoading}
+                className="bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
+              >
+                {bulkActionLoading ? (
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 mr-2"></div>
+                ) : (
+                  <CheckCircle2 className="h-4 w-4 mr-2" />
+                )}
+                Complete ({selectedBookings.size})
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={handleBulkDelete}
+                disabled={bulkActionLoading}
+                className="bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
+              >
+                {bulkActionLoading ? (
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-600 mr-2"></div>
+                ) : (
+                  <Trash2 className="h-4 w-4 mr-2" />
+                )}
+                Delete ({selectedBookings.size})
+              </Button>
+            </div>
+          )}
           <Button variant="outline" className="bg-white">
             <Calendar className="h-4 w-4 mr-2" />
             Export
@@ -2375,6 +2278,117 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
         return <div className="text-center py-12"><h2 className="text-2xl font-bold">Settings</h2><p className="text-gray-500">Coming soon...</p></div>;
       default:
         return renderDashboard();
+    }
+  };
+
+  // Bulk action functions for bookings
+  const handleSelectBooking = (bookingId: number) => {
+    const newSelected = new Set(selectedBookings);
+    if (newSelected.has(bookingId)) {
+      newSelected.delete(bookingId);
+    } else {
+      newSelected.add(bookingId);
+    }
+    setSelectedBookings(newSelected);
+    setShowBulkActions(newSelected.size > 0);
+  };
+
+  const handleSelectAllBookings = () => {
+    if (selectAllBookings) {
+      setSelectedBookings(new Set());
+      setSelectAllBookings(false);
+      setShowBulkActions(false);
+    } else {
+      const allBookingIds = new Set(filteredBookings.map(booking => booking.id));
+      setSelectedBookings(allBookingIds);
+      setSelectAllBookings(true);
+      setShowBulkActions(true);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedBookings.size === 0) return;
+    
+    const confirmed = window.confirm(`Are you sure you want to delete ${selectedBookings.size} booking(s)? This action cannot be undone.`);
+    if (!confirmed) return;
+
+    setBulkActionLoading(true);
+    try {
+      const deletePromises = Array.from(selectedBookings).map(bookingId => 
+        adminService.cancelBooking(bookingId.toString())
+      );
+      
+      await Promise.all(deletePromises);
+      
+      // Refresh bookings
+      const updatedBookings = await adminService.getBookings();
+      setBookings(updatedBookings);
+      
+      // Clear selection
+      setSelectedBookings(new Set());
+      setSelectAllBookings(false);
+      setShowBulkActions(false);
+      
+      toast({
+        title: "Success",
+        description: `Successfully deleted ${selectedBookings.size} booking(s).`,
+        variant: "default",
+      });
+    } catch (error) {
+      console.error('Error deleting bookings:', error);
+      toast({
+        title: "Error",
+        description: "Failed to delete some bookings. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const handleBulkStatusUpdate = async (newStatus: 'confirmed' | 'cancelled' | 'completed') => {
+    if (selectedBookings.size === 0) return;
+    
+    const statusText = {
+      confirmed: 'confirm',
+      cancelled: 'cancel',
+      completed: 'complete'
+    }[newStatus];
+    
+    const confirmed = window.confirm(`Are you sure you want to ${statusText} ${selectedBookings.size} booking(s)?`);
+    if (!confirmed) return;
+
+    setBulkActionLoading(true);
+    try {
+      const updatePromises = Array.from(selectedBookings).map(bookingId => 
+        adminService.updateBookingStatus(bookingId.toString(), newStatus)
+      );
+      
+      await Promise.all(updatePromises);
+      
+      // Refresh bookings
+      const updatedBookings = await adminService.getBookings();
+      setBookings(updatedBookings);
+      
+      // Clear selection
+      setSelectedBookings(new Set());
+      setSelectAllBookings(false);
+      setShowBulkActions(false);
+      
+      toast({
+        title: "Success",
+        description: `Successfully updated ${selectedBookings.size} booking(s) to ${newStatus}.`,
+        variant: "default",
+      });
+    } catch (error) {
+      console.error('Error updating bookings:', error);
+      toast({
+        title: "Error",
+        description: "Failed to update some bookings. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setBulkActionLoading(false);
     }
   };
 
