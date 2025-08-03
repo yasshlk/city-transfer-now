@@ -97,7 +97,6 @@ const DriverRegistrationForm = () => {
       try {
         const parsedData = JSON.parse(savedData);
         setFormData(parsedData);
-        toast.info('Draft loaded from previous session');
         logger.info('Loaded saved form data from localStorage');
       } catch (error) {
         logger.error('Failed to load saved form data', { error });
