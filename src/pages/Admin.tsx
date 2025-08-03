@@ -1532,7 +1532,6 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
       </div>
     </div>
   );
-                            <h3 className="text-sm font-semibold text-gray-900 truncate">{booking.booking_id}</h3>
                             <div className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                               booking.status === 'completed' ? 'bg-green-100 text-green-700' :
                               booking.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
