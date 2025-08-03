@@ -1015,37 +1015,25 @@ const DriverRegistrationForm = () => {
                       service standards, and safety protocols. Please read the complete terms before proceeding.
                     </p>
                     
-                    {formData.acceptTerms ? (
-                      <div className="flex items-center gap-2 text-green-700">
-                        <CheckCircle className="h-4 w-4" />
-                        <span className="text-sm font-medium">Terms accepted on {new Date().toLocaleDateString()}</span>
-                      </div>
-                    ) : (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setShowTermsModal(true)}
-                        className="flex items-center gap-2"
-                      >
-                        <Eye className="h-4 w-4" />
-                        Read Terms & Conditions
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </div>
-              
-              {!formData.acceptTerms && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setShowTermsModal(true)}
-                  className="w-full sm:w-auto"
-                >
-                  <FileTextIcon className="h-4 w-4 mr-2" />
-                  View and Accept Terms
-                </Button>
-              )}
+                                         {formData.acceptTerms ? (
+                       <div className="flex items-center gap-2 text-green-700">
+                         <CheckCircle className="h-4 w-4" />
+                         <span className="text-sm font-medium">Terms accepted on {new Date().toLocaleDateString()}</span>
+                       </div>
+                     ) : (
+                       <Button
+                         type="button"
+                         variant="outline"
+                         onClick={() => setShowTermsModal(true)}
+                         className="flex items-center gap-2"
+                       >
+                         <Eye className="h-4 w-4" />
+                         Read & Accept Terms
+                       </Button>
+                     )}
+                   </div>
+                 </div>
+               </div>
               
               {errors.acceptTerms && (
                 <p className="text-red-500 text-sm flex items-center gap-1">

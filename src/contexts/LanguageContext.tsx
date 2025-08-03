@@ -282,9 +282,6 @@ const translations = {
     'registration_success_desc': 'Thank you for applying to join our team. We will review your application and contact you within 24-48 hours.',
     'next_steps_desc': 'We will verify your documents and contact you to schedule an interview. Please keep your phone nearby.',
     'register_another_driver': 'Register Another Driver',
-    'previous': 'Previous',
-    'next': 'Next',
-    'submitting': 'Submitting...',
     'submit_registration': 'Submit Registration',
     'processing_registration': 'Processing your registration...',
     
@@ -343,13 +340,34 @@ const translations = {
     'languages_hours_step': 'Languages & Hours',
     'documents_step': 'Documents',
     'step': 'Step {step}',
-    'previous': 'Previous',
     'back': 'Back',
-    'next': 'Next',
     'continue': 'Continue',
 
     'submit': 'Submit',
-    'submitting_short': 'Submitting'
+    'submitting_short': 'Submitting',
+    
+    // Terms and Conditions Modal
+    'terms_title': 'Terms and Conditions for Driver Registration',
+    'terms_description': 'Please read through all terms and conditions carefully before accepting.',
+    'terms_accepted': 'Accepted',
+    'terms_accepted_date': 'Terms accepted on {date}',
+    'i_have_read_terms': 'I have read and understood all terms and conditions',
+    'close_terms': 'Close',
+    'terms_eligibility_title': '1. Eligibility Requirements',
+    'terms_eligibility_content': 'To register as a driver, you must: be at least 21 years old, hold a valid driver\'s license for at least 2 years, have a clean driving record, and pass our background check.',
+    'terms_vehicle_title': '2. Vehicle Requirements',
+    'terms_vehicle_content': 'Your vehicle must be: in excellent condition, less than 10 years old, properly insured, and meet all safety standards. Regular maintenance and cleanliness are mandatory.',
+    'terms_service_title': '3. Service Standards',
+    'terms_service_content': 'You agree to: provide professional and courteous service, maintain vehicle cleanliness, arrive on time for bookings, follow all traffic laws, and prioritize passenger safety.',
+    'terms_earnings_title': '4. Earnings and Payments',
+    'terms_earnings_content': 'You will receive 80% of each ride fare. Payments are processed weekly. You are responsible for your own taxes and expenses including fuel and maintenance.',
+    'terms_safety_title': '5. Safety and Insurance',
+    'terms_safety_content': 'We provide comprehensive insurance coverage for all rides. You must report any incidents immediately. Safety is our top priority for both drivers and passengers.',
+    'terms_termination_title': '6. Termination',
+    'terms_termination_content': 'Either party may terminate this agreement with 30 days notice. We reserve the right to immediate termination for safety violations or misconduct.',
+    'terms_privacy_title': '7. Privacy and Data',
+    'terms_privacy_content': 'We collect and process your personal data in accordance with our privacy policy. Your information is protected and used only for service provision and safety.',
+    'terms_agreement_text': 'By accepting our terms and conditions, you agree to our driver requirements, service standards, and safety protocols. Please read the complete terms before proceeding.'
   },
   tr: {
     'book_transfer': 'Transfer Rezervasyonu',
