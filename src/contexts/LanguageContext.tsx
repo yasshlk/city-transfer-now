@@ -541,7 +541,33 @@ const translations = {
     'continue': 'Devam',
 
     'submit': 'Gönder',
-    'submitting_short': 'Gönderiliyor'
+    'submitting_short': 'Gönderiliyor',
+    
+    // Terms and Conditions Modal
+    'terms_title': 'Şoför Kaydı Şartları ve Koşulları',
+    'terms_description': 'Kabul etmeden önce tüm şartları ve koşulları dikkatlice okuyun.',
+    'terms_accepted': 'Kabul Edildi',
+    'terms_accepted_date': 'Şartlar {date} tarihinde kabul edildi',
+    'i_have_read_terms': 'Tüm şartları ve koşulları okudum ve anladım',
+    'close_terms': 'Kapat',
+    'terms_eligibility_title': '1. Uygunluk Gereksinimleri',
+    'terms_eligibility_content': 'Şoför olarak kayıt olmak için: en az 21 yaşında olmalı, en az 2 yıl geçerli sürücü belgesine sahip olmalı, temiz bir sürüş kaydına sahip olmalı ve arka plan kontrolümüzü geçmelisiniz.',
+    'terms_vehicle_title': '2. Araç Gereksinimleri',
+    'terms_vehicle_content': 'Aracınız: mükemmel durumda, 10 yaşından küçük, uygun şekilde sigortalı ve tüm güvenlik standartlarını karşılamalıdır. Düzenli bakım ve temizlik zorunludur.',
+    'terms_service_title': '3. Hizmet Standartları',
+    'terms_service_content': 'Şunları kabul edersiniz: profesyonel ve nazik hizmet sağlamak, araç temizliğini korumak, rezervasyonlar için zamanında gelmek, tüm trafik yasalarına uymak ve yolcu güvenliğini önceliklendirmek.',
+    'terms_earnings_title': '4. Kazanç ve Ödemeler',
+    'terms_earnings_content': 'Her yolculuk ücretinin %80\'ini alacaksınız. Ödemeler haftalık olarak işlenir. Kendi vergilerinizden ve yakıt ve bakım dahil giderlerinizden siz sorumlusunuz.',
+    'terms_safety_title': '5. Güvenlik ve Sigorta',
+    'terms_safety_content': 'Tüm yolculuklar için kapsamlı sigorta koruması sağlıyoruz. Herhangi bir olayı hemen bildirmeniz gerekir. Güvenlik hem şoförler hem de yolcular için önceliğimizdir.',
+    'terms_termination_title': '6. Fesih',
+    'terms_termination_content': 'Her iki taraf da 30 gün önceden haber vererek bu anlaşmayı feshedebilir. Güvenlik ihlalleri veya yanlış davranış için anında fesih hakkını saklı tutarız.',
+    'terms_privacy_title': '7. Gizlilik ve Veri',
+    'terms_privacy_content': 'Kişisel verilerinizi gizlilik politikamıza uygun olarak toplar ve işleriz. Bilgileriniz korunur ve yalnızca hizmet sağlama ve güvenlik için kullanılır.',
+    'terms_agreement_text': 'Şartlarımızı ve koşullarımızı kabul ederek, şoför gereksinimlerimizi, hizmet standartlarımızı ve güvenlik protokollerimizi kabul etmiş olursunuz. Lütfen devam etmeden önce tam şartları okuyun.',
+    'read_accept_terms': 'Şartları Oku ve Kabul Et',
+    'accept_terms_button': 'Şartları Kabul Et',
+    'terms_and_conditions': 'Şartlar ve Koşullar'
   },
   gr: {
     'book_transfer': 'Κράτηση Μεταφοράς',
