@@ -11,7 +11,9 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Upload, User, Car, MapPin, Clock, FileText, AlertTriangle, Loader2, X, CheckCircle, AlertCircle, ArrowLeft, ArrowRight, Globe, Save, Wifi, WifiOff } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Upload, User, Car, MapPin, Clock, FileText, AlertTriangle, Loader2, X, CheckCircle, AlertCircle, ArrowLeft, ArrowRight, Globe, Save, Wifi, WifiOff, FileText as FileTextIcon, Shield, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { registerDriver, DriverRegistrationData } from '@/services/driverService';
@@ -66,6 +68,9 @@ const DriverRegistrationForm = () => {
   const [autoSaveStatus, setAutoSaveStatus] = useState<'saved' | 'saving' | 'error' | null>(null);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [showTermsModal, setShowTermsModal] = useState(false);
+  const [hasReadTerms, setHasReadTerms] = useState(false);
+  const [termsScrollPosition, setTermsScrollPosition] = useState(0);
   const totalSteps = 5;
   const autoSaveTimeoutRef = useRef<NodeJS.Timeout>();
 
@@ -284,6 +289,41 @@ const DriverRegistrationForm = () => {
 
   const progress = calculateProgress();
 
+  // Terms and Conditions content
+  const termsAndConditions = {
+    title: "Terms and Conditions for Driver Registration",
+    sections: [
+      {
+        title: "1. Eligibility Requirements",
+        content: "To register as a driver, you must: be at least 21 years old, hold a valid driver's license for at least 2 years, have a clean driving record, and pass our background check."
+      },
+      {
+        title: "2. Vehicle Requirements",
+        content: "Your vehicle must be: in excellent condition, less than 10 years old, properly insured, and meet all safety standards. Regular maintenance and cleanliness are mandatory."
+      },
+      {
+        title: "3. Service Standards",
+        content: "You agree to: provide professional and courteous service, maintain vehicle cleanliness, arrive on time for bookings, follow all traffic laws, and prioritize passenger safety."
+      },
+      {
+        title: "4. Earnings and Payments",
+        content: "You will receive 80% of each ride fare. Payments are processed weekly. You are responsible for your own taxes and expenses including fuel and maintenance."
+      },
+      {
+        title: "5. Safety and Insurance",
+        content: "We provide comprehensive insurance coverage for all rides. You must report any incidents immediately. Safety is our top priority for both drivers and passengers."
+      },
+      {
+        title: "6. Termination",
+        content: "Either party may terminate this agreement with 30 days notice. We reserve the right to immediate termination for safety violations or misconduct."
+      },
+      {
+        title: "7. Privacy and Data",
+        content: "We collect and process your personal data in accordance with our privacy policy. Your information is protected and used only for service provision and safety."
+      }
+    ]
+  };
+
   // Enhanced progress indicator component
   const renderProgressIndicator = () => (
     <div className="mb-6">
@@ -336,6 +376,71 @@ const DriverRegistrationForm = () => {
         ))}
       </div>
     </div>
+  );
+
+  // Terms and Conditions Modal
+  const renderTermsModal = () => (
+    <Dialog open={showTermsModal} onOpenChange={setShowTermsModal}>
+      <DialogContent className="max-w-4xl max-h-[80vh]">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Shield className="h-5 w-5 text-primary" />
+            {termsAndConditions.title}
+          </DialogTitle>
+          <DialogDescription>
+            Please read through all terms and conditions carefully before accepting.
+          </DialogDescription>
+        </DialogHeader>
+        
+        <ScrollArea className="h-[50vh] pr-4">
+          <div className="space-y-6">
+            {termsAndConditions.sections.map((section, index) => (
+              <div key={index} className="space-y-2">
+                <h3 className="font-semibold text-lg text-primary">{section.title}</h3>
+                <p className="text-sm text-gray-700 leading-relaxed">{section.content}</p>
+              </div>
+            ))}
+          </div>
+        </ScrollArea>
+        
+        <DialogFooter className="flex flex-col sm:flex-row gap-2">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <Checkbox
+              id="readTerms"
+              checked={hasReadTerms}
+              onCheckedChange={(checked) => setHasReadTerms(checked as boolean)}
+            />
+            <Label htmlFor="readTerms" className="text-sm">
+              I have read and understood all terms and conditions
+            </Label>
+          </div>
+          <div className="flex gap-2 w-full sm:w-auto">
+            <Button
+              variant="outline"
+              onClick={() => setShowTermsModal(false)}
+              className="flex-1 sm:flex-none"
+            >
+              Close
+            </Button>
+            <Button
+              onClick={() => {
+                if (hasReadTerms) {
+                  handleInputChange('acceptTerms', true);
+                  setShowTermsModal(false);
+                  toast.success('Terms and conditions accepted');
+                } else {
+                  toast.error('Please read and accept the terms first');
+                }
+              }}
+              disabled={!hasReadTerms}
+              className="flex-1 sm:flex-none"
+            >
+              Accept Terms
+            </Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 
   // Validation functions
@@ -887,17 +992,68 @@ const DriverRegistrationForm = () => {
               </div>
             </div>
 
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="terms"
-                checked={formData.acceptTerms}
-                onCheckedChange={(checked) => handleInputChange('acceptTerms', checked)}
-              />
-              <Label htmlFor="terms" className="text-sm">
-                {t('accept_terms')}
-              </Label>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Shield className="h-5 w-5 text-primary" />
+                  <span className="font-medium">Terms and Conditions</span>
+                </div>
+                {formData.acceptTerms && (
+                  <Badge variant="default" className="bg-green-100 text-green-800">
+                    <CheckCircle className="h-3 w-3 mr-1" />
+                    Accepted
+                  </Badge>
+                )}
+              </div>
+              
+              <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                <div className="flex items-start gap-3">
+                  <FileTextIcon className="h-5 w-5 text-blue-600 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="text-sm text-gray-700 mb-3">
+                      By accepting our terms and conditions, you agree to our driver requirements, 
+                      service standards, and safety protocols. Please read the complete terms before proceeding.
+                    </p>
+                    
+                    {formData.acceptTerms ? (
+                      <div className="flex items-center gap-2 text-green-700">
+                        <CheckCircle className="h-4 w-4" />
+                        <span className="text-sm font-medium">Terms accepted on {new Date().toLocaleDateString()}</span>
+                      </div>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setShowTermsModal(true)}
+                        className="flex items-center gap-2"
+                      >
+                        <Eye className="h-4 w-4" />
+                        Read Terms & Conditions
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+              
+              {!formData.acceptTerms && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setShowTermsModal(true)}
+                  className="w-full sm:w-auto"
+                >
+                  <FileTextIcon className="h-4 w-4 mr-2" />
+                  View and Accept Terms
+                </Button>
+              )}
+              
+              {errors.acceptTerms && (
+                <p className="text-red-500 text-sm flex items-center gap-1">
+                  <AlertCircle className="h-3 w-3" />
+                  {errors.acceptTerms}
+                </p>
+              )}
             </div>
-            {errors.acceptTerms && <p className="text-red-500 text-sm">{errors.acceptTerms}</p>}
           </div>
         );
 
@@ -908,6 +1064,9 @@ const DriverRegistrationForm = () => {
 
   return (
     <div className="py-4 sm:py-8 px-0 sm:px-4 relative">
+      {/* Terms and Conditions Modal */}
+      {renderTermsModal()}
+      
       {/* Progress Loading Overlay - Mobile Optimized */}
       {isSubmitting && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
