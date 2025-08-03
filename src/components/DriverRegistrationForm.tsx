@@ -294,32 +294,7 @@ const DriverRegistrationForm = () => {
             {progress}% Complete
           </Badge>
         </div>
-        <div className="flex items-center gap-2 text-sm text-gray-600">
-          {autoSaveStatus === 'saving' && (
-            <div className="flex items-center gap-1">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Saving...</span>
-            </div>
-          )}
-          {autoSaveStatus === 'saved' && (
-            <div className="flex items-center gap-1 text-green-600">
-              <Save className="h-4 w-4" />
-              <span>Saved</span>
-            </div>
-          )}
-          {autoSaveStatus === 'error' && (
-            <div className="flex items-center gap-1 text-red-600">
-              <AlertCircle className="h-4 w-4" />
-              <span>Save failed</span>
-            </div>
-          )}
-          {!isOnline && (
-            <div className="flex items-center gap-1 text-orange-600">
-              <WifiOff className="h-4 w-4" />
-              <span>Offline</span>
-            </div>
-          )}
-        </div>
+
       </div>
       
       <Progress value={progress} className="h-3" />
@@ -1062,31 +1037,7 @@ const DriverRegistrationForm = () => {
             </CardHeader>
             
             <CardContent className="p-2 sm:p-6">
-              {/* Auto-save and offline status */}
-              <div className="mb-4">
-                {!isOnline && (
-                  <Alert className="mb-4 border-orange-200 bg-orange-50">
-                    <WifiOff className="h-4 w-4" />
-                    <AlertDescription>
-                      You're currently offline. Your progress will be saved locally and synced when you're back online.
-                    </AlertDescription>
-                  </Alert>
-                )}
-                
-                {autoSaveStatus === 'saving' && (
-                  <div className="flex items-center gap-2 text-sm text-blue-600 mb-4">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>Auto-saving your progress...</span>
-                  </div>
-                )}
-                
-                {autoSaveStatus === 'saved' && lastSaved && (
-                  <div className="flex items-center gap-2 text-sm text-green-600 mb-4">
-                    <Save className="h-4 w-4" />
-                    <span>Progress saved at {lastSaved.toLocaleTimeString()}</span>
-                  </div>
-                )}
-              </div>
+
               
               <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
                 {renderStep()}
