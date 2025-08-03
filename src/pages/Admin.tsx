@@ -55,7 +55,9 @@ import {
   ExternalLink,
   Upload,
   Database,
-  TestTube
+  TestTube,
+  CheckSquare,
+  Square
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { adminService, Driver, Booking, DashboardStats, DriverDocument, DriverBooking, DriverVehicle } from '@/services/adminService';
@@ -1477,6 +1479,59 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
               </SelectContent>
             </Select>
             <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={handleSelectAllBookings}>
+                {selectAllBookings ? (
+                  <CheckSquare className="h-4 w-4 mr-2" />
+                ) : (
+                  <Square className="h-4 w-4 mr-2" />
+                )}
+                Select All
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Bookings List */}
+      <div className="space-y-4">
+        {filteredBookings.map((booking) => (
+          <Card key={booking.id} className="bg-white shadow-sm border-gray-200">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={selectedBookings.has(booking.id)}
+                    onChange={() => handleSelectBooking(booking.id)}
+                    className="h-4 w-4 text-blue-600 rounded border-gray-300"
+                  />
+                  <div>
+                    <h3 className="font-semibold text-gray-900">
+                      Booking #{booking.id}
+                    </h3>
+                    <p className="text-sm text-gray-600">
+                      {booking.pickup_location} → {booking.dropoff_location}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {new Date(booking.travel_date).toLocaleDateString()} at {booking.time}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant={getStatusVariant(booking.status)}>
+                    {booking.status}
+                  </Badge>
+                  <Button variant="outline" size="sm" onClick={() => handleBookingModalOpenChange(true)}>
+                    View Details
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
               <Button variant="outline" className="bg-white border-gray-300">
                 <Filter className="h-4 w-4 mr-2" />
                 More Filters
