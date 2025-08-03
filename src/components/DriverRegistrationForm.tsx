@@ -291,35 +291,35 @@ const DriverRegistrationForm = () => {
 
   // Terms and Conditions content
   const termsAndConditions = {
-    title: "Terms and Conditions for Driver Registration",
+    title: t('terms_title'),
     sections: [
       {
-        title: "1. Eligibility Requirements",
-        content: "To register as a driver, you must: be at least 21 years old, hold a valid driver's license for at least 2 years, have a clean driving record, and pass our background check."
+        title: t('terms_eligibility_title'),
+        content: t('terms_eligibility_content')
       },
       {
-        title: "2. Vehicle Requirements",
-        content: "Your vehicle must be: in excellent condition, less than 10 years old, properly insured, and meet all safety standards. Regular maintenance and cleanliness are mandatory."
+        title: t('terms_vehicle_title'),
+        content: t('terms_vehicle_content')
       },
       {
-        title: "3. Service Standards",
-        content: "You agree to: provide professional and courteous service, maintain vehicle cleanliness, arrive on time for bookings, follow all traffic laws, and prioritize passenger safety."
+        title: t('terms_service_title'),
+        content: t('terms_service_content')
       },
       {
-        title: "4. Earnings and Payments",
-        content: "You will receive 80% of each ride fare. Payments are processed weekly. You are responsible for your own taxes and expenses including fuel and maintenance."
+        title: t('terms_earnings_title'),
+        content: t('terms_earnings_content')
       },
       {
-        title: "5. Safety and Insurance",
-        content: "We provide comprehensive insurance coverage for all rides. You must report any incidents immediately. Safety is our top priority for both drivers and passengers."
+        title: t('terms_safety_title'),
+        content: t('terms_safety_content')
       },
       {
-        title: "6. Termination",
-        content: "Either party may terminate this agreement with 30 days notice. We reserve the right to immediate termination for safety violations or misconduct."
+        title: t('terms_termination_title'),
+        content: t('terms_termination_content')
       },
       {
-        title: "7. Privacy and Data",
-        content: "We collect and process your personal data in accordance with our privacy policy. Your information is protected and used only for service provision and safety."
+        title: t('terms_privacy_title'),
+        content: t('terms_privacy_content')
       }
     ]
   };
@@ -388,7 +388,7 @@ const DriverRegistrationForm = () => {
             {termsAndConditions.title}
           </DialogTitle>
           <DialogDescription>
-            Please read through all terms and conditions carefully before accepting.
+            {t('terms_description')}
           </DialogDescription>
         </DialogHeader>
         
@@ -411,7 +411,7 @@ const DriverRegistrationForm = () => {
               onCheckedChange={(checked) => setHasReadTerms(checked as boolean)}
             />
             <Label htmlFor="readTerms" className="text-sm">
-              I have read and understood all terms and conditions
+              {t('i_have_read_terms')}
             </Label>
           </div>
           <div className="flex gap-2 w-full sm:w-auto">
@@ -420,7 +420,7 @@ const DriverRegistrationForm = () => {
               onClick={() => setShowTermsModal(false)}
               className="flex-1 sm:flex-none"
             >
-              Close
+              {t('close_terms')}
             </Button>
             <Button
               onClick={() => {
@@ -435,7 +435,7 @@ const DriverRegistrationForm = () => {
               disabled={!hasReadTerms}
               className="flex-1 sm:flex-none"
             >
-              Accept Terms
+              {t('accept_terms_button')}
             </Button>
           </div>
         </DialogFooter>
@@ -996,12 +996,12 @@ const DriverRegistrationForm = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Shield className="h-5 w-5 text-primary" />
-                  <span className="font-medium">Terms and Conditions</span>
+                  <span className="font-medium">{t('terms_and_conditions')}</span>
                 </div>
                 {formData.acceptTerms && (
                   <Badge variant="default" className="bg-green-100 text-green-800">
                     <CheckCircle className="h-3 w-3 mr-1" />
-                    Accepted
+                    {t('terms_accepted')}
                   </Badge>
                 )}
               </div>
@@ -1011,26 +1011,25 @@ const DriverRegistrationForm = () => {
                   <FileTextIcon className="h-5 w-5 text-blue-600 mt-0.5" />
                   <div className="flex-1">
                     <p className="text-sm text-gray-700 mb-3">
-                      By accepting our terms and conditions, you agree to our driver requirements, 
-                      service standards, and safety protocols. Please read the complete terms before proceeding.
+                      {t('terms_agreement_text')}
                     </p>
                     
                                          {formData.acceptTerms ? (
-                       <div className="flex items-center gap-2 text-green-700">
-                         <CheckCircle className="h-4 w-4" />
-                         <span className="text-sm font-medium">Terms accepted on {new Date().toLocaleDateString()}</span>
-                       </div>
-                     ) : (
-                       <Button
-                         type="button"
-                         variant="outline"
-                         onClick={() => setShowTermsModal(true)}
-                         className="flex items-center gap-2"
-                       >
-                         <Eye className="h-4 w-4" />
-                         Read & Accept Terms
-                       </Button>
-                     )}
+                                             <div className="flex items-center gap-2 text-green-700">
+                        <CheckCircle className="h-4 w-4" />
+                        <span className="text-sm font-medium">{t('terms_accepted_date').replace('{date}', new Date().toLocaleDateString())}</span>
+                      </div>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setShowTermsModal(true)}
+                        className="flex items-center gap-2"
+                      >
+                        <Eye className="h-4 w-4" />
+                        {t('read_accept_terms')}
+                      </Button>
+                    )}
                    </div>
                  </div>
                </div>
