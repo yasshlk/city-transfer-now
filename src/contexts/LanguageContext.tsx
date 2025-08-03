@@ -724,7 +724,33 @@ const translations = {
     'flexible_schedule_title': 'Ευέλικτο πρόγραμμα',
     'flexible_schedule_description': 'Επιλέξτε τις ώρες σας και εργαστείτε όσο ή λίγο θέλετε',
     // Features
-    'fill_form_description': 'Συμπληρώστε την παρακάτω φόρμα για να συμμετάσχετε στην επαγγελματική ομάδα οδηγών μας. Θα εξετάσουμε την αίτησή σας και θα επικοινωνήσουμε μαζί σας εντός 24-48 ωρών.'
+    'fill_form_description': 'Συμπληρώστε την παρακάτω φόρμα για να συμμετάσχετε στην επαγγελματική ομάδα οδηγών μας. Θα εξετάσουμε την αίτησή σας και θα επικοινωνήσουμε μαζί σας εντός 24-48 ωρών.',
+    
+    // Terms and Conditions Modal
+    'terms_title': 'Όροι και Προϋποθέσεις Εγγραφής Οδηγού',
+    'terms_description': 'Παρακαλώ διαβάστε προσεκτικά όλους τους όρους και προϋποθέσεις πριν από την αποδοχή.',
+    'terms_accepted': 'Αποδεκτό',
+    'terms_accepted_date': 'Όροι αποδεκτοί στις {date}',
+    'i_have_read_terms': 'Έχω διαβάσει και κατανοήσει όλους τους όρους και προϋποθέσεις',
+    'close_terms': 'Κλείσιμο',
+    'terms_eligibility_title': '1. Απαιτήσεις Επιλογής',
+    'terms_eligibility_content': 'Για να εγγραφείτε ως οδηγός, πρέπει: να είστε τουλάχιστον 21 ετών, να έχετε έγκυρη άδεια οδήγησης για τουλάχιστον 2 χρόνια, να έχετε καθαρό ιστορικό οδήγησης και να περάσετε τον έλεγχο ιστορικού μας.',
+    'terms_vehicle_title': '2. Απαιτήσεις Οχήματος',
+    'terms_vehicle_content': 'Το όχημά σας πρέπει να είναι: σε άριστη κατάσταση, λιγότερο από 10 ετών, κατάλληλα ασφαλισμένο και να πληροί όλα τα πρότυπα ασφαλείας. Η τακτική συντήρηση και καθαριότητα είναι υποχρεωτική.',
+    'terms_service_title': '3. Πρότυπα Υπηρεσίας',
+    'terms_service_content': 'Συμφωνείτε να: παρέχετε επαγγελματική και ευγενική υπηρεσία, διατηρείτε την καθαριότητα του οχήματος, φτάνετε έγκαιρα για κρατήσεις, ακολουθείτε όλους τους κώδικες οδήγησης και προτεραιότητα δίνετε στην ασφάλεια των επιβατών.',
+    'terms_earnings_title': '4. Κέρδη και Πληρωμές',
+    'terms_earnings_content': 'Θα λάβετε το 80% κάθε αμοιβής διαδρομής. Οι πληρωμές επεξεργάζονται εβδομαδιαία. Είστε υπεύθυνοι για τους δικούς σας φόρους και έξοδα συμπεριλαμβανομένων καυσίμων και συντήρησης.',
+    'terms_safety_title': '5. Ασφάλεια και Ασφάλιση',
+    'terms_safety_content': 'Παρέχουμε ολοκληρωμένη ασφαλιστική κάλυψη για όλες τις διαδρομές. Πρέπει να αναφέρετε αμέσως τυχόν περιστατικά. Η ασφάλεια είναι η προτεραιότητά μας τόσο για τους οδηγούς όσο και για τους επιβάτες.',
+    'terms_termination_title': '6. Διακοπή',
+    'terms_termination_content': 'Κάθε μέρος μπορεί να διακόψει αυτή τη συμφωνία με προειδοποίηση 30 ημερών. Διατηρούμε το δικαίωμα άμεσης διακοπής για παραβιάσεις ασφαλείας ή κακή συμπεριφορά.',
+    'terms_privacy_title': '7. Απόρρητο και Δεδομένα',
+    'terms_privacy_content': 'Συλλέγουμε και επεξεργαζόμαστε τα προσωπικά σας δεδομένα σύμφωνα με την πολιτική απορρήτου μας. Οι πληροφορίες σας προστατεύονται και χρησιμοποιούνται μόνο για την παροχή υπηρεσιών και την ασφάλεια.',
+    'terms_agreement_text': 'Αποδεχόμενοι τους όρους και προϋποθέσεις μας, συμφωνείτε με τις απαιτήσεις οδηγού μας, τα πρότυπα υπηρεσίας και τα πρωτόκολλα ασφαλείας. Παρακαλώ διαβάστε τους πλήρεις όρους πριν προχωρήσετε.',
+    'read_accept_terms': 'Διαβάστε και Αποδεχτείτε Όρους',
+    'accept_terms_button': 'Αποδοχή Όρων',
+    'terms_and_conditions': 'Όροι και Προϋποθέσεις'
   },
   de: {
     'book_transfer': 'Transfer Buchen',
@@ -881,7 +907,33 @@ const translations = {
     'flexible_schedule_title': 'Flexibler Zeitplan',
     'flexible_schedule_description': 'Wählen Sie Ihre eigenen Stunden und arbeiten Sie so viel oder wenig Sie möchten',
     // Features
-    'fill_form_description': 'Füllen Sie das untenstehende Formular aus, um unserem professionellen Fahrerteam beizutreten. Wir werden Ihre Bewerbung prüfen und uns innerhalb von 24-48 Stunden mit Ihnen in Verbindung setzen.'
+    'fill_form_description': 'Füllen Sie das untenstehende Formular aus, um unserem professionellen Fahrerteam beizutreten. Wir werden Ihre Bewerbung prüfen und uns innerhalb von 24-48 Stunden mit Ihnen in Verbindung setzen.',
+    
+    // Terms and Conditions Modal
+    'terms_title': 'Geschäftsbedingungen für Fahrerregistrierung',
+    'terms_description': 'Bitte lesen Sie alle Geschäftsbedingungen sorgfältig durch, bevor Sie sie akzeptieren.',
+    'terms_accepted': 'Akzeptiert',
+    'terms_accepted_date': 'Bedingungen akzeptiert am {date}',
+    'i_have_read_terms': 'Ich habe alle Geschäftsbedingungen gelesen und verstanden',
+    'close_terms': 'Schließen',
+    'terms_eligibility_title': '1. Eignungsanforderungen',
+    'terms_eligibility_content': 'Um sich als Fahrer zu registrieren, müssen Sie: mindestens 21 Jahre alt sein, einen gültigen Führerschein für mindestens 2 Jahre haben, einen sauberen Fahrverlauf haben und unsere Hintergrundprüfung bestehen.',
+    'terms_vehicle_title': '2. Fahrzeugeanforderungen',
+    'terms_vehicle_content': 'Ihr Fahrzeug muss: in ausgezeichnetem Zustand, weniger als 10 Jahre alt, ordnungsgemäß versichert und allen Sicherheitsstandards entsprechen. Regelmäßige Wartung und Sauberkeit sind obligatorisch.',
+    'terms_service_title': '3. Dienstleistungsstandards',
+    'terms_service_content': 'Sie stimmen zu: professionellen und höflichen Service zu leisten, die Sauberkeit des Fahrzeugs zu erhalten, pünktlich zu Buchungen zu erscheinen, allen Verkehrsgesetzen zu folgen und der Sicherheit der Passagiere Priorität zu geben.',
+    'terms_earnings_title': '4. Verdienste und Zahlungen',
+    'terms_earnings_content': 'Sie erhalten 80% jeder Fahrtgebühr. Zahlungen werden wöchentlich abgewickelt. Sie sind für Ihre eigenen Steuern und Ausgaben einschließlich Kraftstoff und Wartung verantwortlich.',
+    'terms_safety_title': '5. Sicherheit und Versicherung',
+    'terms_safety_content': 'Wir bieten umfassenden Versicherungsschutz für alle Fahrten. Sie müssen alle Vorfälle sofort melden. Sicherheit ist unsere Priorität für sowohl Fahrer als auch Passagiere.',
+    'terms_termination_title': '6. Kündigung',
+    'terms_termination_content': 'Jede Partei kann diese Vereinbarung mit 30 Tagen Kündigungsfrist beenden. Wir behalten uns das Recht auf sofortige Kündigung bei Sicherheitsverstößen oder Fehlverhalten vor.',
+    'terms_privacy_title': '7. Datenschutz und Daten',
+    'terms_privacy_content': 'Wir sammeln und verarbeiten Ihre persönlichen Daten gemäß unserer Datenschutzrichtlinie. Ihre Informationen werden geschützt und nur für Dienstleistungserbringung und Sicherheit verwendet.',
+    'terms_agreement_text': 'Durch die Annahme unserer Geschäftsbedingungen stimmen Sie unseren Fahreranforderungen, Dienstleistungsstandards und Sicherheitsprotokollen zu. Bitte lesen Sie die vollständigen Bedingungen vor dem Fortfahren.',
+    'read_accept_terms': 'Bedingungen Lesen und Akzeptieren',
+    'accept_terms_button': 'Bedingungen Akzeptieren',
+    'terms_and_conditions': 'Geschäftsbedingungen'
   },
   ru: {
     'book_transfer': 'Забронировать Трансфер',
@@ -1022,6 +1074,32 @@ const translations = {
     'professional_support_description': 'Команда поддержки 24/7, обучение и все инструменты, необходимые для успеха',
     'flexible_schedule_title': 'Гибкий график',
     'flexible_schedule_description': 'Выбирайте свои часы и работайте столько или мало, сколько хотите',
+    
+    // Terms and Conditions Modal
+    'terms_title': 'Условия и положения регистрации водителя',
+    'terms_description': 'Пожалуйста, внимательно прочитайте все условия и положения перед принятием.',
+    'terms_accepted': 'Принято',
+    'terms_accepted_date': 'Условия приняты {date}',
+    'i_have_read_terms': 'Я прочитал и понял все условия и положения',
+    'close_terms': 'Закрыть',
+    'terms_eligibility_title': '1. Требования к кандидатам',
+    'terms_eligibility_content': 'Для регистрации в качестве водителя вы должны: быть не моложе 21 года, иметь действующие водительские права не менее 2 лет, иметь чистую историю вождения и пройти нашу проверку биографических данных.',
+    'terms_vehicle_title': '2. Требования к транспортному средству',
+    'terms_vehicle_content': 'Ваше транспортное средство должно быть: в отличном состоянии, менее 10 лет, должным образом застраховано и соответствовать всем стандартам безопасности. Обязательны регулярное техническое обслуживание и чистота.',
+    'terms_service_title': '3. Стандарты обслуживания',
+    'terms_service_content': 'Вы соглашаетесь: предоставлять профессиональный и вежливый сервис, поддерживать чистоту транспортного средства, прибывать вовремя для бронирований, соблюдать все правила дорожного движения и приоритет безопасности пассажиров.',
+    'terms_earnings_title': '4. Заработок и платежи',
+    'terms_earnings_content': 'Вы получите 80% каждой платы за поездку. Платежи обрабатываются еженедельно. Вы несете ответственность за собственные налоги и расходы, включая топливо и техническое обслуживание.',
+    'terms_safety_title': '5. Безопасность и страхование',
+    'terms_safety_content': 'Мы предоставляем комплексное страховое покрытие для всех поездок. Вы должны немедленно сообщать о любых инцидентах. Безопасность является нашим приоритетом как для водителей, так и для пассажиров.',
+    'terms_termination_title': '6. Расторжение',
+    'terms_termination_content': 'Любая сторона может расторгнуть это соглашение с уведомлением за 30 дней. Мы оставляем за собой право немедленного расторжения за нарушения безопасности или неправомерное поведение.',
+    'terms_privacy_title': '7. Конфиденциальность и данные',
+    'terms_privacy_content': 'Мы собираем и обрабатываем ваши персональные данные в соответствии с нашей политикой конфиденциальности. Ваша информация защищена и используется только для предоставления услуг и безопасности.',
+    'terms_agreement_text': 'Принимая наши условия и положения, вы соглашаетесь с нашими требованиями к водителям, стандартами обслуживания и протоколами безопасности. Пожалуйста, прочитайте полные условия перед продолжением.',
+    'read_accept_terms': 'Прочитать и принять условия',
+    'accept_terms_button': 'Принять условия',
+    'terms_and_conditions': 'Условия и положения',
     // Features
     'fill_form_description': 'Заполните форму ниже, чтобы присоединиться к нашей профессиональной команде водителей. Мы рассмотрим вашу заявку и свяжемся с вами в течение 24-48 часов.'
   },
@@ -1247,7 +1325,33 @@ const translations = {
     'flight_number_placeholder': 'مثال: FR-245',
     'full_name_placeholder': 'مثال: أحمد محمد',
     'whatsapp_placeholder': 'أدخل رقم الواتساب الخاص بك',
-    'seats_placeholder': '4'
+    'seats_placeholder': '4',
+    
+    // Terms and Conditions Modal
+    'terms_title': 'الشروط والأحكام لتسجيل السائق',
+    'terms_description': 'يرجى قراءة جميع الشروط والأحكام بعناية قبل القبول.',
+    'terms_accepted': 'مقبول',
+    'terms_accepted_date': 'تم قبول الشروط في {date}',
+    'i_have_read_terms': 'لقد قرأت وفهمت جميع الشروط والأحكام',
+    'close_terms': 'إغلاق',
+    'terms_eligibility_title': '1. متطلبات الأهلية',
+    'terms_eligibility_content': 'لتسجيلك كسائق، يجب أن تكون: عمرك 21 عاماً على الأقل، لديك رخصة قيادة صالحة لمدة عامين على الأقل، لديك سجل قيادة نظيف، وتمر بفحص الخلفية لدينا.',
+    'terms_vehicle_title': '2. متطلبات المركبة',
+    'terms_vehicle_content': 'يجب أن تكون مركبتك: في حالة ممتازة، أقل من 10 سنوات، مؤمنة بشكل صحيح، وتلبي جميع معايير السلامة. الصيانة المنتظمة والنظافة إلزامية.',
+    'terms_service_title': '3. معايير الخدمة',
+    'terms_service_content': 'توافق على: تقديم خدمة احترافية ومهذبة، الحفاظ على نظافة المركبة، الوصول في الوقت المحدد للحجوزات، اتباع جميع قوانين المرور، وإعطاء الأولوية لسلامة الركاب.',
+    'terms_earnings_title': '4. الأرباح والمدفوعات',
+    'terms_earnings_content': 'ستحصل على 80% من كل رسوم الرحلة. تتم معالجة المدفوعات أسبوعياً. أنت مسؤول عن ضرائبك ومصروفاتك الخاصة بما في ذلك الوقود والصيانة.',
+    'terms_safety_title': '5. السلامة والتأمين',
+    'terms_safety_content': 'نوفر تغطية تأمين شاملة لجميع الرحلات. يجب عليك الإبلاغ عن أي حوادث فوراً. السلامة هي أولويتنا لكل من السائقين والركاب.',
+    'terms_termination_title': '6. الإنهاء',
+    'terms_termination_content': 'يمكن لأي طرف إنهاء هذه الاتفاقية بإشعار 30 يوماً. نحتفظ بالحق في الإنهاء الفوري لانتهاكات السلامة أو سوء السلوك.',
+    'terms_privacy_title': '7. الخصوصية والبيانات',
+    'terms_privacy_content': 'نحن نجمع ونعالج بياناتك الشخصية وفقاً لسياسة الخصوصية لدينا. معلوماتك محمية وتستخدم فقط لتقديم الخدمة والسلامة.',
+    'terms_agreement_text': 'بقبول شروطنا وأحكامنا، توافق على متطلبات السائق لدينا، ومعايير الخدمة، وبروتوكولات السلامة. يرجى قراءة الشروط الكاملة قبل المتابعة.',
+    'read_accept_terms': 'اقرأ واقبل الشروط',
+    'accept_terms_button': 'اقبل الشروط',
+    'terms_and_conditions': 'الشروط والأحكام'
   },
   he: {
     'book_transfer': 'הזמן את ההעברה שלך',
@@ -1443,7 +1547,33 @@ const translations = {
     'flexible_schedule_title': 'לוח זמנים גמיש',
     'flexible_schedule_description': 'בחר את השעות שלך ועבוד כמה או מעט שאתה רוצה',
     // Features
-    'fill_form_description': 'מלא את הטופס למטה להצטרף לצוות הנהגים המקצועי שלנו. נבדוק את הבקשה שלך וניצור איתך קשר תוך 24-48 שעות.'
+    'fill_form_description': 'מלא את הטופס למטה להצטרף לצוות הנהגים המקצועי שלנו. נבדוק את הבקשה שלך וניצור איתך קשר תוך 24-48 שעות.',
+    
+    // Terms and Conditions Modal
+    'terms_title': 'תנאים והגבלות לרישום נהג',
+    'terms_description': 'אנא קרא בעיון את כל התנאים וההגבלות לפני קבלה.',
+    'terms_accepted': 'מקובל',
+    'terms_accepted_date': 'תנאים התקבלו ב-{date}',
+    'i_have_read_terms': 'קראתי והבנתי את כל התנאים וההגבלות',
+    'close_terms': 'סגור',
+    'terms_eligibility_title': '1. דרישות זכאות',
+    'terms_eligibility_content': 'לרישום כנהג, עליך להיות: בן 21 לפחות, בעל רישיון נהיגה תקף לפחות 2 שנים, בעל היסטוריית נהיגה נקייה, ולעבור את בדיקת הרקע שלנו.',
+    'terms_vehicle_title': '2. דרישות רכב',
+    'terms_vehicle_content': 'הרכב שלך חייב להיות: במצב מעולה, פחות מ-10 שנים, מבוטח כראוי, ולעמוד בכל תקני הבטיחות. תחזוקה קבועה וניקיון הם חובה.',
+    'terms_service_title': '3. סטנדרטי שירות',
+    'terms_service_content': 'אתה מסכים: לספק שירות מקצועי ואדיב, לשמור על ניקיון הרכב, להגיע בזמן להזמנות, לעקוב אחר כל חוקי התנועה, ולתת עדיפות לבטיחות הנוסעים.',
+    'terms_earnings_title': '4. רווחים ותשלומים',
+    'terms_earnings_content': 'תקבל 80% מכל דמי נסיעה. תשלומים מעובדים שבועית. אתה אחראי למיסים והוצאות משלך כולל דלק ותחזוקה.',
+    'terms_safety_title': '5. בטיחות וביטוח',
+    'terms_safety_content': 'אנו מספקים כיסוי ביטוח מקיף לכל הנסיעות. עליך לדווח על כל תקריות מיד. בטיחות היא העדיפות שלנו עבור נהגים ונוסעים כאחד.',
+    'terms_termination_title': '6. סיום',
+    'terms_termination_content': 'כל צד יכול לסיים הסכם זה בהודעה מוקדמת של 30 ימים. אנו שומרים על הזכות לסיום מיידי עבור הפרות בטיחות או התנהגות לא נכונה.',
+    'terms_privacy_title': '7. פרטיות ונתונים',
+    'terms_privacy_content': 'אנו אוספים ומעבדים את הנתונים האישיים שלך בהתאם למדיניות הפרטיות שלנו. המידע שלך מוגן ומשמש רק למתן שירות ובטיחות.',
+    'terms_agreement_text': 'בקבלת התנאים וההגבלות שלנו, אתה מסכים לדרישות הנהג שלנו, סטנדרטי השירות, ופרוטוקולי הבטיחות. אנא קרא את התנאים המלאים לפני המשך.',
+    'read_accept_terms': 'קרא וקבל תנאים',
+    'accept_terms_button': 'קבל תנאים',
+    'terms_and_conditions': 'תנאים והגבלות'
   }
 };
 
