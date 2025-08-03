@@ -367,7 +367,10 @@ const translations = {
     'terms_termination_content': 'Either party may terminate this agreement with 30 days notice. We reserve the right to immediate termination for safety violations or misconduct.',
     'terms_privacy_title': '7. Privacy and Data',
     'terms_privacy_content': 'We collect and process your personal data in accordance with our privacy policy. Your information is protected and used only for service provision and safety.',
-    'terms_agreement_text': 'By accepting our terms and conditions, you agree to our driver requirements, service standards, and safety protocols. Please read the complete terms before proceeding.'
+    'terms_agreement_text': 'By accepting our terms and conditions, you agree to our driver requirements, service standards, and safety protocols. Please read the complete terms before proceeding.',
+    'read_accept_terms': 'Read & Accept Terms',
+    'accept_terms_button': 'Accept Terms',
+    'terms_and_conditions': 'Terms and Conditions'
   },
   tr: {
     'book_transfer': 'Transfer Rezervasyonu',
