@@ -545,6 +545,21 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
     };
   };
 
+  const getStatusVariant = (status: string) => {
+    switch (status) {
+      case 'completed':
+        return 'default';
+      case 'confirmed':
+        return 'secondary';
+      case 'pending':
+        return 'outline';
+      case 'cancelled':
+        return 'destructive';
+      default:
+        return 'outline';
+    }
+  };
+
   const ensureDriversLoaded = async () => {
     setLoadingDrivers(true);
     try {
@@ -699,7 +714,7 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
     </div>
   );
 
-    const renderDrivers = () => {
+  const renderDrivers = () => {
     const filteredDrivers = drivers.filter(driver => {
       if (driverFilter === 'all') return true;
       return driver.approval_status === driverFilter;
@@ -1387,7 +1402,8 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
       </div>
     </div>
   </div>
-);
+  );
+  };
 
   const renderBookings = () => (
     <div className="space-y-6">
