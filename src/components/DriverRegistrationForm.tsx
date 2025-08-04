@@ -324,58 +324,130 @@ const DriverRegistrationForm = () => {
   };
 
   // Enhanced progress indicator component
-  const renderProgressIndicator = () => (
-    <div className="mb-6">
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2">
-          <h3 className="text-lg font-semibold">Registration Progress</h3>
-          <Badge variant={progress >= 100 ? "default" : "secondary"}>
-            {progress}% Complete
-          </Badge>
-        </div>
+  const renderProgressIndicator = () => {
+    const steps = [
+      { icon: '👤', label: t('basic_info'), step: 1 },
+      { icon: '📄', label: t('driver_info'), step: 2 },
+      { icon: '🚗', label: t('vehicle_info'), step: 3 },
+      { icon: '⚙️', label: t('service_details'), step: 4 },
+      { icon: '🆔', label: t('id_terms'), step: 5 }
+    ];
 
+    return (
+      <div className="mb-6">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-semibold">{t('registration_progress')}</h3>
+          <div className="text-sm font-medium text-primary">
+            {Math.round((currentStep / totalSteps) * 100)}% {t('complete')}
+          </div>
+        </div>
+        
+        <div className="relative px-4">
+          {/* Progress Line */}
+          <div className="absolute top-6 left-8 right-8 h-0.5 bg-gray-200"></div>
+          
+          {/* Steps */}
+          <div className="relative flex justify-between items-start">
+            {steps.map((step, index) => {
+              const isActive = currentStep === step.step;
+              const isCompleted = currentStep > step.step;
+              const isFuture = currentStep < step.step;
+              
+              return (
+                <div key={step.step} className="flex flex-col items-center relative z-10 flex-1">
+                  {/* Step Circle */}
+                  <div className={`
+                    w-12 h-12 rounded-full flex items-center justify-center text-lg font-medium mb-3 transition-all duration-300
+                    ${isActive 
+                      ? 'bg-primary text-white shadow-lg' 
+                      : isCompleted 
+                        ? 'bg-green-500 text-white' 
+                        : 'bg-gray-200 text-gray-500'
+                    }
+                  `}>
+                    {isCompleted ? '✓' : step.icon}
+                  </div>
+                  
+                  {/* Step Label */}
+                  <div className="text-center w-[80px]">
+                    <div className={`
+                      text-xs font-medium mb-1 leading-tight h-8 flex items-center justify-center
+                      ${isActive ? 'text-primary' : isCompleted ? 'text-green-600' : 'text-gray-500'}
+                    `}>
+                      {step.label}
+                    </div>
+                    <div className="text-xs text-gray-400">
+                      {t('step')} {step.step}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
-      
-      <Progress value={progress} className="h-3" />
-      
-      <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-gray-600">
-        <div className="flex items-center gap-1">
-          <CheckCircle className={`h-3 w-3 ${progress >= 60 ? 'text-green-500' : 'text-gray-400'}`} />
-          <span>Basic Info</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <CheckCircle className={`h-3 w-3 ${progress >= 80 ? 'text-green-500' : 'text-gray-400'}`} />
-          <span>Documents</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <CheckCircle className={`h-3 w-3 ${progress >= 100 ? 'text-green-500' : 'text-gray-400'}`} />
-          <span>Complete</span>
-        </div>
-      </div>
-    </div>
-  );
+    );
+  };
 
   // Mobile-optimized step indicator
-  const renderMobileStepIndicator = () => (
-    <div className="mb-6 sm:hidden">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold">Step {currentStep} of {totalSteps}</h2>
-        <div className="text-sm text-gray-600">{progress}% Complete</div>
+  const renderMobileStepIndicator = () => {
+    const steps = [
+      { icon: '👤', label: t('basic_info'), step: 1 },
+      { icon: '📄', label: t('driver_info'), step: 2 },
+      { icon: '🚗', label: t('vehicle_info'), step: 3 },
+      { icon: '⚙️', label: t('service_details'), step: 4 },
+      { icon: '🆔', label: t('id_terms'), step: 5 }
+    ];
+
+    return (
+      <div className="mb-6 sm:hidden">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-bold">{t('step')} {currentStep} {t('of')} {totalSteps}</h2>
+          <div className="text-sm font-medium text-primary">
+            {Math.round((currentStep / totalSteps) * 100)}% {t('complete')}
+          </div>
+        </div>
+        
+        {/* Scrollable container for mobile */}
+        <div className="overflow-x-auto">
+          <div className="flex items-center justify-between min-w-max px-4 py-2">
+            {steps.map((step, index) => {
+              const isActive = currentStep === step.step;
+              const isCompleted = currentStep > step.step;
+              const isFuture = currentStep < step.step;
+              
+              return (
+                <div key={step.step} className="flex flex-col items-center flex-shrink-0 min-w-[60px]">
+                  {/* Step Circle */}
+                  <div className={`
+                    w-10 h-10 rounded-full flex items-center justify-center text-base font-medium mb-2 transition-all duration-300
+                    ${isActive 
+                      ? 'bg-primary text-white shadow-md' 
+                      : isCompleted 
+                        ? 'bg-green-500 text-white' 
+                        : 'bg-gray-200 text-gray-500'
+                    }
+                  `}>
+                    {isCompleted ? '✓' : step.icon}
+                  </div>
+                  
+                  {/* Step Label */}
+                  <div className="text-center w-[60px]">
+                    <div className={`
+                      text-xs font-medium leading-tight h-6 flex items-center justify-center
+                      ${isActive ? 'text-primary' : isCompleted ? 'text-green-600' : 'text-gray-500'}
+                    `}>
+                      {step.label}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
-      <div className="flex items-center gap-2">
-        {Array.from({ length: totalSteps }, (_, i) => (
-          <div
-            key={i}
-            className={`flex-1 h-2 rounded-full transition-all duration-300 ${
-              i + 1 <= currentStep 
-                ? 'bg-gradient-to-r from-blue-500 to-purple-500' 
-                : 'bg-gray-200'
-            }`}
-          />
-        ))}
-      </div>
-    </div>
-  );
+    );
+  };
 
   // Terms and Conditions Modal
   const renderTermsModal = () => (
@@ -763,8 +835,8 @@ const DriverRegistrationForm = () => {
                         <p className="text-base font-medium">{t('click_upload_license')}</p>
                         <p className="text-sm text-muted-foreground mt-1">{t('file_format')}</p>
                         <div className="mt-2 p-2 bg-gray-50 rounded text-xs text-gray-600">
-                          <p>📱 Tap to upload on mobile</p>
-                          <p>💻 Drag & drop on desktop</p>
+                          <p>📱 {t('tap_upload_mobile')}</p>
+                          <p>💻 {t('drag_drop_desktop')}</p>
                         </div>
                       </div>
                     )}
@@ -1050,6 +1122,8 @@ const DriverRegistrationForm = () => {
 
   return (
     <div className="py-4 sm:py-8 px-0 sm:px-4 relative">
+
+      
       {/* Terms and Conditions Modal */}
       {renderTermsModal()}
       
@@ -1157,9 +1231,13 @@ const DriverRegistrationForm = () => {
         ) : (
           <Card className="shadow-2xl border-0 bg-white/95 backdrop-blur-sm mx-2 sm:mx-0">
             <CardHeader className="text-center p-2 sm:p-6">
-              <div className="flex justify-center mb-3 sm:mb-4">
-                <div className="bg-primary/10 p-2 sm:p-3 rounded-full">
-                  <Car className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+              <div className="flex justify-center mb-4 sm:mb-6">
+                <div className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 lg:w-56 lg:h-56">
+                  <img 
+                    src="/city-driver-animation.gif" 
+                    alt="Driver illustration"
+                    className="w-full h-full object-contain"
+                  />
                 </div>
               </div>
               <CardTitle className="text-xl sm:text-3xl font-bold text-primary">

@@ -339,7 +339,6 @@ const translations = {
     'vehicle_info_step': 'Vehicle Info',
     'languages_hours_step': 'Languages & Hours',
     'documents_step': 'Documents',
-    'step': 'Step {step}',
     'back': 'Back',
     'continue': 'Continue',
 
@@ -370,7 +369,16 @@ const translations = {
     'terms_agreement_text': 'By accepting our terms and conditions, you agree to our driver requirements, service standards, and safety protocols. Please read the complete terms before proceeding.',
     'read_accept_terms': 'Read & Accept Terms',
     'accept_terms_button': 'Accept Terms',
-    'terms_and_conditions': 'Terms and Conditions'
+    'terms_and_conditions': 'Terms and Conditions',
+    
+    // Step tracker translations
+    'basic_info': 'Basic Info',
+    'service_details': 'Service Details',
+    'id_terms': 'ID & Terms',
+    'registration_progress': 'Registration Progress',
+    'complete': 'Complete',
+    'tap_upload_mobile': 'Tap to upload on mobile',
+    'drag_drop_desktop': 'Drag & drop on desktop'
   },
   tr: {
     'book_transfer': 'Transfer Rezervasyonu',
@@ -498,6 +506,15 @@ const translations = {
     'booking_management': 'Rezervasyon Yönetimi',
     'add_driver': 'Şoför Ekle',
     'view_all': 'Tümünü Görüntüle',
+    
+    // Step tracker translations
+    'basic_info': 'Temel Bilgiler',
+    'service_details': 'Hizmet Detayları',
+    'id_terms': 'Kimlik & Şartlar',
+    'registration_progress': 'Kayıt İlerlemesi',
+    'complete': 'Tamamlandı',
+    'tap_upload_mobile': 'Mobilde yüklemek için dokunun',
+    'drag_drop_desktop': 'Masaüstünde sürükleyip bırakın',
     'all_drivers': 'Tüm Şoförler',
     'all_bookings': 'Tüm Rezervasyonlar',
     'no_drivers_found': 'Şoför bulunamadı',
@@ -750,7 +767,16 @@ const translations = {
     'terms_agreement_text': 'Αποδεχόμενοι τους όρους και προϋποθέσεις μας, συμφωνείτε με τις απαιτήσεις οδηγού μας, τα πρότυπα υπηρεσίας και τα πρωτόκολλα ασφαλείας. Παρακαλώ διαβάστε τους πλήρεις όρους πριν προχωρήσετε.',
     'read_accept_terms': 'Διαβάστε και Αποδεχτείτε Όρους',
     'accept_terms_button': 'Αποδοχή Όρων',
-    'terms_and_conditions': 'Όροι και Προϋποθέσεις'
+    'terms_and_conditions': 'Όροι και Προϋποθέσεις',
+    
+    // Step tracker translations
+    'basic_info': 'Βασικές Πληροφορίες',
+    'service_details': 'Λεπτομέρειες Υπηρεσίας',
+    'id_terms': 'Ταυτότητα & Όροι',
+    'registration_progress': 'Πρόοδος Εγγραφής',
+    'complete': 'Ολοκληρώθηκε',
+    'tap_upload_mobile': 'Πατήστε για ανέβασμα στο κινητό',
+    'drag_drop_desktop': 'Σύρετε και αφήστε στην επιφάνεια εργασίας'
   },
   de: {
     'book_transfer': 'Transfer Buchen',
@@ -1100,6 +1126,16 @@ const translations = {
     'read_accept_terms': 'Прочитать и принять условия',
     'accept_terms_button': 'Принять условия',
     'terms_and_conditions': 'Условия и положения',
+    
+    // Step tracker translations
+    'basic_info': 'Основная информация',
+    'service_details': 'Детали услуги',
+    'id_terms': 'ID и условия',
+    'registration_progress': 'Прогресс регистрации',
+    'complete': 'Завершено',
+    'tap_upload_mobile': 'Нажмите для загрузки на мобильном',
+    'drag_drop_desktop': 'Перетащите и отпустите на рабочем столе',
+    
     // Features
     'fill_form_description': 'Заполните форму ниже, чтобы присоединиться к нашей профессиональной команде водителей. Мы рассмотрим вашу заявку и свяжемся с вами в течение 24-48 часов.'
   },
@@ -1351,7 +1387,16 @@ const translations = {
     'terms_agreement_text': 'بقبول شروطنا وأحكامنا، توافق على متطلبات السائق لدينا، ومعايير الخدمة، وبروتوكولات السلامة. يرجى قراءة الشروط الكاملة قبل المتابعة.',
     'read_accept_terms': 'اقرأ واقبل الشروط',
     'accept_terms_button': 'اقبل الشروط',
-    'terms_and_conditions': 'الشروط والأحكام'
+    'terms_and_conditions': 'الشروط والأحكام',
+    
+    // Step tracker translations
+    'basic_info': 'المعلومات الأساسية',
+    'service_details': 'تفاصيل الخدمة',
+    'id_terms': 'الهوية والشروط',
+    'registration_progress': 'تقدم التسجيل',
+    'complete': 'مكتمل',
+    'tap_upload_mobile': 'انقر للرفع على الهاتف المحمول',
+    'drag_drop_desktop': 'اسحب وأفلت على سطح المكتب'
   },
   he: {
     'book_transfer': 'הזמן את ההעברה שלך',
@@ -1573,7 +1618,16 @@ const translations = {
     'terms_agreement_text': 'בקבלת התנאים וההגבלות שלנו, אתה מסכים לדרישות הנהג שלנו, סטנדרטי השירות, ופרוטוקולי הבטיחות. אנא קרא את התנאים המלאים לפני המשך.',
     'read_accept_terms': 'קרא וקבל תנאים',
     'accept_terms_button': 'קבל תנאים',
-    'terms_and_conditions': 'תנאים והגבלות'
+    'terms_and_conditions': 'תנאים והגבלות',
+    
+    // Step tracker translations
+    'basic_info': 'מידע בסיסי',
+    'service_details': 'פרטי שירות',
+    'id_terms': 'תעודה ותנאים',
+    'registration_progress': 'התקדמות רישום',
+    'complete': 'הושלם',
+    'tap_upload_mobile': 'הקש להעלאה בנייד',
+    'drag_drop_desktop': 'גרור ושחרר בשולחן העבודה'
   }
 };
 
