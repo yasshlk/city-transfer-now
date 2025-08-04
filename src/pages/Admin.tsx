@@ -1391,18 +1391,8 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
             )}
           </DialogContent>
         </Dialog>
-        
-        <Button variant="outline" size="sm" className="h-8 w-8 p-0 bg-white hover:bg-green-50 border-green-200 text-green-700">
-          <Edit className="h-3.5 w-3.5" />
-        </Button>
-        
-        <Button variant="outline" size="sm" className="h-8 w-8 p-0 bg-white hover:bg-gray-50 border-gray-200 text-gray-700">
-          <MoreHorizontal className="h-3.5 w-3.5" />
-        </Button>
       </div>
-    </div>
-  </div>
-  );
+    );
   };
 
   const renderBookings = () => (
