@@ -9,7 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format } from 'date-fns';
-import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, User, Flag, Eye, Loader2, Mail, AlertCircle, Info, AlertTriangle } from 'lucide-react';
+import { CalendarIcon, Car, Plane, MapPin, Clock, Users, CreditCard, User, Flag, Eye, Loader2, Mail, AlertCircle, Info, AlertTriangle, UserCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BookingFormData } from '@/types/booking';
 import { getAvailableLocations, getPrice } from '@/services/pricingService';
@@ -27,6 +27,9 @@ import BookingStatusCard from './BookingStatusCard';
 
 export default function MultilingualBookingForm() {
   const { t, language, currency } = useLanguage();
+  
+  // Booking system is temporarily disabled (handled at page level)
+  // const isBookingDisabled = true;
   
   const [formData, setFormData] = useState<BookingFormData>({
     rideType: 'airport-pickup',

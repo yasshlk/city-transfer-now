@@ -714,7 +714,7 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
     </div>
   );
 
-  const renderDrivers = () => {
+    const renderDrivers = () => {
     const filteredDrivers = drivers.filter(driver => {
       if (driverFilter === 'all') return true;
       return driver.approval_status === driverFilter;
@@ -943,7 +943,7 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
                     <p className="text-gray-600">Driver details loading...</p>
                   </CardContent>
                 </Card>
-              </div>
+                          </div>
             )}
           </DialogContent>
         </Dialog>
@@ -973,24 +973,24 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
                         <label className="text-sm font-medium text-gray-600">Name</label>
                         <p className="text-sm font-semibold">{selectedBooking.client_name}</p>
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-gray-600">Phone</label>
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-gray-600">Phone</label>
                         <p className="text-sm font-semibold">{selectedBooking.whatsapp_number}</p>
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-gray-600">Email</label>
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-gray-600">Email</label>
                         <p className="text-sm font-semibold">{selectedBooking.email || 'Not provided'}</p>
-                      </div>
-                      <div>
+                        </div>
+                        <div>
                         <label className="text-sm font-medium text-gray-600">Nationality</label>
                         <p className="text-sm font-semibold">{selectedBooking.nationality}</p>
-                      </div>
-                    </div>
+                        </div>
+                        </div>
                   </CardContent>
                 </Card>
 
@@ -1004,45 +1004,45 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
+                            <div>
                         <label className="text-sm font-medium text-gray-600">Transfer Type</label>
                         <p className="text-sm font-semibold capitalize">{selectedBooking.ride_type.replace('-', ' ')}</p>
-                      </div>
-                      <div>
+                            </div>
+                            <div>
                         <label className="text-sm font-medium text-gray-600">Trip Date & Time</label>
                         <p className="text-sm font-semibold">{selectedBooking.trip_date} at {selectedBooking.trip_time}</p>
-                      </div>
-                      <div>
+                            </div>
+                            <div>
                         <label className="text-sm font-medium text-gray-600">Passengers & Vehicles</label>
                         <p className="text-sm font-semibold">{selectedBooking.passenger_count} passengers • {selectedBooking.vehicle_count} vehicle(s)</p>
-                      </div>
-                      <div>
+                            </div>
+                            <div>
                         <label className="text-sm font-medium text-gray-600">From Location</label>
                         <p className="text-sm font-semibold">{selectedBooking.pickup_location}</p>
-                      </div>
-                      <div>
+                              </div>
+                          <div>
                         <label className="text-sm font-medium text-gray-600">To Location</label>
                         <p className="text-sm font-semibold">{selectedBooking.dropoff_location}</p>
-                      </div>
+                          </div>
                       {selectedBooking.flight_number && (
-                        <div>
+                          <div>
                           <label className="text-sm font-medium text-gray-600">Flight Information</label>
                           <p className="text-sm font-semibold">{selectedBooking.flight_number} at {selectedBooking.flight_time}</p>
-                        </div>
+                          </div>
                       )}
-                    </div>
+                          </div>
                     {selectedBooking.special_requests && (
-                      <div>
+                          <div>
                         <label className="text-sm font-medium text-gray-600">Special Requests</label>
                         <p className="text-sm text-gray-700">{selectedBooking.special_requests}</p>
                       </div>
                     )}
                     {selectedBooking.notes && (
-                      <div>
+                        <div>
                         <label className="text-sm font-medium text-gray-600">Notes</label>
                         <p className="text-sm text-gray-700">{selectedBooking.notes}</p>
-                      </div>
-                    )}
+                        </div>
+                      )}
                   </CardContent>
                 </Card>
 
@@ -1063,18 +1063,18 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
                       <div>
                         <label className="text-sm font-medium text-gray-600">Reservation Fee</label>
                         <p className="text-sm font-semibold">€{selectedBooking.reservation_fee_eur}</p>
-                      </div>
-                      <div>
+                              </div>
+                              <div>
                         <label className="text-sm font-medium text-gray-600">Cash Amount</label>
                         <p className="text-sm font-semibold">€{selectedBooking.cash_amount_eur}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
                       <label className="text-sm font-medium text-gray-600">Payment Status</label>
                       <Badge variant={selectedBooking.payment_status === 'paid' ? 'default' : selectedBooking.payment_status === 'pending' ? 'secondary' : 'destructive'}>
                         {selectedBooking.payment_status.toUpperCase()}
-                      </Badge>
-                    </div>
+                                </Badge>
+                            </div>
                   </CardContent>
                 </Card>
 
@@ -1087,35 +1087,35 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2">
                       <Badge variant={getStatusVariant(selectedBooking.status)}>
                         {selectedBooking.status}
-                      </Badge>
+                              </Badge>
                       <span className="text-sm text-gray-600">
                         Created on {new Date(selectedBooking.created_at).toLocaleDateString()}
-                      </span>
-                    </div>
+                              </span>
+                            </div>
                   </CardContent>
                 </Card>
 
                 {/* Actions */}
-                <Card>
+                  <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <Settings className="h-4 w-4" />
                       Actions
                     </CardTitle>
-                  </CardHeader>
+                    </CardHeader>
                   <CardContent>
                     <div className="flex flex-wrap gap-2">
-                      <Button 
+                        <Button 
                         variant="outline" 
                         onClick={handleContactCustomer}
                         className="flex items-center gap-2"
                       >
                         <Phone className="h-4 w-4" />
                         Contact Customer
-                      </Button>
+                        </Button>
                       {selectedBooking.status === 'pending' && (
                         <Button 
                           variant="outline" 
@@ -1135,14 +1135,14 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
                           Mark Complete
                         </Button>
                       )}
-                    </div>
-                  </CardContent>
-                </Card>
+                      </div>
+                    </CardContent>
+                  </Card>
               </div>
             )}
           </DialogContent>
         </Dialog>
-      </div>
+              </div>
     );
   };
 
@@ -1150,10 +1150,10 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Booking Management</h2>
-        <div className="flex gap-2">
+              <div className="flex gap-2">
           {showBulkActions && (
             <div className="flex gap-2 mr-4">
-              <Button 
+                <Button 
                 variant="outline" 
                 size="sm"
                 onClick={() => handleBulkStatusUpdate('confirmed')}
@@ -1166,9 +1166,9 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
                   <CheckCircle className="h-4 w-4 mr-2" />
                 )}
                 Confirm ({selectedBookings.size})
-              </Button>
-              <Button 
-                variant="outline" 
+                </Button>
+                <Button 
+                  variant="outline" 
                 size="sm"
                 onClick={() => handleBulkStatusUpdate('completed')}
                 disabled={bulkActionLoading}
@@ -1180,7 +1180,7 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
                   <CheckCircle2 className="h-4 w-4 mr-2" />
                 )}
                 Complete ({selectedBookings.size})
-              </Button>
+                </Button>
               <Button 
                 variant="outline" 
                 size="sm"
@@ -1195,8 +1195,8 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
                 )}
                 Delete ({selectedBookings.size})
               </Button>
-            </div>
-          )}
+              </div>
+            )}
           <Button variant="outline" className="bg-white">
             <Calendar className="h-4 w-4 mr-2" />
             Export
@@ -1248,21 +1248,21 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
           </div>
         </CardContent>
       </Card>
-
+      
       {/* Bookings List */}
       <div className="space-y-4">
-        {filteredBookings.map((booking) => (
+                {filteredBookings.map((booking) => (
           <Card key={booking.id} className="bg-white shadow-sm border-gray-200">
             <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
+                                              <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-3">
                   <input
                     type="checkbox"
                     checked={selectedBookings.has(booking.id)}
                     onChange={() => handleSelectBooking(booking.id)}
                     className="h-4 w-4 text-blue-600 rounded border-gray-300"
                   />
-                  <div>
+                                                <div>
                     <h3 className="font-semibold text-gray-900">
                       Booking #{booking.id}
                     </h3>
@@ -1272,9 +1272,9 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
                     <p className="text-xs text-gray-500">
                       {new Date(booking.trip_date).toLocaleDateString()} at {booking.trip_time}
                     </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
+                                                      </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
                   <Badge variant={getStatusVariant(booking.status)}>
                     {booking.status}
                   </Badge>
@@ -1283,11 +1283,11 @@ import { EnhancedDriverCard } from '@/components/EnhancedDriverCard';
                     handleBookingModalOpenChange(true);
                   }}>
                     View Details
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+                                          </Button>
+                                        </div>
+                                      </div>
+          </CardContent>
+        </Card>
         ))}
       </div>
     </div>
