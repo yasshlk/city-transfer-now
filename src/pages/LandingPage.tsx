@@ -67,65 +67,57 @@ const LandingPage = () => {
       <div className="fixed bottom-4 left-4 right-4 z-50 md:hidden">
         <Button 
           onClick={scrollToForm}
-          className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 text-lg"
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 text-lg"
         >
-          <Users className="mr-2 h-5 w-5" />
-          {t('landing_register_now')}
+          <Car className="mr-2 h-5 w-5" />
+          Start Earning Today
         </Button>
       </div>
 
       {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-white to-secondary/5">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-secondary/5"></div>
-        <div className="relative z-10 container mx-auto px-4 text-center">
+      <section className="relative min-h-screen flex items-center justify-center bg-white">
+        <div className="container mx-auto px-4 text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
+            className="max-w-4xl mx-auto"
           >
-            <Badge className="mb-6 bg-primary/20 text-primary border-primary/30 px-4 py-2 text-sm font-medium">
-              {t('landing_limited_offer')}
+            <Badge className="mb-8 bg-green-100 text-green-800 border-green-300 px-6 py-3 text-lg font-semibold rounded-full">
+              🚖 Join Takzira - Northern Cyprus
             </Badge>
             
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-secondary mb-6 leading-tight">
-              {t('landing_hero_title')}
+            <h1 className="text-5xl md:text-7xl lg:text-8xl font-black text-gray-900 mb-8 leading-tight">
+              Drive.<br/>
+              <span className="text-blue-600">Earn.</span><br/>
+              <span className="text-green-600">Succeed.</span>
             </h1>
             
-            <p className="text-lg md:text-xl lg:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
-              {t('landing_hero_subtitle')}
+            <p className="text-xl md:text-2xl text-gray-700 mb-12 max-w-2xl mx-auto font-medium">
+              Connect with passengers, set your schedule, keep 95% of every ride
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-8">
-              <Button 
-                onClick={scrollToForm}
-                className="bg-primary hover:bg-primary/90 text-white font-bold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 text-lg min-w-[200px]"
-              >
-                {t('landing_register_now')}
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-              
-              <Button 
-                variant="outline"
-                className="border-2 border-secondary text-secondary hover:bg-secondary hover:text-white font-semibold py-4 px-8 rounded-xl transition-all duration-300 text-lg min-w-[200px]"
-              >
-                {t('landing_learn_more')}
-                <ChevronDown className="ml-2 h-5 w-5" />
-              </Button>
+            <div className="bg-blue-50 border-2 border-blue-200 rounded-3xl p-8 mb-12 max-w-2xl mx-auto">
+              <p className="text-blue-900 text-lg font-semibold mb-2">🎁 Launch Bonus</p>
+              <p className="text-2xl font-black text-blue-600 mb-2">
+                First 50 drivers get €500 welcome bonus
+              </p>
+              <p className="text-blue-700">No hidden fees • No commission on first month</p>
             </div>
 
-            <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-xl max-w-md mx-auto">
-              <p className="text-sm text-gray-600 mb-2">{t('landing_urgent_notice')}</p>
-              <p className="text-lg font-bold text-primary">
-                {t('landing_bonus_spots_left').replace('{count}', bonusSpotsLeft.toString())}
-              </p>
-              <p className="text-sm text-gray-500">{t('landing_signup_today')}</p>
-            </div>
+            <Button 
+              onClick={scrollToForm}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-6 px-12 rounded-2xl text-xl shadow-lg hover:shadow-xl transition-all duration-300 min-w-[300px]"
+            >
+              Start Earning Today
+              <ArrowRight className="ml-3 h-6 w-6" />
+            </Button>
           </motion.div>
         </div>
       </section>
 
       {/* Benefits Section */}
-      <section className="py-16 md:py-24 bg-gray-50">
+      <section className="py-20 bg-white">
         <div className="container mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -134,65 +126,74 @@ const LandingPage = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-secondary mb-6">
-              Why Choose Takzira?
+            <h2 className="text-4xl md:text-6xl font-black text-gray-900 mb-6">
+              Why Drivers Choose Us
             </h2>
-            <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto">
-              Join the fastest-growing ride-hailing platform in Northern Cyprus
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Better earning potential with complete transparency
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {[
-              {
-                icon: Users,
-                title: "More Passengers",
-                description: "Get ride requests from tourists and locals 24/7",
-                color: "from-blue-500 to-blue-600"
-              },
-              {
-                icon: Percent,
-                title: "Low Commission",
-                description: "Keep more of your earnings with our competitive rates",
-                color: "from-green-500 to-green-600"
-              },
-              {
-                icon: Gift,
-                title: "Free Bonus Rides",
-                description: "First 10 drivers get 20 rides completely free",
-                color: "from-purple-500 to-purple-600"
-              }
-            ].map((benefit, index) => (
+          <div className="max-w-5xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              
+              {/* Benefit 1 */}
               <motion.div
-                key={index}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: index * 0.2 }}
+                transition={{ duration: 0.8 }}
                 viewport={{ once: true }}
+                className="text-center"
               >
-                <Card className="h-full border-0 shadow-lg hover:shadow-xl transition-all duration-300 bg-white">
-                  <CardHeader className="text-center pb-4">
-                    <div className={`w-16 h-16 bg-gradient-to-br ${benefit.color} rounded-full flex items-center justify-center mx-auto mb-4`}>
-                      <benefit.icon className="h-8 w-8 text-white" />
-                    </div>
-                    <CardTitle className="text-xl font-bold text-secondary">
-                      {benefit.title}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="text-center">
-                    <p className="text-gray-600 leading-relaxed">
-                      {benefit.description}
-                    </p>
-                  </CardContent>
-                </Card>
+                <div className="bg-green-100 w-24 h-24 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                  <DollarSign className="h-12 w-12 text-green-600" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">Higher Earnings</h3>
+                <p className="text-gray-600 text-lg leading-relaxed">
+                  Keep 95% of fare + tips. Average €200-400 per week working part-time
+                </p>
               </motion.div>
-            ))}
+
+              {/* Benefit 2 */}
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.2 }}
+                viewport={{ once: true }}
+                className="text-center"
+              >
+                <div className="bg-blue-100 w-24 h-24 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                  <Clock className="h-12 w-12 text-blue-600" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">Full Flexibility</h3>
+                <p className="text-gray-600 text-lg leading-relaxed">
+                  Work when you want. No minimum hours. Turn on/off availability anytime
+                </p>
+              </motion.div>
+
+              {/* Benefit 3 */}
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.4 }}
+                viewport={{ once: true }}
+                className="text-center"
+              >
+                <div className="bg-purple-100 w-24 h-24 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                  <Smartphone className="h-12 w-12 text-purple-600" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">Simple Technology</h3>
+                <p className="text-gray-600 text-lg leading-relaxed">
+                  Easy-to-use app. GPS navigation included. 24/7 technical support
+                </p>
+              </motion.div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* How It Works Section */}
-      <section className="py-16 md:py-24 bg-white">
+      {/* Business Model Explanation */}
+      <section className="py-20 bg-gray-50">
         <div className="container mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -201,106 +202,163 @@ const LandingPage = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-secondary mb-6">
-              How It Works
+            <h2 className="text-4xl md:text-6xl font-black text-gray-900 mb-6">
+              How Takzira Works
             </h2>
-            <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto">
-              Get started in just 3 simple steps
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              A simple ride-sharing platform connecting drivers with passengers in Northern Cyprus
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {[
-              {
-                step: "01",
-                icon: Clock,
-                title: "Register in 2 minutes",
-                description: "Quick signup with basic information and license upload"
-              },
-              {
-                step: "02",
-                icon: Smartphone,
-                title: "Receive ride requests instantly",
-                description: "Get notifications for nearby passengers on your phone"
-              },
-              {
-                step: "03",
-                icon: DollarSign,
-                title: "Drive & earn cash directly",
-                description: "Keep 100% of your earnings, paid by passengers"
-              }
-            ].map((step, index) => (
+          {/* Business Flow Diagram */}
+          <div className="max-w-6xl mx-auto mb-16">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+              
+              {/* Passenger Side */}
               <motion.div
-                key={index}
+                initial={{ opacity: 0, x: -30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8 }}
+                viewport={{ once: true }}
+                className="text-center"
+              >
+                <div className="bg-green-100 w-32 h-32 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <Users className="h-16 w-16 text-green-600" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">Passengers</h3>
+                <div className="space-y-3 text-gray-700">
+                  <p className="bg-white rounded-lg p-3 border">📱 Book rides via app</p>
+                  <p className="bg-white rounded-lg p-3 border">💰 Pay drivers directly</p>
+                  <p className="bg-white rounded-lg p-3 border">⭐ Rate their experience</p>
+                </div>
+              </motion.div>
+
+              {/* Platform/Flow */}
+              <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: index * 0.2 }}
+                transition={{ duration: 0.8, delay: 0.2 }}
                 viewport={{ once: true }}
-                className="relative"
+                className="text-center"
               >
-                <Card className="h-full border-0 shadow-lg hover:shadow-xl transition-all duration-300 bg-gradient-to-br from-gray-50 to-white">
-                  <CardHeader className="text-center pb-4">
-                    <div className="w-20 h-20 bg-primary rounded-full flex items-center justify-center mx-auto mb-4 relative">
-                      <span className="absolute -top-2 -right-2 bg-secondary text-white text-sm font-bold rounded-full w-8 h-8 flex items-center justify-center">
-                        {step.step}
-                      </span>
-                      <step.icon className="h-10 w-10 text-white" />
+                <div className="bg-blue-600 rounded-3xl p-8 text-white">
+                  <h3 className="text-3xl font-bold mb-6">Takzira Platform</h3>
+                  <div className="space-y-4">
+                    <div className="bg-white/20 rounded-lg p-4">
+                      <p className="font-semibold">🔄 Matches riders & drivers</p>
                     </div>
-                    <CardTitle className="text-xl font-bold text-secondary">
-                      {step.title}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="text-center">
-                    <p className="text-gray-600 leading-relaxed">
-                      {step.description}
-                    </p>
-                  </CardContent>
-                </Card>
+                    <div className="bg-white/20 rounded-lg p-4">
+                      <p className="font-semibold">📍 Real-time GPS tracking</p>
+                    </div>
+                    <div className="bg-white/20 rounded-lg p-4">
+                      <p className="font-semibold">💳 Handles payments</p>
+                    </div>
+                    <div className="bg-white/20 rounded-lg p-4">
+                      <p className="font-semibold">🛡️ Safety & support</p>
+                    </div>
+                  </div>
+                </div>
               </motion.div>
-            ))}
+
+              {/* Driver Side */}
+              <motion.div
+                initial={{ opacity: 0, x: 30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, delay: 0.4 }}
+                viewport={{ once: true }}
+                className="text-center"
+              >
+                <div className="bg-blue-100 w-32 h-32 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <Car className="h-16 w-16 text-blue-600" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">You (Driver)</h3>
+                <div className="space-y-3 text-gray-700">
+                  <p className="bg-white rounded-lg p-3 border">📱 Get ride requests</p>
+                  <p className="bg-white rounded-lg p-3 border">🚗 Pick up passengers</p>
+                  <p className="bg-white rounded-lg p-3 border">💰 Keep 95% of fare</p>
+                </div>
+              </motion.div>
+            </div>
           </div>
+
+          {/* Revenue Model */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.6 }}
+            viewport={{ once: true }}
+            className="bg-white rounded-3xl p-8 max-w-4xl mx-auto border-2 border-blue-200"
+          >
+            <h3 className="text-3xl font-bold text-center text-gray-900 mb-8">Your Earnings</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+              <div>
+                <div className="text-6xl font-black text-green-600 mb-4">95%</div>
+                <p className="text-xl text-gray-700 mb-4">You keep 95% of every ride fare</p>
+                <p className="text-gray-600">Passengers pay you directly - no waiting for payouts</p>
+              </div>
+              <div className="bg-gray-50 rounded-2xl p-6">
+                <h4 className="text-lg font-bold text-gray-900 mb-4">Example Earnings:</h4>
+                <div className="space-y-3">
+                  <div className="flex justify-between">
+                    <span>Ride fare: €20</span>
+                    <span className="font-bold">€20.00</span>
+                  </div>
+                  <div className="flex justify-between text-red-600">
+                    <span>Platform fee (5%):</span>
+                    <span>-€1.00</span>
+                  </div>
+                  <div className="border-t pt-2 flex justify-between text-green-600 font-bold text-lg">
+                    <span>You earn:</span>
+                    <span>€19.00</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Testimonial Section */}
-      <section className="py-16 md:py-24 bg-gray-50">
+      <section className="py-20 bg-white">
         <div className="container mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
             viewport={{ once: true }}
-            className="max-w-4xl mx-auto"
+            className="max-w-4xl mx-auto text-center"
           >
-            <Card className="border-0 shadow-xl bg-white">
-              <CardContent className="p-8 md:p-12 text-center">
-                <div className="flex justify-center mb-6">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-6 w-6 text-yellow-400 fill-current" />
-                  ))}
+            <h2 className="text-4xl md:text-5xl font-black text-gray-900 mb-16">
+              What Drivers Say
+            </h2>
+            
+            <div className="bg-blue-50 border-2 border-blue-200 rounded-3xl p-8 md:p-12">
+              <div className="flex justify-center mb-6">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="h-8 w-8 text-yellow-500 fill-current" />
+                ))}
+              </div>
+              
+              <blockquote className="text-2xl md:text-3xl text-gray-800 mb-8 font-medium leading-relaxed">
+                "I earn €300+ per week working just evenings. The platform fee is fair and passengers pay me directly. Best decision I made this year!"
+              </blockquote>
+              
+              <div className="flex items-center justify-center gap-6">
+                <div className="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center">
+                  <span className="text-white font-bold text-2xl">MH</span>
                 </div>
-                
-                <blockquote className="text-lg md:text-xl text-gray-700 mb-6 italic leading-relaxed">
-                  "Takzira has completely changed my driving business. I'm getting 3x more rides than before, and the bonus rides were amazing! The app is so easy to use."
-                </blockquote>
-                
-                <div className="flex items-center justify-center gap-4">
-                  <div className="w-16 h-16 bg-gradient-to-br from-primary to-orange-500 rounded-full flex items-center justify-center">
-                    <span className="text-white font-bold text-lg">AK</span>
-                  </div>
-                  <div className="text-left">
-                    <p className="font-semibold text-secondary">Ahmet Kaya</p>
-                    <p className="text-gray-500 text-sm">Taxi Driver, Kyrenia</p>
-                  </div>
+                <div className="text-left">
+                  <p className="text-xl font-bold text-gray-900">Mehmet Hasan</p>
+                  <p className="text-gray-600">Driver since 2024, Famagusta</p>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </motion.div>
         </div>
       </section>
 
       {/* Registration Form Section */}
-      <section id="registration-form" className="py-16 md:py-24 bg-white">
+      <section id="registration-form" className="py-20 bg-gray-50">
         <div className="container mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -309,30 +367,29 @@ const LandingPage = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-secondary mb-6">
-              Join Takzira Today
+            <h2 className="text-4xl md:text-6xl font-black text-gray-900 mb-6">
+              Start Earning Today
             </h2>
-            <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto">
-              Limited time offer: First 10 drivers get 20 free rides!
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Quick registration • Instant approval • Start earning within 24 hours
             </p>
           </motion.div>
 
           <div className="max-w-2xl mx-auto">
-            <Card className="border-0 shadow-xl bg-gradient-to-br from-gray-50 to-white">
-              <CardHeader className="text-center pb-6">
-                <div className="w-20 h-20 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="bg-white rounded-3xl p-8 border-2 border-blue-200">
+              <div className="text-center mb-8">
+                <div className="w-20 h-20 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
                   <Car className="h-10 w-10 text-white" />
                 </div>
-                <CardTitle className="text-2xl font-bold text-secondary">
-                  Driver Registration
-                </CardTitle>
+                <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                  Driver Application
+                </h3>
                 <p className="text-gray-600">
-                  Complete your registration in just 2 minutes
+                  Takes less than 3 minutes to complete
                 </p>
-              </CardHeader>
+              </div>
               
-              <CardContent className="p-6 md:p-8">
-                <form onSubmit={handleSubmit} className="space-y-6">
+              <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="name" className="text-sm font-medium text-gray-700">
@@ -446,14 +503,13 @@ const LandingPage = () => {
                     By registering, you agree to our Terms of Service and Privacy Policy
                   </p>
                 </form>
-              </CardContent>
-            </Card>
+            </div>
           </div>
         </div>
       </section>
 
       {/* FAQ Section */}
-      <section className="py-16 md:py-24 bg-gray-50">
+      <section className="py-20 bg-white">
         <div className="container mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -462,31 +518,31 @@ const LandingPage = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-secondary mb-6">
-              Frequently Asked Questions
+            <h2 className="text-4xl md:text-5xl font-black text-gray-900 mb-6">
+              Common Questions
             </h2>
-            <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto">
-              Everything you need to know about driving with Takzira
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Everything you need to know before you start
             </p>
           </motion.div>
 
           <div className="max-w-4xl mx-auto space-y-6">
             {[
               {
+                question: "How much can I earn?",
+                answer: "Drivers typically earn €200-400 per week part-time. You keep 95% of every fare plus 100% of tips. Peak hours (evenings, weekends) offer higher demand."
+              },
+              {
                 question: "How do payments work?",
-                answer: "Passengers pay you directly in cash. No commission is deducted from your earnings."
+                answer: "Passengers pay you directly in cash at the end of each ride. No waiting for payouts or bank transfers. You get paid immediately after every trip."
               },
               {
-                question: "What's the commission rate?",
-                answer: "We only charge a small platform fee. You keep 95% of your earnings."
+                question: "What are the requirements?",
+                answer: "Valid driver's license, clean driving record, vehicle insurance, and a smartphone. Your car must be 2010 or newer with working AC and 4+ seats."
               },
               {
-                question: "How do I receive ride requests?",
-                answer: "You'll get instant notifications on your phone when passengers are nearby."
-              },
-              {
-                question: "Is there 24/7 support?",
-                answer: "Yes! Our support team is available 24/7 via WhatsApp and phone."
+                question: "Is there support available?",
+                answer: "Yes! 24/7 driver support via WhatsApp, phone, and in-app chat. We also provide GPS navigation, safety features, and technical assistance anytime."
               }
             ].map((faq, index) => (
               <motion.div
@@ -495,17 +551,14 @@ const LandingPage = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: index * 0.1 }}
                 viewport={{ once: true }}
+                className="bg-gray-50 rounded-2xl p-6 border border-gray-200"
               >
-                <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300 bg-white">
-                  <CardContent className="p-6">
-                    <h3 className="text-lg font-semibold text-secondary mb-3">
-                      {faq.question}
-                    </h3>
-                    <p className="text-gray-600 leading-relaxed">
-                      {faq.answer}
-                    </p>
-                  </CardContent>
-                </Card>
+                <h3 className="text-xl font-bold text-gray-900 mb-4">
+                  {faq.question}
+                </h3>
+                <p className="text-gray-700 leading-relaxed text-lg">
+                  {faq.answer}
+                </p>
               </motion.div>
             ))}
           </div>
@@ -513,55 +566,53 @@ const LandingPage = () => {
       </section>
 
       {/* Footer */}
-      <footer className="bg-secondary text-white py-12">
+      <footer className="bg-gray-900 text-white py-16">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
-            <div>
-              <h3 className="text-xl font-bold mb-4">Takzira</h3>
-              <p className="text-gray-300 leading-relaxed">
-                The fastest-growing ride-hailing platform in Northern Cyprus
-              </p>
-            </div>
+          <div className="max-w-4xl mx-auto text-center">
+            <h3 className="text-3xl font-bold mb-6">Ready to Start Earning?</h3>
+            <p className="text-xl text-gray-300 mb-8">
+              Join hundreds of drivers already earning with Takzira
+            </p>
             
-            <div>
-              <h4 className="text-lg font-semibold mb-4">Contact Us</h4>
-              <div className="space-y-2 text-gray-300">
-                <div className="flex items-center justify-center md:justify-start gap-2">
-                  <Phone className="h-4 w-4" />
-                  <span>+90 5XX XXX XX XX</span>
+            <Button 
+              onClick={scrollToForm}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-2xl text-lg mb-12"
+            >
+              Apply Now - It's Free
+            </Button>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+              <div>
+                <h4 className="text-lg font-semibold mb-4 text-blue-400">Contact</h4>
+                <div className="space-y-2 text-gray-300">
+                  <p>📱 +90 533 XXX XX XX</p>
+                  <p>✉️ drivers@takzira.com</p>
+                  <p>📍 Northern Cyprus</p>
                 </div>
-                <div className="flex items-center justify-center md:justify-start gap-2">
-                  <Mail className="h-4 w-4" />
-                  <span>info@takzira.com</span>
+              </div>
+              
+              <div>
+                <h4 className="text-lg font-semibold mb-4 text-blue-400">Support</h4>
+                <div className="space-y-2 text-gray-300">
+                  <p>24/7 Driver Support</p>
+                  <p>WhatsApp Help</p>
+                  <p>Technical Assistance</p>
                 </div>
-                <div className="flex items-center justify-center md:justify-start gap-2">
-                  <MapPin className="h-4 w-4" />
-                  <span>Northern Cyprus</span>
+              </div>
+              
+              <div>
+                <h4 className="text-lg font-semibold mb-4 text-blue-400">Company</h4>
+                <div className="space-y-2 text-gray-300">
+                  <p>About Takzira</p>
+                  <p>Safety Guidelines</p>
+                  <p>Terms & Conditions</p>
                 </div>
               </div>
             </div>
             
-            <div>
-              <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
-              <div className="space-y-2">
-                <button 
-                  onClick={scrollToForm}
-                  className="block text-gray-300 hover:text-white transition-colors"
-                >
-                  Driver Registration
-                </button>
-                <a href="#how-it-works" className="block text-gray-300 hover:text-white transition-colors">
-                  How It Works
-                </a>
-                <a href="#faq" className="block text-gray-300 hover:text-white transition-colors">
-                  FAQ
-                </a>
-              </div>
+            <div className="border-t border-gray-700 pt-8 text-gray-400">
+              <p>&copy; 2024 Takzira. All rights reserved. Northern Cyprus's leading ride-sharing platform.</p>
             </div>
-          </div>
-          
-          <div className="border-t border-gray-700 mt-8 pt-8 text-center text-gray-300">
-            <p>&copy; 2024 Takzira. All rights reserved.</p>
           </div>
         </div>
       </footer>
