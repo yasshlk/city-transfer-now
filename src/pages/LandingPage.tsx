@@ -213,26 +213,33 @@ const LandingPage = () => {
       </div>
 
       {/* Hero Section */}
-      <section className="pt-6 pb-12 bg-gradient-to-br from-blue-50 to-white">
-        <div className="container mx-auto px-4 text-center">
+      <section className="pt-6 pb-12 bg-gradient-to-br from-blue-50 via-white to-green-50">
+        <div className="container mx-auto px-4 text-center relative">
+          {/* Background decoration */}
+          <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+            <div className="absolute top-20 left-10 w-20 h-20 bg-blue-200 rounded-full opacity-20 animate-pulse"></div>
+            <div className="absolute top-40 right-16 w-16 h-16 bg-green-200 rounded-full opacity-20 animate-pulse" style={{animationDelay: '1s'}}></div>
+            <div className="absolute bottom-20 left-20 w-12 h-12 bg-yellow-200 rounded-full opacity-20 animate-pulse" style={{animationDelay: '2s'}}></div>
+          </div>
+          
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
-            className="max-w-3xl mx-auto"
+            className="max-w-3xl mx-auto relative z-10"
           >
-            {/* Urgency Counter */}
-            <div className="bg-red-100 border-2 border-red-300 rounded-2xl p-4 mb-6 inline-block">
+            {/* Urgency Counter - Enhanced */}
+            <div className="bg-gradient-to-r from-red-100 to-orange-100 border-2 border-red-300 rounded-2xl p-4 mb-6 inline-block shadow-lg animate-pulse">
               <div className="flex items-center gap-2 text-red-800">
-                <Zap className="h-5 w-5" />
+                <Zap className="h-5 w-5 animate-bounce" />
                 <span className="font-bold">{currentContent.urgencyDesc}</span>
-                <span className="bg-red-600 text-white px-3 py-1 rounded-full font-black text-lg">
+                <span className="bg-gradient-to-r from-red-600 to-red-700 text-white px-3 py-1 rounded-full font-black text-lg shadow-md">
                   {spotsLeft}
                 </span>
                 <span className="font-bold">{currentContent.urgencySpots}</span>
               </div>
               <div className="mt-2">
-                <Progress value={(20-spotsLeft)/20 * 100} className="h-2" />
+                <Progress value={(20-spotsLeft)/20 * 100} className="h-3 bg-red-200" />
               </div>
             </div>
             
@@ -241,11 +248,15 @@ const LandingPage = () => {
               <span className="text-blue-600">{currentContent.heroSubtitle}</span>
             </h1>
             
-            <div className="bg-yellow-100 border-2 border-yellow-300 rounded-2xl p-4 mb-6 inline-block">
-              <p className="text-yellow-800 font-bold text-lg">🎉 {currentContent.heroBonus}</p>
-              <div className="flex items-center justify-center gap-2 mt-2">
-                <Clock className="h-4 w-4 text-yellow-700" />
-                <span className="text-yellow-700 font-semibold">
+            <div className="bg-gradient-to-r from-yellow-100 to-orange-100 border-2 border-yellow-400 rounded-2xl p-5 mb-6 inline-block shadow-xl transform hover:scale-105 transition-transform duration-300">
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <span className="text-3xl animate-bounce">🎉</span>
+                <p className="text-yellow-800 font-black text-xl">{currentContent.heroBonus}</p>
+                <span className="text-3xl animate-bounce" style={{animationDelay: '0.5s'}}>🎉</span>
+              </div>
+              <div className="flex items-center justify-center gap-2 bg-yellow-200 rounded-lg px-3 py-1">
+                <Clock className="h-4 w-4 text-yellow-700 animate-pulse" />
+                <span className="text-yellow-800 font-bold text-sm">
                   {timeLeft.hours}s {timeLeft.minutes}dk kaldı
                 </span>
               </div>
@@ -258,18 +269,18 @@ const LandingPage = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
               <Button 
                 onClick={redirectToRegistration}
-                className="bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-8 rounded-2xl text-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-4 px-8 rounded-2xl text-xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 animate-pulse"
               >
-                <Car className="mr-2 h-6 w-6" />
+                <Car className="mr-2 h-6 w-6 animate-bounce" />
                 {currentContent.ctaPrimary}
               </Button>
               <Button 
                 onClick={redirectToRegistration}
                 variant="outline"
-                className="border-2 border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white font-bold py-4 px-8 rounded-2xl text-xl"
+                className="border-2 border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white font-bold py-4 px-8 rounded-2xl text-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
               >
                 {currentContent.ctaSecondary}
-                <ArrowRight className="ml-2 h-6 w-6" />
+                <ArrowRight className="ml-2 h-6 w-6 group-hover:translate-x-1 transition-transform" />
               </Button>
             </div>
           </motion.div>
@@ -285,44 +296,78 @@ const LandingPage = () => {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               
-              <div className="bg-green-50 border-2 border-green-200 rounded-2xl p-6 text-center">
-                <div className="bg-green-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Zap className="h-8 w-8 text-white" />
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0 }}
+                viewport={{ once: true }}
+                className="bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-200 rounded-2xl p-6 text-center hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2"
+              >
+                <div className="bg-gradient-to-r from-green-600 to-green-700 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                  <Zap className="h-8 w-8 text-white animate-pulse" />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 mb-3">{currentContent.benefit1Title}</h3>
                 <p className="text-gray-700 text-lg">{currentContent.benefit1Desc}</p>
-              </div>
+              </motion.div>
 
-              <div className="bg-blue-50 border-2 border-blue-200 rounded-2xl p-6 text-center">
-                <div className="bg-blue-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+                viewport={{ once: true }}
+                className="bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-200 rounded-2xl p-6 text-center hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2"
+              >
+                <div className="bg-gradient-to-r from-blue-600 to-blue-700 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
                   <Clock className="h-8 w-8 text-white" />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 mb-3">{currentContent.benefit2Title}</h3>
                 <p className="text-gray-700 text-lg">{currentContent.benefit2Desc}</p>
-              </div>
+              </motion.div>
 
-              <div className="bg-purple-50 border-2 border-purple-200 rounded-2xl p-6 text-center">
-                <div className="bg-purple-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.4 }}
+                viewport={{ once: true }}
+                className="bg-gradient-to-br from-purple-50 to-purple-100 border-2 border-purple-200 rounded-2xl p-6 text-center hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2"
+              >
+                <div className="bg-gradient-to-r from-purple-600 to-purple-700 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
                   <MapPin className="h-8 w-8 text-white" />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 mb-3">{currentContent.benefit3Title}</h3>
                 <p className="text-gray-700 text-lg">{currentContent.benefit3Desc}</p>
-              </div>
+              </motion.div>
             </div>
           </div>
         </div>
       </section>
 
       {/* CTA Section Middle */}
-      <section className="py-8 bg-blue-600">
-        <div className="container mx-auto px-4 text-center">
-          <Button 
-            onClick={redirectToRegistration}
-            className="bg-white text-blue-600 hover:bg-gray-100 font-bold py-4 px-8 rounded-2xl text-xl shadow-lg hover:shadow-xl transition-all duration-300"
+      <section className="py-12 bg-gradient-to-r from-blue-600 via-blue-700 to-blue-800 relative overflow-hidden">
+        <div className="absolute inset-0 bg-blue-600 opacity-90"></div>
+        <div className="absolute top-0 left-0 w-full h-full">
+          <div className="absolute top-4 left-10 w-8 h-8 bg-white rounded-full opacity-10 animate-ping"></div>
+          <div className="absolute bottom-6 right-16 w-6 h-6 bg-white rounded-full opacity-10 animate-ping" style={{animationDelay: '1s'}}></div>
+          <div className="absolute top-1/2 left-1/4 w-4 h-4 bg-white rounded-full opacity-10 animate-ping" style={{animationDelay: '2s'}}></div>
+        </div>
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6 }}
+            viewport={{ once: true }}
           >
-            <Users className="mr-2 h-6 w-6" />
-            {currentContent.ctaSecondary}
-          </Button>
+            <h3 className="text-white text-2xl font-bold mb-4">
+              {language === 'tr' ? '🚗 Hemen Katıl, Hemen Kazan!' : '🚗 Join Now, Start Earning!'}
+            </h3>
+            <Button 
+              onClick={redirectToRegistration}
+              className="bg-white text-blue-600 hover:bg-gray-100 font-bold py-4 px-8 rounded-2xl text-xl shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-110 animate-bounce"
+            >
+              <Users className="mr-2 h-6 w-6" />
+              {currentContent.ctaSecondary}
+            </Button>
+          </motion.div>
         </div>
       </section>
 
@@ -376,25 +421,44 @@ const LandingPage = () => {
           </div>
 
           {/* Earnings Example */}
-          <div className="max-w-2xl mx-auto mt-12">
-            <div className="bg-green-50 border-2 border-green-200 rounded-2xl p-6">
-              <h3 className="font-bold text-gray-900 mb-4 text-center text-xl">💰 {language === 'tr' ? 'Kazanç Örneği' : 'Earnings Example'}</h3>
-              <div className="space-y-3">
-                <div className="flex justify-between text-lg">
-                  <span>{language === 'tr' ? 'Yolcu ödedi:' : 'Passenger paid:'}</span>
-                  <span className="font-bold">€25.00</span>
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            viewport={{ once: true }}
+            className="max-w-2xl mx-auto mt-12"
+          >
+            <div className="bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-300 rounded-2xl p-6 shadow-xl">
+              <div className="flex items-center justify-center gap-2 mb-4">
+                <span className="text-3xl animate-bounce">💰</span>
+                <h3 className="font-black text-gray-900 text-xl">{language === 'tr' ? 'Kazanç Örneği' : 'Earnings Example'}</h3>
+                <span className="text-3xl animate-bounce" style={{animationDelay: '0.5s'}}>💰</span>
+              </div>
+              <div className="space-y-3 bg-white rounded-xl p-4 shadow-inner">
+                <div className="flex justify-between text-lg items-center">
+                  <span className="flex items-center gap-2">
+                    <span>💳</span>
+                    {language === 'tr' ? 'Yolcu ödedi:' : 'Passenger paid:'}
+                  </span>
+                  <span className="font-bold bg-blue-100 px-3 py-1 rounded-lg">€25.00</span>
                 </div>
-                <div className="flex justify-between text-red-600">
-                  <span>{language === 'tr' ? 'Uygulama komisyonu (%5):' : 'App commission (5%):'}</span>
-                  <span>-€1.25</span>
+                <div className="flex justify-between text-red-600 items-center">
+                  <span className="flex items-center gap-2">
+                    <span>📱</span>
+                    {language === 'tr' ? 'Uygulama komisyonu (%5):' : 'App commission (5%):'}
+                  </span>
+                  <span className="bg-red-100 px-3 py-1 rounded-lg">-€1.25</span>
                 </div>
-                <div className="border-t-2 border-green-300 pt-3 flex justify-between text-green-600 font-bold text-xl">
-                  <span>{language === 'tr' ? 'Sen aldın:' : 'You earned:'}</span>
-                  <span>€23.75</span>
+                <div className="border-t-2 border-green-300 pt-3 flex justify-between items-center">
+                  <span className="flex items-center gap-2 text-green-600 font-bold text-xl">
+                    <span>🎉</span>
+                    {language === 'tr' ? 'Sen aldın:' : 'You earned:'}
+                  </span>
+                  <span className="bg-gradient-to-r from-green-500 to-green-600 text-white px-4 py-2 rounded-lg font-black text-xl shadow-lg animate-pulse">€23.75</span>
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
