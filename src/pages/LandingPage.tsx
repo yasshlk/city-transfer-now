@@ -102,7 +102,7 @@ const LandingPage = () => {
       contactText: "WhatsApp ile İletişim",
       phoneNumber: "+90 533 XXX XX XX",
       emailAddress: "support@takzira.com",
-      whatsappNumber: "+905333322211",
+      whatsappNumber: "+33666472306",
       stickyCtaMobile: "2 Dakikada Kayıt – Hemen Başla"
     },
     en: {
@@ -153,7 +153,7 @@ const LandingPage = () => {
       contactText: "Contact via WhatsApp",
       phoneNumber: "+90 533 XXX XX XX",
       emailAddress: "support@takzira.com",
-      whatsappNumber: "+905333322211",
+      whatsappNumber: "+33666472306",
       stickyCtaMobile: "Register in 2 Minutes – Start Earning"
     }
   };
@@ -168,7 +168,7 @@ const LandingPage = () => {
           <div className="flex items-center gap-4">
             <a href={`https://wa.me/${currentContent.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:underline">
               <MessageCircle className="h-4 w-4" />
-              WhatsApp: {currentContent.phoneNumber}
+              WhatsApp
             </a>
             <a href={`mailto:${currentContent.emailAddress}`} className="flex items-center gap-1 hover:underline">
               <span>✉️</span>
@@ -621,7 +621,7 @@ const LandingPage = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
               <a href={`https://wa.me/${currentContent.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 text-gray-300 hover:text-white">
                 <MessageCircle className="h-5 w-5" />
-                WhatsApp: {currentContent.phoneNumber}
+                WhatsApp
               </a>
               <a href={`mailto:${currentContent.emailAddress}`} className="flex items-center justify-center gap-2 text-gray-300 hover:text-white">
                 <span>✉️</span>
