@@ -1,64 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
-  Users, 
-  Percent, 
-  Gift, 
   Clock, 
   Smartphone, 
   DollarSign,
-  CheckCircle,
-  Phone,
-  Mail,
-  MapPin,
   Car,
-  Upload,
   Star,
-  ArrowRight,
-  ChevronDown
+  ArrowRight
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const LandingPage = () => {
   const { t } = useLanguage();
-  const [bonusSpotsLeft, setBonusSpotsLeft] = useState(7);
-  const [isFormVisible, setIsFormVisible] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    license: null as File | null,
-    carModel: '',
-    carPlate: ''
-  });
 
-  // Scroll to form function
-  const scrollToForm = () => {
-    const form = document.getElementById('registration-form');
-    if (form) {
-      form.scrollIntoView({ behavior: 'smooth' });
-      setIsFormVisible(true);
-    }
-  };
-
-  // Form submission handler
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    // TODO: Integrate with backend endpoint /api/register-driver
-    console.log('Form submitted:', formData);
-  };
-
-  // File upload handler
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setFormData(prev => ({ ...prev, license: file }));
-    }
+  // Redirect to driver registration
+  const redirectToRegistration = () => {
+    window.location.href = '/driver-registration';
   };
 
   return (
@@ -66,7 +25,7 @@ const LandingPage = () => {
       {/* Sticky CTA Button - Mobile */}
       <div className="fixed bottom-4 left-4 right-4 z-50 md:hidden">
         <Button 
-          onClick={scrollToForm}
+          onClick={redirectToRegistration}
           className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 text-lg"
         >
           <Car className="mr-2 h-5 w-5" />
@@ -105,7 +64,7 @@ const LandingPage = () => {
             </div>
 
             <Button 
-              onClick={scrollToForm}
+              onClick={redirectToRegistration}
               className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-2xl text-lg shadow-lg hover:shadow-xl transition-all duration-300"
             >
               Join Now - It's Free
@@ -252,150 +211,7 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* Registration Form Section */}
-      <section id="registration-form" className="py-12 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="max-w-2xl mx-auto text-center mb-8">
-            <h2 className="text-2xl md:text-3xl font-black text-gray-900 mb-4">
-              Join Now - It's Free
-            </h2>
-            <p className="text-gray-600">
-              Quick 2-minute application • Start earning this week
-            </p>
-          </div>
 
-          <div className="max-w-2xl mx-auto">
-            <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200">
-              <div className="text-center mb-6">
-                <div className="w-16 h-16 bg-blue-600 rounded-xl flex items-center justify-center mx-auto mb-3">
-                  <Car className="h-8 w-8 text-white" />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-1">
-                  Driver Registration
-                </h3>
-                <p className="text-gray-600 text-sm">
-                  Fill out basic info to get started
-                </p>
-              </div>
-              
-              <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="name" className="text-sm font-medium text-gray-700">
-                        Full Name *
-                      </Label>
-                      <Input
-                        id="name"
-                        type="text"
-                        placeholder="Enter your full name"
-                        value={formData.name}
-                        onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                        required
-                        className="border-gray-300 focus:border-primary focus:ring-primary"
-                      />
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label htmlFor="phone" className="text-sm font-medium text-gray-700">
-                        Phone Number *
-                      </Label>
-                      <Input
-                        id="phone"
-                        type="tel"
-                        placeholder="+90 5XX XXX XX XX"
-                        value={formData.phone}
-                        onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
-                        required
-                        className="border-gray-300 focus:border-primary focus:ring-primary"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="email" className="text-sm font-medium text-gray-700">
-                      Email Address
-                    </Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="your.email@example.com"
-                      value={formData.email}
-                      onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                      className="border-gray-300 focus:border-primary focus:ring-primary"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="license" className="text-sm font-medium text-gray-700">
-                      Driver License *
-                    </Label>
-                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-primary transition-colors">
-                      <Upload className="h-8 w-8 text-gray-400 mx-auto mb-2" />
-                      <p className="text-sm text-gray-600 mb-2">
-                        Click to upload or drag and drop
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        PNG, JPG, PDF up to 5MB
-                      </p>
-                      <Input
-                        id="license"
-                        type="file"
-                        accept=".png,.jpg,.jpeg,.pdf"
-                        onChange={handleFileUpload}
-                        required
-                        className="hidden"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="carModel" className="text-sm font-medium text-gray-700">
-                        Car Model *
-                      </Label>
-                      <Input
-                        id="carModel"
-                        type="text"
-                        placeholder="e.g., Mercedes E-Class"
-                        value={formData.carModel}
-                        onChange={(e) => setFormData(prev => ({ ...prev, carModel: e.target.value }))}
-                        required
-                        className="border-gray-300 focus:border-primary focus:ring-primary"
-                      />
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label htmlFor="carPlate" className="text-sm font-medium text-gray-700">
-                        License Plate *
-                      </Label>
-                      <Input
-                        id="carPlate"
-                        type="text"
-                        placeholder="e.g., TC 1234"
-                        value={formData.carPlate}
-                        onChange={(e) => setFormData(prev => ({ ...prev, carPlate: e.target.value }))}
-                        required
-                        className="border-gray-300 focus:border-primary focus:ring-primary"
-                      />
-                    </div>
-                  </div>
-
-                  <Button 
-                    type="submit"
-                    className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 text-lg"
-                  >
-                    <CheckCircle className="mr-2 h-5 w-5" />
-                    Complete Registration
-                  </Button>
-
-                  <p className="text-xs text-gray-500 text-center">
-                    By registering, you agree to our Terms of Service and Privacy Policy
-                  </p>
-                </form>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Quick FAQ */}
       <section className="py-12 bg-gray-50">
@@ -430,7 +246,7 @@ const LandingPage = () => {
             <h3 className="text-xl font-bold mb-4">Ready to Start?</h3>
             
             <Button 
-              onClick={scrollToForm}
+              onClick={redirectToRegistration}
               className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-2xl text-lg mb-8"
             >
               Join Now - It's Free
