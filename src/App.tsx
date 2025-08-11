@@ -14,6 +14,7 @@ import PerformanceMonitor from "./components/PerformanceMonitor";
 
 // Lazy load components for better performance
 const Index = lazy(() => import("./pages/Index"));
+const LandingPage = lazy(() => import("./pages/LandingPage"));
 const DriverRegistration = lazy(() => import("./pages/DriverRegistration"));
 const Admin = lazy(() => import("./pages/Admin"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
@@ -61,6 +62,7 @@ const App = () => (
                 <Suspense fallback={<PageLoading />}>
                   <Routes>
                     <Route path="/" element={<Index />} />
+                    <Route path="/landing" element={<LandingPage />} />
                     <Route path="/driver-registration" element={<DriverRegistration />} />
                     <Route path="/admin-login" element={<AdminLogin />} />
                     <Route path="/admin" element={
