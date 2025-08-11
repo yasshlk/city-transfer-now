@@ -11,7 +11,6 @@ import {
   Star,
   ArrowRight,
   Globe,
-  Phone,
   MessageCircle,
   Shield,
   CheckCircle,
@@ -100,9 +99,9 @@ const LandingPage = () => {
       trustBadge1: "Yerel Hizmet",
       trustBadge2: "KKTC Kayıtlı",
       trustBadge3: "Güvenli Kayıt",
-      whatsappText: "WhatsApp ile İletişim",
-      phoneNumber: "+90 533 XXX XX XX",
-      emailAddress: "surucu@takzira.com"
+      contactText: "E-posta ile İletişim",
+      phoneNumber: "support@takzira.com",
+      emailAddress: "support@takzira.com"
     },
     en: {
       heroTitle: "Earn Up To €800/Month",
@@ -149,9 +148,9 @@ const LandingPage = () => {
       trustBadge1: "Local Service",
       trustBadge2: "Cyprus Registered",
       trustBadge3: "Secure Registration",
-      whatsappText: "Contact via WhatsApp",
-      phoneNumber: "+90 533 XXX XX XX",
-      emailAddress: "drivers@takzira.com"
+      contactText: "Contact via Email",
+      phoneNumber: "support@takzira.com",
+      emailAddress: "support@takzira.com"
     }
   };
 
@@ -163,14 +162,14 @@ const LandingPage = () => {
       <div className="bg-blue-600 text-white py-2 px-4">
         <div className="container mx-auto flex justify-between items-center text-sm">
           <div className="flex items-center gap-4">
-            <a href={`tel:${currentContent.phoneNumber}`} className="flex items-center gap-1 hover:underline">
-              <Phone className="h-4 w-4" />
-              {currentContent.phoneNumber}
+            <a href={`mailto:${currentContent.emailAddress}`} className="flex items-center gap-1 hover:underline">
+              <span>✉️</span>
+              {currentContent.emailAddress}
             </a>
-            <a href={`https://wa.me/905333322211`} className="flex items-center gap-1 hover:underline">
+            <span className="flex items-center gap-1">
               <MessageCircle className="h-4 w-4" />
-              {currentContent.whatsappText}
-            </a>
+              {currentContent.contactText}
+            </span>
           </div>
           <button 
             onClick={toggleLanguage}
@@ -552,18 +551,14 @@ const LandingPage = () => {
             </Button>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-              <a href={`tel:${currentContent.phoneNumber}`} className="flex items-center justify-center gap-2 text-gray-300 hover:text-white">
-                <Phone className="h-5 w-5" />
-                {currentContent.phoneNumber}
-              </a>
-              <a href={`https://wa.me/905333322211`} className="flex items-center justify-center gap-2 text-gray-300 hover:text-white">
-                <MessageCircle className="h-5 w-5" />
-                {currentContent.whatsappText}
-              </a>
               <a href={`mailto:${currentContent.emailAddress}`} className="flex items-center justify-center gap-2 text-gray-300 hover:text-white">
                 <span>✉️</span>
                 {currentContent.emailAddress}
               </a>
+              <span className="flex items-center justify-center gap-2 text-gray-300">
+                <MessageCircle className="h-5 w-5" />
+                {currentContent.contactText}
+              </span>
               <div className="flex items-center justify-center gap-2 text-gray-300">
                 <MapPin className="h-5 w-5" />
                 {language === 'tr' ? 'Kuzey Kıbrıs' : 'Northern Cyprus'}
