@@ -55,53 +55,55 @@ const LandingPage = () => {
   // Content in both languages
   const content = {
     tr: {
-      heroTitle: "Ayda €800'e Kadar Kazanın",
-      heroSubtitle: "Kendi Programınızda Çalışın",
-      heroBonus: "İlk 20 Kursa Komisyonsuz",
-      heroDesc: "**Nakit ödeme** • **%5 düşük komisyon** • Her kursa sonrası hemen alın",
-      ctaPrimary: "Bugün Kursa Başla",
-      ctaSecondary: "2 Dakikada Kayıt - Kazanmaya Başla",
-      benefitsTitle: "Neden Takzira ile Çalışmalı?",
-      benefit1Title: "Kursa Beklemeden",
-      benefit1Desc: "Havaalanı ve şehir kursaları her gün",
+      heroTitle: "Ayda €400–800 Kazan",
+      heroSubtitle: "Kendi Programınla Çalış",
+      heroBonus: "İlk 20 Yolculuk Komisyonsuz",
+      heroDesc: "**Nakit ödeme** • **%5 düşük komisyon** • Her yolculuk sonrası hemen al",
+      ctaPrimary: "Bugün Yolculuk Almaya Başla",
+      ctaSecondary: "2 Dakikada Kayıt – Hemen Kazan",
+      benefitsTitle: "Neden Takzira ile Çalışmalısın?",
+      benefit1Title: "Boş Bekleme Yok",
+      benefit1Desc: "Havalimanı ve şehir içi yolculuklar her gün",
       benefit2Title: "Kendi Programın",
-      benefit2Desc: "İstediğin zaman çalış, zorla yok",
-      benefit3Title: "Günlük Garanti Kursa",
-      benefit3Desc: "Yerine oturup kursa bekle",
+      benefit2Desc: "İstediğin zaman çalış, zorunlu saat yok",
+      benefit3Title: "Günlük Yolculuk Garantisi",
+      benefit3Desc: "Yolcu bekleme derdi yok",
       howTitle: "Nasıl Çalışır?",
-      step1: "Kursa isteği geliyor",
-      step1Desc: "Yakınındaki yolcu uygulama ile kursa istiyor",
-      step2: "Bildirim alıyorsun",
-      step2Desc: "Kabul et, GPS ile git al",
-      step3: "Kursa tamamla, parayı al",
-      step3Desc: "**Nakit olarak eline geçiyor** (komisyon %5)",
-      testimonialsTitle: "Şoförler Ne Diyor",
-      testimonial1: "Eskiden saatlerce yolcu beklerdim. Şimdi yerinden kalkmadan günde 3-4 kursa yapıyorum.",
+      step1: "Yolcu yolculuk ister",
+      step1Desc: "Yakındaki yolcu uygulama ile istek gönderir",
+      step2: "Bildirim alırsın",
+      step2Desc: "Kabul et, GPS ile al",
+      step3: "Tamamla & paranı al",
+      step3Desc: "**Nakit al, %95 sende**",
+      testimonialsTitle: "Sürücüler Ne Diyor",
+      testimonial1: "Eskiden saatlerce yolcu beklerdim. Şimdi yerinden kalkmadan günde 3-4 yolculuk yapıyorum.",
       testimonial1Author: "Mehmet Hasan",
       testimonial1Location: "Gazimağusa",
-      testimonial2: "Havaalanı kursaları sürekli geliyor. Ayda 600€ kazanıyorum, komisyon çok düşük.",
+      testimonial2: "Havalimanı yolculukları sürekli geliyor. Ayda 600€ kazanıyorum, komisyon çok düşük.",
       testimonial2Author: "Ali Özkan",
-      testimonial2Location: "Ercan Havaalanı",
+      testimonial2Location: "Ercan Havalimanı",
       testimonial3: "Uygulama çok kolay. Para direkt eline geçiyor, beklemiyorsun.",
       testimonial3Author: "Hüseyin Kaya",
       testimonial3Location: "Lefkoşa",
-      urgencyTitle: "Sınırlı Sayıda Şoför Alıyoruz",
-      urgencyDesc: "Komisyonsuz bonus için sadece",
+      urgencyTitle: "Sınırlı Sayıda Sürücü Alıyoruz",
+      urgencyDesc: "Komisyonsuz bonus için yalnızca",
       urgencySpots: "yer kaldı",
       faqTitle: "Hızlı Sorular",
       faq1Q: "💰 Ne kadar kazanabilirim?",
-      faq1A: "Ayda €400-800, part-time çalışarak. %95'ini alıyorsun.",
+      faq1A: "Ayda €400–800 (part-time). Ücretin %95'i sende + bahşişler.",
       faq2Q: "📱 Neye ihtiyacım var?",
-      faq2A: "Geçerli ehliyet, sigortalı araç (2010+), telefon.",
-      faq3Q: "💳 Para nasıl alıyorum?",
-      faq3A: "Her kursa sonrası nakit, direkt yolcudan.",
+      faq2A: "Geçerli ehliyet, sigortalı araç (2010+), akıllı telefon.",
+      faq3Q: "💳 Parayı nasıl alıyorum?",
+      faq3A: "Her yolculuktan sonra nakit, doğrudan yolcudan.",
       footerTitle: "Hemen Başlamaya Hazır mısın?",
       trustBadge1: "Yerel Hizmet",
-      trustBadge2: "KKTC Kayıtlı",
+      trustBadge2: "KKTC Kayıt",
       trustBadge3: "Güvenli Kayıt",
-      contactText: "E-posta ile İletişim",
-      phoneNumber: "support@takzira.com",
-      emailAddress: "support@takzira.com"
+      contactText: "WhatsApp ile İletişim",
+      phoneNumber: "+90 533 XXX XX XX",
+      emailAddress: "support@takzira.com",
+      whatsappNumber: "+905333322211",
+      stickyCtaMobile: "2 Dakikada Kayıt – Hemen Başla"
     },
     en: {
       heroTitle: "Earn Up To €800/Month",
@@ -148,9 +150,11 @@ const LandingPage = () => {
       trustBadge1: "Local Service",
       trustBadge2: "Cyprus Registered",
       trustBadge3: "Secure Registration",
-      contactText: "Contact via Email",
-      phoneNumber: "support@takzira.com",
-      emailAddress: "support@takzira.com"
+      contactText: "Contact via WhatsApp",
+      phoneNumber: "+90 533 XXX XX XX",
+      emailAddress: "support@takzira.com",
+      whatsappNumber: "+905333322211",
+      stickyCtaMobile: "Register in 2 Minutes – Start Earning"
     }
   };
 
@@ -162,14 +166,14 @@ const LandingPage = () => {
       <div className="bg-blue-600 text-white py-2 px-4">
         <div className="container mx-auto flex justify-between items-center text-sm">
           <div className="flex items-center gap-4">
+            <a href={`https://wa.me/${currentContent.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:underline">
+              <MessageCircle className="h-4 w-4" />
+              WhatsApp: {currentContent.phoneNumber}
+            </a>
             <a href={`mailto:${currentContent.emailAddress}`} className="flex items-center gap-1 hover:underline">
               <span>✉️</span>
               {currentContent.emailAddress}
             </a>
-            <span className="flex items-center gap-1">
-              <MessageCircle className="h-4 w-4" />
-              {currentContent.contactText}
-            </span>
           </div>
           <button 
             onClick={toggleLanguage}
@@ -208,7 +212,7 @@ const LandingPage = () => {
           className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 text-lg"
         >
           <Car className="mr-2 h-5 w-5" />
-          {currentContent.ctaPrimary}
+          {language === 'tr' ? currentContent.stickyCtaMobile : currentContent.ctaPrimary}
         </Button>
       </div>
 
@@ -438,7 +442,7 @@ const LandingPage = () => {
                 <div className="flex justify-between text-lg items-center">
                   <span className="flex items-center gap-2">
                     <span>💳</span>
-                    {language === 'tr' ? 'Yolcu ödedi:' : 'Passenger paid:'}
+                    {language === 'tr' ? 'Yolcu öder:' : 'Passenger paid:'}
                   </span>
                   <span className="font-bold bg-blue-100 px-3 py-1 rounded-lg">€25.00</span>
                 </div>
@@ -452,7 +456,7 @@ const LandingPage = () => {
                 <div className="border-t-2 border-green-300 pt-3 flex justify-between items-center">
                   <span className="flex items-center gap-2 text-green-600 font-bold text-xl">
                     <span>🎉</span>
-                    {language === 'tr' ? 'Sen aldın:' : 'You earned:'}
+                    {language === 'tr' ? 'Senin kazancın:' : 'You earned:'}
                   </span>
                   <span className="bg-gradient-to-r from-green-500 to-green-600 text-white px-4 py-2 rounded-lg font-black text-xl shadow-lg animate-pulse">€23.75</span>
                 </div>
@@ -614,18 +618,18 @@ const LandingPage = () => {
               {currentContent.ctaPrimary}
             </Button>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+              <a href={`https://wa.me/${currentContent.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 text-gray-300 hover:text-white">
+                <MessageCircle className="h-5 w-5" />
+                WhatsApp: {currentContent.phoneNumber}
+              </a>
               <a href={`mailto:${currentContent.emailAddress}`} className="flex items-center justify-center gap-2 text-gray-300 hover:text-white">
                 <span>✉️</span>
                 {currentContent.emailAddress}
               </a>
-              <span className="flex items-center justify-center gap-2 text-gray-300">
-                <MessageCircle className="h-5 w-5" />
-                {currentContent.contactText}
-              </span>
               <div className="flex items-center justify-center gap-2 text-gray-300">
                 <MapPin className="h-5 w-5" />
-                {language === 'tr' ? 'Kuzey Kıbrıs' : 'Northern Cyprus'}
+                {language === 'tr' ? 'Kuzey Kıbrıs (KKTC)' : 'Northern Cyprus'}
               </div>
             </div>
             
