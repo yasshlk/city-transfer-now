@@ -1,4 +1,4 @@
-import Header from '@/components/Header';
+import MobileHeader from '@/components/MobileHeader';
 import Footer from '@/components/Footer';
 import DriverRegistrationForm from '@/components/DriverRegistrationForm';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -7,7 +7,7 @@ const DriverRegistration = () => {
   const { t } = useLanguage();
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
-      <Header />
+      <MobileHeader />
       
       {/* Registration Form Section - Mobile Optimized */}
       <section className="py-8 sm:py-16 px-0 sm:px-4">

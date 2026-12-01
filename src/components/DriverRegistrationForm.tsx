@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,11 +8,25 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Upload, User, Car, MapPin, Clock, FileText, AlertTriangle, Loader2, X, CheckCircle, AlertCircle, ArrowLeft, ArrowRight, Globe } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Upload, User, Car, MapPin, Clock, FileText, AlertTriangle, Loader2, X, CheckCircle, AlertCircle, ArrowLeft, ArrowRight, Globe, Save, Wifi, WifiOff, FileText as FileTextIcon, Shield, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { registerDriver, DriverRegistrationData } from '@/services/driverService';
 import { logger } from '@/lib/logger';
+
+// Debounce utility for auto-save
+const debounce = (func: Function, wait: number) => {
+  let timeout: NodeJS.Timeout;
+  return (...args: any[]) => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => func.apply(null, args), wait);
+  };
+};
 
 const DriverRegistrationForm = () => {
   const { t } = useLanguage();
@@ -46,16 +60,150 @@ const DriverRegistrationForm = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [isValidating, setIsValidating] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [submissionProgress, setSubmissionProgress] = useState(0);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [autoSaveStatus, setAutoSaveStatus] = useState<'saved' | 'saving' | 'error' | null>(null);
+  const [lastSaved, setLastSaved] = useState<Date | null>(null);
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [showTermsModal, setShowTermsModal] = useState(false);
+  const [hasReadTerms, setHasReadTerms] = useState(false);
+  const [termsScrollPosition, setTermsScrollPosition] = useState(0);
   const totalSteps = 5;
+  const autoSaveTimeoutRef = useRef<NodeJS.Timeout>();
 
-  const handleInputChange = (field: keyof DriverRegistrationData, value: unknown) => {
+  // Auto-save functionality
+  const saveToLocalStorage = useCallback(
+    debounce((data: DriverRegistrationData) => {
+      try {
+        localStorage.setItem('driver_registration_draft', JSON.stringify(data));
+        setAutoSaveStatus('saved');
+        setLastSaved(new Date());
+        logger.info('Form data auto-saved to localStorage');
+      } catch (error) {
+        setAutoSaveStatus('error');
+        logger.error('Failed to auto-save form data', { error });
+      }
+    }, 1000),
+    []
+  );
+
+  // Load saved data on component mount
+  useEffect(() => {
+    const savedData = localStorage.getItem('driver_registration_draft');
+    if (savedData) {
+      try {
+        const parsedData = JSON.parse(savedData);
+        setFormData(parsedData);
+        logger.info('Loaded saved form data from localStorage');
+      } catch (error) {
+        logger.error('Failed to load saved form data', { error });
+      }
+    }
+  }, []);
+
+  // Auto-save on form data changes
+  useEffect(() => {
+    if (Object.keys(formData).length > 0) {
+      setAutoSaveStatus('saving');
+      saveToLocalStorage(formData);
+    }
+  }, [formData, saveToLocalStorage]);
+
+  // Online/offline detection
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  // Real-time validation
+  const validateField = async (field: string, value: any): Promise<string> => {
+    setIsValidating(true);
+    
+    // Simulate async validation
+    await new Promise(resolve => setTimeout(resolve, 300));
+    
+    let error = '';
+    
+    switch (field) {
+      case 'fullName':
+        if (!value || value.trim().length < 2) {
+          error = 'Name must be at least 2 characters';
+        } else if (value.trim().length > 50) {
+          error = 'Name must be less than 50 characters';
+        }
+        break;
+      case 'whatsapp':
+        if (!value) {
+          error = 'WhatsApp number is required';
+        } else if (!/^\+?[\d\s\-\(\)]+$/.test(value)) {
+          error = 'Please enter a valid phone number';
+        }
+        break;
+      case 'email':
+        if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+          error = 'Please enter a valid email address';
+        }
+        break;
+      case 'licenseNumber':
+        if (!value) {
+          error = 'License number is required';
+        } else if (value.length < 5) {
+          error = 'License number must be at least 5 characters';
+        }
+        break;
+      case 'vehicleBrand':
+        if (!value) {
+          error = 'Vehicle brand is required';
+        }
+        break;
+      case 'licensePlate':
+        if (!value) {
+          error = 'License plate is required';
+        } else if (!/^[A-Z0-9\s\-]+$/i.test(value)) {
+          error = 'Please enter a valid license plate';
+        }
+        break;
+      case 'seats':
+        if (!value) {
+          error = 'Number of seats is required';
+        } else if (isNaN(Number(value)) || Number(value) < 2 || Number(value) > 20) {
+          error = 'Please enter a valid number of seats (2-20)';
+        }
+        break;
+    }
+    
+    setIsValidating(false);
+    return error;
+  };
+
+  const handleInputChange = async (field: keyof DriverRegistrationData, value: unknown) => {
     setFormData(prev => ({ ...prev, [field]: value }));
-    // Clear error when user starts typing
+    
+    // Clear existing error
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: '' }));
+    }
+    if (fieldErrors[field]) {
+      setFieldErrors(prev => ({ ...prev, [field]: '' }));
+    }
+    
+    // Real-time validation for text fields
+    if (typeof value === 'string' && ['fullName', 'whatsapp', 'email', 'licenseNumber', 'vehicleBrand', 'licensePlate', 'seats'].includes(field)) {
+      const error = await validateField(field, value);
+      if (error) {
+        setFieldErrors(prev => ({ ...prev, [field]: error }));
+      }
     }
   };
 
@@ -106,6 +254,265 @@ const DriverRegistrationForm = () => {
     // Clear error for this field
     setErrors(prev => ({ ...prev, [type]: '' }));
   };
+
+  // Enhanced progress calculation
+  const calculateProgress = (): number => {
+    const requiredFields = [
+      'fullName', 'whatsapp', 'licenseNumber', 'vehicleBrand', 
+      'licensePlate', 'seats', 'operationStartTime', 'operationEndTime'
+    ];
+    
+    const completedFields = requiredFields.filter(field => {
+      const value = formData[field as keyof DriverRegistrationData];
+      if (typeof value === 'string') {
+        return value.trim() !== '';
+      }
+      if (typeof value === 'boolean') {
+        return value === true;
+      }
+      if (typeof value === 'number') {
+        return value > 0;
+      }
+      return !!value;
+    }).length;
+    
+    const daysSelected = Object.values(formData.availableDays).filter(day => day).length;
+    const filesUploaded = (formData.licenseFile ? 1 : 0) + (formData.idFile ? 1 : 0);
+    
+    const totalProgress = (completedFields / requiredFields.length) * 0.6 + 
+                         (daysSelected / 7) * 0.2 + 
+                         (filesUploaded / 2) * 0.2;
+    
+    return Math.round(totalProgress * 100);
+  };
+
+  const progress = calculateProgress();
+
+  // Terms and Conditions content
+  const termsAndConditions = {
+    title: t('terms_title'),
+    sections: [
+      {
+        title: t('terms_eligibility_title'),
+        content: t('terms_eligibility_content')
+      },
+      {
+        title: t('terms_vehicle_title'),
+        content: t('terms_vehicle_content')
+      },
+      {
+        title: t('terms_service_title'),
+        content: t('terms_service_content')
+      },
+      {
+        title: t('terms_earnings_title'),
+        content: t('terms_earnings_content')
+      },
+      {
+        title: t('terms_safety_title'),
+        content: t('terms_safety_content')
+      },
+      {
+        title: t('terms_termination_title'),
+        content: t('terms_termination_content')
+      },
+      {
+        title: t('terms_privacy_title'),
+        content: t('terms_privacy_content')
+      }
+    ]
+  };
+
+  // Enhanced progress indicator component
+  const renderProgressIndicator = () => {
+    const steps = [
+      { icon: '👤', label: t('basic_info'), step: 1 },
+      { icon: '📄', label: t('driver_info'), step: 2 },
+      { icon: '🚗', label: t('vehicle_info'), step: 3 },
+      { icon: '⚙️', label: t('service_details'), step: 4 },
+      { icon: '🆔', label: t('id_terms'), step: 5 }
+    ];
+
+    return (
+      <div className="mb-6">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-semibold">{t('registration_progress')}</h3>
+          <div className="text-sm font-medium text-primary">
+            {Math.round((currentStep / totalSteps) * 100)}% {t('complete')}
+          </div>
+        </div>
+        
+        <div className="relative px-4">
+          {/* Progress Line */}
+          <div className="absolute top-6 left-8 right-8 h-0.5 bg-gray-200"></div>
+          
+          {/* Steps */}
+          <div className="relative flex justify-between items-start">
+            {steps.map((step, index) => {
+              const isActive = currentStep === step.step;
+              const isCompleted = currentStep > step.step;
+              const isFuture = currentStep < step.step;
+              
+              return (
+                <div key={step.step} className="flex flex-col items-center relative z-10 flex-1">
+                  {/* Step Circle */}
+                  <div className={`
+                    w-12 h-12 rounded-full flex items-center justify-center text-lg font-medium mb-3 transition-all duration-300
+                    ${isActive 
+                      ? 'bg-primary text-white shadow-lg' 
+                      : isCompleted 
+                        ? 'bg-green-500 text-white' 
+                        : 'bg-gray-200 text-gray-500'
+                    }
+                  `}>
+                    {isCompleted ? '✓' : step.icon}
+                  </div>
+                  
+                  {/* Step Label */}
+                  <div className="text-center w-[80px]">
+                    <div className={`
+                      text-xs font-medium mb-1 leading-tight h-8 flex items-center justify-center
+                      ${isActive ? 'text-primary' : isCompleted ? 'text-green-600' : 'text-gray-500'}
+                    `}>
+                      {step.label}
+                    </div>
+                    <div className="text-xs text-gray-400">
+                      {t('step')} {step.step}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Mobile-optimized step indicator
+  const renderMobileStepIndicator = () => {
+    const steps = [
+      { icon: '👤', label: t('basic_info'), step: 1 },
+      { icon: '📄', label: t('driver_info'), step: 2 },
+      { icon: '🚗', label: t('vehicle_info'), step: 3 },
+      { icon: '⚙️', label: t('service_details'), step: 4 },
+      { icon: '🆔', label: t('id_terms'), step: 5 }
+    ];
+
+    return (
+      <div className="mb-6 sm:hidden">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-bold">{t('step')} {currentStep} {t('of')} {totalSteps}</h2>
+          <div className="text-sm font-medium text-primary">
+            {Math.round((currentStep / totalSteps) * 100)}% {t('complete')}
+          </div>
+        </div>
+        
+        {/* Scrollable container for mobile */}
+        <div className="overflow-x-auto">
+          <div className="flex items-center justify-between min-w-max px-4 py-2">
+            {steps.map((step, index) => {
+              const isActive = currentStep === step.step;
+              const isCompleted = currentStep > step.step;
+              const isFuture = currentStep < step.step;
+              
+              return (
+                <div key={step.step} className="flex flex-col items-center flex-shrink-0 min-w-[60px]">
+                  {/* Step Circle */}
+                  <div className={`
+                    w-10 h-10 rounded-full flex items-center justify-center text-base font-medium mb-2 transition-all duration-300
+                    ${isActive 
+                      ? 'bg-primary text-white shadow-md' 
+                      : isCompleted 
+                        ? 'bg-green-500 text-white' 
+                        : 'bg-gray-200 text-gray-500'
+                    }
+                  `}>
+                    {isCompleted ? '✓' : step.icon}
+                  </div>
+                  
+                  {/* Step Label */}
+                  <div className="text-center w-[60px]">
+                    <div className={`
+                      text-xs font-medium leading-tight h-6 flex items-center justify-center
+                      ${isActive ? 'text-primary' : isCompleted ? 'text-green-600' : 'text-gray-500'}
+                    `}>
+                      {step.label}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Terms and Conditions Modal
+  const renderTermsModal = () => (
+    <Dialog open={showTermsModal} onOpenChange={setShowTermsModal}>
+      <DialogContent className="max-w-4xl max-h-[80vh]">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Shield className="h-5 w-5 text-primary" />
+            {termsAndConditions.title}
+          </DialogTitle>
+          <DialogDescription>
+            {t('terms_description')}
+          </DialogDescription>
+        </DialogHeader>
+        
+        <ScrollArea className="h-[50vh] pr-4">
+          <div className="space-y-6">
+            {termsAndConditions.sections.map((section, index) => (
+              <div key={index} className="space-y-2">
+                <h3 className="font-semibold text-lg text-primary">{section.title}</h3>
+                <p className="text-sm text-gray-700 leading-relaxed">{section.content}</p>
+              </div>
+            ))}
+          </div>
+        </ScrollArea>
+        
+        <DialogFooter className="flex flex-col sm:flex-row gap-2">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <Checkbox
+              id="readTerms"
+              checked={hasReadTerms}
+              onCheckedChange={(checked) => setHasReadTerms(checked as boolean)}
+            />
+            <Label htmlFor="readTerms" className="text-sm">
+              {t('i_have_read_terms')}
+            </Label>
+          </div>
+          <div className="flex gap-2 w-full sm:w-auto">
+            <Button
+              variant="outline"
+              onClick={() => setShowTermsModal(false)}
+              className="flex-1 sm:flex-none"
+            >
+              {t('close_terms')}
+            </Button>
+            <Button
+              onClick={() => {
+                if (hasReadTerms) {
+                  handleInputChange('acceptTerms', true);
+                  setShowTermsModal(false);
+                  toast.success('Terms and conditions accepted');
+                } else {
+                  toast.error('Please read and accept the terms first');
+                }
+              }}
+              disabled={!hasReadTerms}
+              className="flex-1 sm:flex-none"
+            >
+              {t('accept_terms_button')}
+            </Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 
   // Validation functions
   const validateStep = (step: number): boolean => {
@@ -323,9 +730,14 @@ const DriverRegistrationForm = () => {
                   value={formData.fullName}
                   onChange={(e) => handleInputChange('fullName', e.target.value)}
                   placeholder={t('your_full_name')}
-                  className={errors.fullName ? 'border-red-500' : ''}
+                  className={`h-12 sm:h-10 text-base ${errors.fullName || fieldErrors.fullName ? 'border-red-500' : ''} ${isValidating ? 'animate-pulse' : ''}`}
                 />
-                {errors.fullName && <p className="text-red-500 text-sm">{errors.fullName}</p>}
+                {(errors.fullName || fieldErrors.fullName) && (
+                  <p className="text-red-500 text-sm flex items-center gap-1">
+                    <AlertCircle className="h-3 w-3" />
+                    {errors.fullName || fieldErrors.fullName}
+                  </p>
+                )}
               </div>
               
               <div className="space-y-2">
@@ -336,9 +748,14 @@ const DriverRegistrationForm = () => {
                   value={formData.whatsapp}
                   onChange={(e) => handleInputChange('whatsapp', e.target.value)}
                   placeholder={t('whatsapp_placeholder')}
-                  className={errors.whatsapp ? 'border-red-500' : ''}
+                  className={`h-12 sm:h-10 text-base ${errors.whatsapp || fieldErrors.whatsapp ? 'border-red-500' : ''} ${isValidating ? 'animate-pulse' : ''}`}
                 />
-                {errors.whatsapp && <p className="text-red-500 text-sm">{errors.whatsapp}</p>}
+                {(errors.whatsapp || fieldErrors.whatsapp) && (
+                  <p className="text-red-500 text-sm flex items-center gap-1">
+                    <AlertCircle className="h-3 w-3" />
+                    {errors.whatsapp || fieldErrors.whatsapp}
+                  </p>
+                )}
               </div>
               
               <div className="space-y-2 sm:col-span-2">
@@ -397,8 +814,8 @@ const DriverRegistrationForm = () => {
               
               <div className="space-y-2 sm:col-span-2">
                 <Label htmlFor="licenseUpload">{t('license_upload')}</Label>
-                <div className={`border-2 border-dashed rounded-lg p-6 text-center ${errors.licenseFile ? 'border-red-500' : 'border-muted-foreground/25'}`}>
-                  <Upload className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                <div className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors hover:border-primary ${errors.licenseFile ? 'border-red-500' : 'border-muted-foreground/25'}`}>
+                  <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
                   <Input
                     id="licenseUpload"
                     type="file"
@@ -406,12 +823,31 @@ const DriverRegistrationForm = () => {
                     onChange={(e) => handleFileChange('licenseFile', e.target.files?.[0] || null)}
                     className="hidden"
                   />
-                  <Label htmlFor="licenseUpload" className="cursor-pointer text-primary hover:underline">
-                    {formData.licenseFile ? formData.licenseFile.name : t('click_upload_license')}
+                  <Label htmlFor="licenseUpload" className="cursor-pointer text-primary hover:underline block">
+                    {formData.licenseFile ? (
+                      <div className="flex items-center gap-2 text-green-600">
+                        <CheckCircle className="h-4 w-4" />
+                        <span className="truncate">{formData.licenseFile.name}</span>
+                        <span className="text-xs text-gray-500">({(formData.licenseFile.size / 1024 / 1024).toFixed(1)}MB)</span>
+                      </div>
+                    ) : (
+                      <div>
+                        <p className="text-base font-medium">{t('click_upload_license')}</p>
+                        <p className="text-sm text-muted-foreground mt-1">{t('file_format')}</p>
+                        <div className="mt-2 p-2 bg-gray-50 rounded text-xs text-gray-600">
+                          <p>📱 {t('tap_upload_mobile')}</p>
+                          <p>💻 {t('drag_drop_desktop')}</p>
+                        </div>
+                      </div>
+                    )}
                   </Label>
-                  <p className="text-sm text-muted-foreground mt-1">{t('file_format')}</p>
                 </div>
-                {errors.licenseFile && <p className="text-red-500 text-sm">{errors.licenseFile}</p>}
+                {errors.licenseFile && (
+                  <p className="text-red-500 text-sm flex items-center gap-1">
+                    <AlertCircle className="h-3 w-3" />
+                    {errors.licenseFile}
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -627,17 +1063,55 @@ const DriverRegistrationForm = () => {
               </div>
             </div>
 
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="terms"
-                checked={formData.acceptTerms}
-                onCheckedChange={(checked) => handleInputChange('acceptTerms', checked)}
-              />
-              <Label htmlFor="terms" className="text-sm">
-                {t('accept_terms')}
-              </Label>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Shield className="h-5 w-5 text-primary" />
+                  <span className="font-medium">{t('terms_and_conditions')}</span>
+                </div>
+                {formData.acceptTerms && (
+                  <Badge variant="default" className="bg-green-100 text-green-800">
+                    <CheckCircle className="h-3 w-3 mr-1" />
+                    {t('terms_accepted')}
+                  </Badge>
+                )}
+              </div>
+              
+              <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                <div className="flex items-start gap-3">
+                  <FileTextIcon className="h-5 w-5 text-blue-600 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="text-sm text-gray-700 mb-3">
+                      {t('terms_agreement_text')}
+                    </p>
+                    
+                                         {formData.acceptTerms ? (
+                                             <div className="flex items-center gap-2 text-green-700">
+                        <CheckCircle className="h-4 w-4" />
+                        <span className="text-sm font-medium">{t('terms_accepted_date').replace('{date}', new Date().toLocaleDateString())}</span>
+                      </div>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setShowTermsModal(true)}
+                        className="flex items-center gap-2"
+                      >
+                        <Eye className="h-4 w-4" />
+                        {t('read_accept_terms')}
+                      </Button>
+                    )}
+                   </div>
+                 </div>
+               </div>
+              
+              {errors.acceptTerms && (
+                <p className="text-red-500 text-sm flex items-center gap-1">
+                  <AlertCircle className="h-3 w-3" />
+                  {errors.acceptTerms}
+                </p>
+              )}
             </div>
-            {errors.acceptTerms && <p className="text-red-500 text-sm">{errors.acceptTerms}</p>}
           </div>
         );
 
@@ -648,6 +1122,11 @@ const DriverRegistrationForm = () => {
 
   return (
     <div className="py-4 sm:py-8 px-0 sm:px-4 relative">
+
+      
+      {/* Terms and Conditions Modal */}
+      {renderTermsModal()}
+      
       {/* Progress Loading Overlay - Mobile Optimized */}
       {isSubmitting && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -752,9 +1231,13 @@ const DriverRegistrationForm = () => {
         ) : (
           <Card className="shadow-2xl border-0 bg-white/95 backdrop-blur-sm mx-2 sm:mx-0">
             <CardHeader className="text-center p-2 sm:p-6">
-              <div className="flex justify-center mb-3 sm:mb-4">
-                <div className="bg-primary/10 p-2 sm:p-3 rounded-full">
-                  <Car className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+              <div className="flex justify-center mb-4 sm:mb-6">
+                <div className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 lg:w-56 lg:h-56">
+                  <img 
+                    src="/city-driver-animation.gif" 
+                    alt="Driver illustration"
+                    className="w-full h-full object-contain"
+                  />
                 </div>
               </div>
               <CardTitle className="text-xl sm:text-3xl font-bold text-primary">
@@ -764,30 +1247,21 @@ const DriverRegistrationForm = () => {
                 {t('join_team')}
               </p>
               
-              {/* Progress Indicator - Mobile Optimized */}
+              {/* Enhanced Progress Indicators */}
               <div className="mt-4 sm:mt-6">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs sm:text-sm text-muted-foreground">{t('step_of').replace('{current}', currentStep.toString()).replace('{total}', totalSteps.toString())}</span>
-                  <span className="text-xs sm:text-sm font-medium">{t('percent_complete').replace('{percent}', Math.round((currentStep / totalSteps) * 100).toString())}</span>
+                {/* Desktop Progress Indicator */}
+                <div className="hidden sm:block">
+                  {renderProgressIndicator()}
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div 
-                    className="bg-primary h-2 rounded-full transition-all duration-300"
-                    style={{ width: `${(currentStep / totalSteps) * 100}%` }}
-                  />
-                </div>
-                <div className="flex justify-between mt-2 text-xs text-muted-foreground">
-                  <span className="hidden sm:inline">{t('personal_info_step')}</span>
-                  <span className="hidden sm:inline">{t('driver_info_step')}</span>
-                  <span className="hidden sm:inline">{t('vehicle_info_step')}</span>
-                  <span className="hidden sm:inline">{t('languages_hours_step')}</span>
-                  <span className="hidden sm:inline">{t('documents_step')}</span>
-                  <span className="sm:hidden">{t('step').replace('{step}', currentStep.toString())}</span>
-                </div>
+                
+                {/* Mobile Progress Indicator */}
+                {renderMobileStepIndicator()}
               </div>
             </CardHeader>
             
             <CardContent className="p-2 sm:p-6">
+
+              
               <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
                 {renderStep()}
 
